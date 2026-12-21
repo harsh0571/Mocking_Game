@@ -1,0 +1,94 @@
+@import "tailwindcss";
+
+@theme inline {
+  --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+  --font-display: var(--font-space-grotesk), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-jetbrains-mono), ui-monospace, monospace;
+}
+
+:root {
+  color-scheme: dark;
+  --bg-obsidian: #070709;
+  --surface-charcoal: #0e0f13;
+}
+
+html,
+body {
+  background-color: var(--bg-obsidian);
+  color: #f4f4f5;
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+}
+
+/* Subtle atmospheric film grid background */
+.ambient-noir-bg {
+  background-image:
+    radial-gradient(circle at 20% 0%, rgba(244, 63, 94, 0.12), transparent 42%),
+    radial-gradient(circle at 85% 15%, rgba(245, 158, 11, 0.08), transparent 36%),
+    linear-gradient(to bottom, rgba(255, 255, 255, 0.025) 1px, transparent 1px),
+    linear-gradient(to right, rgba(255, 255, 255, 0.025) 1px, transparent 1px);
+  background-size: 100% 100%, 100% 100%, 64px 64px, 64px 64px;
+}
+
+/* Sabotage: violent tremble animation */
+@keyframes choiceTremble {
+  0%, 100% { transform: translate(0px, 0px) rotate(0deg); }
+  20% { transform: translate(-1.5px, 1px) rotate(-0.3deg); }
+  40% { transform: translate(1.5px, -1px) rotate(0.3deg); }
+  60% { transform: translate(-1px, -1px) rotate(-0.2deg); }
+  80% { transform: translate(1px, 1px) rotate(0.2deg); }
+}
+
+.choice-tremble:hover,
+.choice-tremble:focus-visible {
+  animation: choiceTremble 0.22s infinite linear;
+}
+
+/* Sabotage: subtle deceptive green glitch */
+@keyframes baitGlitch {
+  0%, 88%, 100% {
+    filter: none;
+    box-shadow: 0 0 0 rgba(16, 185, 129, 0);
+  }
+  90% {
+    filter: hue-rotate(150deg) saturate(1.4);
+    box-shadow: -3px 0 12px rgba(244, 63, 94, 0.45);
+  }
+  94% {
+    filter: hue-rotate(-30deg);
+    box-shadow: 3px 0 12px rgba(56, 189, 248, 0.35);
+  }
+}
+
+.choice-bait-glitch {
+  animation: baitGlitch 4.2s infinite;
+}
+
+/* Panic countdown pulsing border */
+@keyframes panicBorderPulse {
+  0%, 100% {
+    box-shadow: 0 0 18px rgba(244, 63, 94, 0.25);
+  }
+  50% {
+    box-shadow: 0 0 36px rgba(244, 63, 94, 0.55);
+  }
+}
+
+.panic-border-pulse {
+  animation: panicBorderPulse 0.75s ease-in-out infinite;
+}
+
+/* Screen shake on timer expiration */
+@keyframes stageShake {
+  0%, 100% { transform: translateX(0); }
+  15% { transform: translateX(-8px); }
+  30% { transform: translateX(8px); }
+  45% { transform: translateX(-6px); }
+  60% { transform: translateX(6px); }
+  75% { transform: translateX(-3px); }
+  90% { transform: translateX(3px); }
+}
+
+.stage-shake {
+  animation: stageShake 0.36s ease-in-out;
+}

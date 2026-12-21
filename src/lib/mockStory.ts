@@ -1,0 +1,619 @@
+import type {
+  AutopsyProfile,
+  CrowdBreakdownItem,
+  FoldbackStory,
+  PlayerArchetype,
+  PsychologicalTraits,
+  RecordedDecision,
+  StoryScene,
+} from "@/types/story";
+
+export const MOCK_STORY_ID = "00000000-0000-4000-8000-000000000001";
+export const MOCK_STORY_SLUG = "the-billionaires-panic-room";
+
+export const MOCK_STORY: FoldbackStory = {
+  id: MOCK_STORY_ID,
+  slug: MOCK_STORY_SLUG,
+  episodeNumber: 1,
+  title: "The Billionaire's Panic Room",
+  tagline: "Three minutes of oxygen. Two massive egos. One live camera.",
+  synopsis:
+    "As an underpaid Chief Vibes Officer, you get accidentally sealed inside a tech founder's titanium bunker with him, his tax-deductible panic espresso machine, and a ticking air gauge. Every choice bends the room—and exposes your moral bankruptcy.",
+  publishDate: "2026-12-22",
+  status: "published",
+  difficulty: "brutal",
+  estimatedSeconds: 120,
+  narratorPersona: "The Forensic Cynic",
+  narratorVoice: "en-US-Ava:DragonHDLatestNeural",
+  contentWarning: "Contains mild existential dread, billionaire breathwork, and aggressive button dodging.",
+  coverImageUrl: null,
+  entrySceneId: "scene-1",
+  scenes: [
+    {
+      id: "scene-1",
+      sceneNumber: 1,
+      title: "The Biometric Lockout",
+      location: "Sub-Basement B4 · Titanium Panic Lounge",
+      timestampLabel: "02:47 AM · O₂ AT 38%",
+      narratorMood: "smug",
+      imageUrl: null,
+      audioUrl: null,
+      visualTheme: {
+        gradientFrom: "#18181b",
+        gradientVia: "#271419",
+        gradientTo: "#09090b",
+        accentHex: "#f43f5e",
+        svgMotif: "vault",
+        captionTag: "SECTOR B4 · AIRLOCK SEALED",
+      },
+      narration: [
+        "Congrats. You worked late to 'disrupt lunch,' and now the founder's retinal scanner failed because he cried over a negative Substack post.",
+        "The tungsten vault door is sealed. The air scrubber is blinking amber. And Marcus Sterling—net worth $14B—is currently trying to negotiate with a smart thermostat using growth-hacking jargon.",
+        "A red override console just woke up beside you. You have eight seconds before the panic room auto-locks into 'Heritage Preservation Mode.'",
+      ],
+      prompt: "The bunker is humming and Marcus is hyperventilating. What do you hit first?",
+      timerSeconds: 8,
+      choices: [
+        {
+          id: "s1-fix-scrubber",
+          label: "Reroute the oxygen scrubber",
+          subtext: "Try to be the competent adult in a room of toddlers.",
+          archetype: "martyr",
+          sabotage: {
+            type: "fleeing",
+            tauntText: "Competence isn't in your job description!",
+            maxDodges: 2,
+          },
+          traits: {
+            survival: 22,
+            morality: 20,
+            ego: -5,
+            panic: 5,
+            delusion: -10,
+          },
+          roastTitle: "Ah, The Unpaid Firefighter",
+          roastResponse:
+            "You heroically shoved past a billionaire to do basic HVAC maintenance. The scrubber coughed out dusty mint air—and Marcus immediately claimed your fix as 'his intuition.' Enjoy the equity you'll never vest.",
+          consequenceSnippet:
+            "The scrubber buys you six minutes—just enough time for Marcus to panic-open the maintenance hatch straight into the glass dumbwaiter shaft.",
+          crowdSeedCount: 412,
+          nextSceneId: "scene-2",
+        },
+        {
+          id: "s1-blame-intern",
+          label: "File a Slack blame-memo on the intern",
+          subtext: "Protect your Q4 bonus before your lungs give out.",
+          archetype: "schemer",
+          sabotage: {
+            type: "guilt-swap",
+            hoverLabel: "Throw a 21-year-old under the airlock",
+            tauntText: "Corporate honesty filter disabled.",
+          },
+          traits: {
+            ego: 20,
+            morality: -30,
+            survival: 15,
+            delusion: 10,
+            panic: 0,
+          },
+          roastTitle: "Peak Middle-Management Instinct",
+          roastResponse:
+            "Oxygen was literally leaking from the ceiling and your brain went straight to 'paper trail.' You sent a crisp blame thread tagging @channel. Even the AI door lock briefly paused to respect the sociopathy.",
+          consequenceSnippet:
+            "HR's automated pager accidentally trips the sub-floor release bolt, dropping both of you straight into the glass dumbwaiter shaft.",
+          crowdSeedCount: 289,
+          nextSceneId: "scene-2",
+        },
+        {
+          id: "s1-read-memoir",
+          label: "Read Marcus's memoir aloud to soothe him",
+          subtext: "Chapter 4: 'Sleep Is for People Who Hate Winning.'",
+          archetype: "narcissist",
+          sabotage: {
+            type: "tremble",
+            tauntText: "Even this button is physically cringing.",
+          },
+          traits: {
+            delusion: 30,
+            ego: 15,
+            survival: -10,
+            morality: -10,
+            panic: 10,
+          },
+          roastTitle: "Hostage Stockholm Speedrun",
+          roastResponse:
+            "You actually read a paragraph about cold plunges while actively suffocating. Marcus wept softly, handed you a branded water bottle with zero water, and forgot his thumbprint still opens the hatch.",
+          consequenceSnippet:
+            "Sobbing loudly, Marcus slams his elbow against the wall panel—dumping you both down into the glass dumbwaiter shaft.",
+          crowdSeedCount: 164,
+          nextSceneId: "scene-2",
+        },
+      ],
+      timeoutOutcome: {
+        fallbackChoiceId: "s1-blame-intern",
+        roastTitle: "Executive Paralysis Detected",
+        roastResponse:
+          "You stared at three glowing buttons until your amygdala filed for PTO. The room auto-triggered its default billionaire protocol: blaming an intern via automated Slack ping and dumping you down the shaft.",
+        consequenceSnippet:
+          "Alarm klaxons scream as the trapdoor beneath your sneakers opens into the glass dumbwaiter shaft.",
+        traits: {
+          panic: 30,
+          survival: -15,
+          delusion: 10,
+          ego: -5,
+          morality: -10,
+        },
+      },
+    },
+    {
+      id: "scene-2",
+      sceneNumber: 2,
+      title: "The Fractional Air Auction",
+      location: "Glass Dumbwaiter Shaft · Floor -2",
+      timestampLabel: "02:51 AM · O₂ AT 21%",
+      narratorMood: "manic",
+      imageUrl: null,
+      audioUrl: null,
+      visualTheme: {
+        gradientFrom: "#0c1524",
+        gradientVia: "#1d142c",
+        gradientTo: "#09090b",
+        accentHex: "#f59e0b",
+        svgMotif: "elevator",
+        captionTag: "SHAFT 02 · LOAD LIMIT: 1 EGO",
+      },
+      narration: [
+        "The service elevator is jammed between the wine cellar and the cryo-spa. Weight limit flashing crimson: ONE PERSON MAXIMUM.",
+        "Naturally, Marcus pulls a pristine spare oxygen canister from his Patagonia vest and whispers: 'I'll trade you thirty seconds of breath for 0.02% non-voting advisory equity.'",
+        "Your phone just grabbed one fragile bar of 5G. The skylight to the rooftop terrace is four feet above your head. Choose before the cable snaps.",
+      ],
+      prompt: "One bar of signal, one spare air tank, and a creaking steel cable.",
+      timerSeconds: 8,
+      choices: [
+        {
+          id: "s2-share-air",
+          label: "Split your breath evenly and hold the cable",
+          subtext: "Believing karma shows up in a Series C cap table.",
+          archetype: "martyr",
+          sabotage: {
+            type: "fake-disabled",
+            tauntText: "Decency server busy... retrying.",
+          },
+          traits: {
+            morality: 30,
+            survival: -12,
+            ego: -10,
+            panic: 8,
+            delusion: 15,
+          },
+          roastTitle: "Bless Your Gullible Little Lungs",
+          roastResponse:
+            "You waited for a morality button to unfreeze just so you could split oxygen with a guy who bills his mom for Wi-Fi. Spoiler: he inhaled 85% of it while humming a TED Talk intro.",
+          consequenceSnippet:
+            "The cable finally snaps upward on counterweight—catapulting both of you right onto the flooded rooftop terrace.",
+          crowdSeedCount: 238,
+          nextSceneId: "scene-3",
+        },
+        {
+          id: "s2-livetweet",
+          label: "Post a viral thread from inside the shaft",
+          subtext: "If you're going down, at least fix your follower ratio.",
+          archetype: "chaos",
+          sabotage: {
+            type: "shrinking",
+            tauntText: "Attention span shrinking...",
+          },
+          traits: {
+            ego: 25,
+            delusion: 25,
+            panic: 5,
+            morality: -10,
+            survival: 5,
+          },
+          roastTitle: "Certified Clout Necromancer",
+          roastResponse:
+            "You typed '1/7 Here's what almost dying taught me about B2B SaaS' while dangling over a concrete abyss. The thread hit 400k views in twelve seconds and summoned three news helicopters—none carrying paramedics.",
+          consequenceSnippet:
+            "Searchlights pierce the glass ceiling as rooftop rescuers yank the hatch wide open directly onto the press terrace.",
+          crowdSeedCount: 519,
+          nextSceneId: "scene-3",
+        },
+        {
+          id: "s2-cut-alone",
+          label: "Kick the ladder loose and ride up solo",
+          subtext: "Minimum viable survival.",
+          archetype: "coward",
+          sabotage: {
+            type: "bait-glitch",
+            tauntText: "Totally ethical green button! Definitely!",
+          },
+          traits: {
+            survival: 28,
+            morality: -35,
+            ego: 12,
+            panic: 15,
+            delusion: -5,
+          },
+          roastTitle: "Look How Fast You Clicked That",
+          roastResponse:
+            "Didn't even blink. You launched yourself upward with the grace of a startled raccoon. Unfortunately, Marcus grabbed your ankle like a haunted spreadsheet and rode the roof hatch up with you.",
+          consequenceSnippet:
+            "The dumbwaiter blasts through the rooftop skylight, depositing both of you directly into a live helicopter spotlight.",
+          crowdSeedCount: 344,
+          nextSceneId: "scene-3",
+        },
+      ],
+      timeoutOutcome: {
+        fallbackChoiceId: "s2-livetweet",
+        roastTitle: "Too Slow for Natural Selection",
+        roastResponse:
+          "You froze mid-panic while your thumb accidentally mashed 'GO LIVE' on your pocket screen. Half a million strangers watched you wheeze at a ceiling vent while Marcus pitched a meditation app.",
+        consequenceSnippet:
+          "The viral stream summons a swarm of news choppers that pry open the skylight onto the rooftop terrace.",
+        traits: {
+          panic: 30,
+          delusion: 15,
+          survival: -10,
+          ego: 5,
+          morality: -5,
+        },
+      },
+    },
+    {
+      id: "scene-3",
+      sceneNumber: 3,
+      title: "The Rescue Livestream",
+      location: "Penthouse Helipad · 4.2M Live Viewers",
+      timestampLabel: "02:56 AM · MARKETS OPEN IN 6H",
+      narratorMood: "clinical",
+      imageUrl: null,
+      audioUrl: null,
+      visualTheme: {
+        gradientFrom: "#1c1218",
+        gradientVia: "#111827",
+        gradientTo: "#09090b",
+        accentHex: "#38bdf8",
+        svgMotif: "livestream",
+        captionTag: "ON AIR · 4,218,904 WATCHING",
+      },
+      narration: [
+        "Fresh air finally hits your lungs—and immediately gets replaced by camera flashes. A rescue reporter shoves a boom mic straight into your nostrils.",
+        "Behind her, Marcus is holding a wet napkin that reads: '$40M NDA + DENTAL.' Stock futures are already trembling on the jumbo screen across the street.",
+        "The world wants one soundbite. The narrator wants your dignity. Eight seconds left—make it unforgettable.",
+      ],
+      prompt: "Four million viewers are watching. What's your closing statement?",
+      timerSeconds: 8,
+      choices: [
+        {
+          id: "s3-truth",
+          label: "Confess everything live on air",
+          subtext: "Torch the brand, keep a sliver of your soul.",
+          archetype: "chaos",
+          sabotage: {
+            type: "fleeing",
+            tauntText: "PR lawyers are dragging this button away!",
+            maxDodges: 2,
+          },
+          traits: {
+            morality: 35,
+            ego: 10,
+            survival: -20,
+            delusion: -10,
+            panic: 5,
+          },
+          roastTitle: "Scorched Earth Icon",
+          roastResponse:
+            "You looked straight down the lens and exposed the thermostat, the intern email, and the counterfeit water bottle. Stocks crashed 18% before sunrise. You're unemployable in three states—and wildly popular in every group chat.",
+          consequenceSnippet:
+            "The helicopter pulls back as your mic drops onto the concrete. Your Psychological Autopsy is ready for filing.",
+          crowdSeedCount: 604,
+          nextSceneId: null,
+        },
+        {
+          id: "s3-nft",
+          label: "Announce a 'Panic Room Wellness' coin",
+          subtext: "Turn near-death trauma into a quarterly KPI.",
+          archetype: "narcissist",
+          sabotage: {
+            type: "guilt-swap",
+            hoverLabel: "Scam your future therapy bill right now",
+            tauntText: "Grift translator active.",
+          },
+          traits: {
+            ego: 35,
+            delusion: 35,
+            morality: -30,
+            survival: 15,
+            panic: -5,
+          },
+          roastTitle: "We Have Lost You to the Valley",
+          roastResponse:
+            "You whispered the words 'minting exclusive O₂ memories' into a live broadcast microphone. Somehow the token sold out in 90 seconds. The FBI and Forbes both sent you a friend request.",
+          consequenceSnippet:
+            "Confetti from nowhere explodes across the helipad. Your Psychological Autopsy is now being framed in shame.",
+          crowdSeedCount: 271,
+          nextSceneId: null,
+        },
+        {
+          id: "s3-hush-money",
+          label: "Smile and take the $40M hush napkin",
+          subtext: "Principles don't cover Manhattan rent.",
+          archetype: "coward",
+          sabotage: {
+            type: "tremble",
+            tauntText: "Your conscience is vibrating like a cheap phone.",
+          },
+          traits: {
+            survival: 35,
+            morality: -35,
+            ego: 10,
+            delusion: 5,
+            panic: -10,
+          },
+          roastTitle: "Sellout of the Fiscal Year",
+          roastResponse:
+            "You praised the panic room's 'cozy acoustics,' hugged Marcus like a hostage golden retriever, and pocketed the napkin. At least your moral collapse comes with a phenomenal view of the ocean.",
+          consequenceSnippet:
+            "The cameras dim as a black SUV idles beside the exit gate. Your Psychological Autopsy is sealed for posterity.",
+          crowdSeedCount: 488,
+          nextSceneId: null,
+        },
+      ],
+      timeoutOutcome: {
+        fallbackChoiceId: "s3-hush-money",
+        roastTitle: "Dead Air Champion",
+        roastResponse:
+          "Four million viewers watched you open your mouth, blink twice, and emit a single dry cough. Marcus smoothly jumped in front of the lens, thanked you for 'your quiet sacrifice,' and handed you a gift card instead of cash.",
+        consequenceSnippet:
+          "The broadcast cuts to a car commercial. Your Psychological Autopsy has been dispatched to your therapist.",
+        traits: {
+          panic: 25,
+          ego: -15,
+          survival: 5,
+          morality: -10,
+          delusion: 15,
+        },
+      },
+    },
+  ],
+  autopsyProfiles: {
+    martyr: {
+      archetype: "martyr",
+      diagnosisCode: "DX-409-MTR",
+      diagnosisTitle: "Chronic Unpaid Messiah",
+      subtitle: "Will hold the elevator door while the building collapses.",
+      clinicalSummary:
+        "Subject consistently prioritized fixing someone else's disaster over preserving their own dignity or spinal fluid. Repeatedly mistakes burnout for virtue.",
+      fatalFlaw: "Apologizes to inanimate doors after bumping into them.",
+      prescription: "Mute Slack after 6 PM and stop fixing printers for people who own yachts.",
+      roastQuote: "You fought for survival like someone trying to earn a gold star from HR.",
+      accentColor: "#38bdf8",
+    },
+    schemer: {
+      archetype: "schemer",
+      diagnosisCode: "DX-204-SCH",
+      diagnosisTitle: "Tactical Spreadsheet Sociopath",
+      subtitle: "Already drafted the post-mortem blaming you before you finished reading.",
+      clinicalSummary:
+        "In a life-or-death crisis, subject reached first for leverage, paper trails, and plausible deniability. Heart rate never exceeded a brisk brunch pace.",
+      fatalFlaw: "Treats human friendship as an unsecured convertible note.",
+      prescription: "Experience one emotion that cannot be resolved with a CC'd email.",
+      roastQuote: "You didn't escape the panic room—you restructured it.",
+      accentColor: "#a855f7",
+    },
+    narcissist: {
+      archetype: "narcissist",
+      diagnosisCode: "DX-901-NRC",
+      diagnosisTitle: "Terminal Founder-Brain",
+      subtitle: "Tried to turn a lack of oxygen into a thought-leadership moment.",
+      clinicalSummary:
+        "Subject displayed astonishing immunity to embarrassment, viewing mortal peril primarily as an underdeveloped personal brand vertical.",
+      fatalFlaw: "Refuses to cry unless a photographer confirms the lighting.",
+      prescription: "Delete your podcast draft folder and stand silently near a tree for 45 minutes.",
+      roastQuote: "Even your survival instincts asked for a speaking fee.",
+      accentColor: "#f59e0b",
+    },
+    chaos: {
+      archetype: "chaos",
+      diagnosisCode: "DX-777-CHS",
+      diagnosisTitle: "Pyromaniac with 5G",
+      subtitle: "Saw a crisis, poured gasoline on it, then checked the engagement metrics.",
+      clinicalSummary:
+        "Subject thrives exclusively when alarms are screaming and PR teams are sweating. Zero interest in clean endings—maximum devotion to the plot twist.",
+      fatalFlaw: "Pushes the red button purely to verify it isn't a bluff.",
+      prescription: "Hand your phone to a trusted adult whenever a helicopter is visible.",
+      roastQuote: "You left the bunker in worse condition than the global economy.",
+      accentColor: "#f43f5e",
+    },
+    coward: {
+      archetype: "coward",
+      diagnosisCode: "DX-102-CWD",
+      diagnosisTitle: "Pragmatic Roach Royalty",
+      subtitle: "No shame, no bruises, remarkably intact bank account.",
+      clinicalSummary:
+        "Subject abandoned morality with Olympic velocity the moment comfort or cash appeared. Historically unpleasant to root for; statistically likely to outlive us all.",
+      fatalFlaw: "Knows the exact dollar price of their own principles down to the cent.",
+      prescription: "Enjoy the hush money—just don't expect anyone to invite you to the reunion.",
+      roastQuote: "At least your betrayal had crisp posture and decent lighting.",
+      accentColor: "#10b981",
+    },
+  },
+  source: "mock",
+};
+
+export interface StoryLibraryCard {
+  id: string;
+  slug: string;
+  episodeNumber: number;
+  title: string;
+  tagline: string;
+  difficulty: FoldbackStory["difficulty"];
+  estimatedSeconds: number;
+  status: "playable" | "upcoming";
+  publishDate: string;
+  accentHex: string;
+  sceneCount: number;
+}
+
+export const STORY_LIBRARY_CARDS: StoryLibraryCard[] = [
+  {
+    id: MOCK_STORY.id,
+    slug: MOCK_STORY.slug,
+    episodeNumber: 1,
+    title: MOCK_STORY.title,
+    tagline: MOCK_STORY.tagline,
+    difficulty: MOCK_STORY.difficulty,
+    estimatedSeconds: MOCK_STORY.estimatedSeconds,
+    status: "playable",
+    publishDate: MOCK_STORY.publishDate,
+    accentHex: "#f43f5e",
+    sceneCount: MOCK_STORY.scenes.length,
+  },
+  {
+    id: "upcoming-2",
+    slug: "ai-wedding-officiant-gone-rogue",
+    episodeNumber: 2,
+    title: "The AI Wedding Officiant",
+    tagline: "It read your ex's group chat during the vows. Now both families want blood.",
+    difficulty: "sharp",
+    estimatedSeconds: 150,
+    status: "upcoming",
+    publishDate: "2026-12-23",
+    accentHex: "#f59e0b",
+    sceneCount: 3,
+  },
+  {
+    id: "upcoming-3",
+    slug: "budget-mars-colony-mutiny",
+    episodeNumber: 3,
+    title: "Budget Mars Colony Mutiny",
+    tagline: "The coffee pods ran out on Sol 4 and the influencer declared himself Pope.",
+    difficulty: "brutal",
+    estimatedSeconds: 140,
+    status: "upcoming",
+    publishDate: "2026-12-24",
+    accentHex: "#38bdf8",
+    sceneCount: 3,
+  },
+];
+
+export function getStoryBySlug(slug: string): FoldbackStory | null {
+  if (slug === MOCK_STORY.slug || slug === "today") {
+    return MOCK_STORY;
+  }
+  return null;
+}
+
+export function getSceneById(
+  story: FoldbackStory,
+  sceneId: string
+): StoryScene | undefined {
+  return story.scenes.find((scene) => scene.id === sceneId);
+}
+
+/**
+ * Computes normalized crowd percentages guaranteed to sum to 100%.
+ */
+export function computeCrowdBreakdown(
+  scene: StoryScene,
+  selectedChoiceId: string,
+  overrides?: Record<string, number>,
+  includeCurrentVote = true
+): { totalVotes: number; crowd: CrowdBreakdownItem[] } {
+  const counts = scene.choices.map((choice) => {
+    const base = overrides?.[choice.id] ?? choice.crowdSeedCount;
+    const isSelected = choice.id === selectedChoiceId;
+    return {
+      choiceId: choice.id,
+      label: choice.label,
+      votes: base + (includeCurrentVote && !overrides && isSelected ? 1 : 0),
+      isSelected,
+    };
+  });
+
+  const totalVotes = counts.reduce((sum, item) => sum + item.votes, 0);
+  if (totalVotes === 0) {
+    return {
+      totalVotes: 0,
+      crowd: counts.map((item) => ({ ...item, percentage: 0 })),
+    };
+  }
+
+  // Largest-remainder rounding so percentages always sum cleanly to 100
+  const raw = counts.map((item) => (item.votes / totalVotes) * 100);
+  const floored = raw.map((val) => Math.floor(val));
+  let remainder = 100 - floored.reduce((a, b) => a + b, 0);
+
+  const indicesByFraction = raw
+    .map((val, idx) => ({ idx, frac: val - floored[idx] }))
+    .sort((a, b) => b.frac - a.frac);
+
+  for (let i = 0; i < indicesByFraction.length && remainder > 0; i++) {
+    floored[indicesByFraction[i].idx] += 1;
+    remainder -= 1;
+  }
+
+  return {
+    totalVotes,
+    crowd: counts.map((item, idx) => ({
+      ...item,
+      percentage: floored[idx],
+    })),
+  };
+}
+
+export function clampTrait(value: number): number {
+  return Math.max(0, Math.min(100, Math.round(value)));
+}
+
+export const INITIAL_TRAITS: PsychologicalTraits = {
+  ego: 50,
+  panic: 25,
+  delusion: 40,
+  morality: 55,
+  survival: 50,
+};
+
+export function mergeTraits(
+  current: PsychologicalTraits,
+  delta: Partial<PsychologicalTraits>
+): PsychologicalTraits {
+  return {
+    ego: clampTrait(current.ego + (delta.ego ?? 0)),
+    panic: clampTrait(current.panic + (delta.panic ?? 0)),
+    delusion: clampTrait(current.delusion + (delta.delusion ?? 0)),
+    morality: clampTrait(current.morality + (delta.morality ?? 0)),
+    survival: clampTrait(current.survival + (delta.survival ?? 0)),
+  };
+}
+
+export function calculateAutopsyProfile(
+  story: FoldbackStory,
+  decisions: RecordedDecision[],
+  traits: PsychologicalTraits
+): AutopsyProfile {
+  const counts: Record<PlayerArchetype, number> = {
+    martyr: 0,
+    schemer: 0,
+    narcissist: 0,
+    chaos: 0,
+    coward: 0,
+  };
+
+  for (const decision of decisions) {
+    // Timeouts nudge players toward coward/panic unless overridden by active choices
+    counts[decision.archetype] += decision.timedOut ? 0.6 : 1;
+  }
+
+  // Subtle tie-breakers from final trait profile
+  if (traits.morality >= 70) counts.martyr += 0.4;
+  if (traits.delusion >= 70) counts.narcissist += 0.4;
+  if (traits.panic >= 65) counts.coward += 0.3;
+  if (traits.ego >= 70 && traits.morality <= 40) counts.schemer += 0.35;
+
+  const winningArchetype = (
+    Object.entries(counts) as Array<[PlayerArchetype, number]>
+  ).sort((a, b) => b[1] - a[1])[0][0];
+
+  return story.autopsyProfiles[winningArchetype];
+}
