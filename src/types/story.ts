@@ -4,11 +4,28 @@
  */
 
 export type GamePhase =
-  | "INTRO"
-  | "PLAYING"
+  | "NARRATING"
   | "DECIDING"
   | "ROASTING"
-  | "AUTOPSY";
+  | "TRANSITIONING"
+  | "AUTOPSY_CARD";
+
+export type FlawKey = "cowardly" | "reckless" | "chaotic" | "paralyzed";
+
+export interface FlawProfile {
+  cowardly: number;
+  reckless: number;
+  chaotic: number;
+  paralyzed: number;
+}
+
+export const HIDDEN_TIMEOUT_CHOICE_ID = "HIDDEN_TIMEOUT" as const;
+
+export type SceneSabotageType =
+  | "none"
+  | "dodge_button"
+  | "shrink_timer"
+  | "fake_edit";
 
 export type SabotageType =
   | "none"
@@ -25,6 +42,21 @@ export type PlayerArchetype =
   | "chaos"
   | "martyr"
   | "schemer";
+
+export type SfxKey =
+  | "record_scratch"
+  | "exasperated_sigh"
+  | "crowd_boo"
+  | "dramatic_sting";
+
+export type StoryStatusValue =
+  | "DRAFT"
+  | "LIVE"
+  | "ARCHIVED"
+  | "draft"
+  | "scheduled"
+  | "published"
+  | "archived";
 
 export type StoryDifficulty = "mild" | "sharp" | "brutal";
 
@@ -58,6 +90,14 @@ export interface StoryChoice {
   label: string;
   subtext: string;
   archetype: PlayerArchetype;
+  /** Primary flaw bucket incremented in player's local flaw_profile */
+  flaw: FlawKey;
+  /** Canonical Phase 2 Story Factory alias for flaw */
+  flaw_tag?: FlawKey;
+  /** Optional sound effect cue from Story Factory */
+  sfx?: SfxKey;
+  /** Optional fine-grained flaw deltas applied on selection */
+  flaw_delta?: Partial<FlawProfile>;
   sabotage: SabotageConfig;
   traits: Partial<PsychologicalTraits>;
   /** Snappy cynical roast delivered immediately after picking this choice */
@@ -74,12 +114,32 @@ export interface StoryChoice {
 }
 
 export interface TimeoutOutcome {
+  id: typeof HIDDEN_TIMEOUT_CHOICE_ID;
   fallbackChoiceId: string;
+  flaw: FlawKey;
+  flaw_delta?: Partial<FlawProfile>;
+  crowdSeedCount: number;
   roastTitle: string;
   roastResponse: string;
   consequenceSnippet: string;
   traits: Partial<PsychologicalTraits>;
   roastAudioUrl?: string | null;
+}
+
+export interface FlawDiagnosis {
+  flaw: FlawKey;
+  diagnosisCode: string;
+  diagnosisTitle: string;
+  subtitle: string;
+  clinicalSummary: string;
+  fatalFlaw: string;
+  prescription: string;
+  roastQuote: string;
+  accentColor: string;
+  /** Optional Phase 2 FLUX.2-flex archetype ending artwork */
+  ending_image_url?: string | null;
+  /** Optional Phase 2 Azure Speech Dragon HD autopsy verdict clip */
+  verdict_audio_url?: string | null;
 }
 
 export interface SceneVisualTheme {
@@ -103,10 +163,22 @@ export interface StoryScene {
   imageUrl?: string | null;
   /** Phase 2 Azure Speech Dragon HD audio URL */
   audioUrl?: string | null;
+  /** Canonical Phase 2 narration audio URL (plays during NARRATING) */
+  narration_audio_url?: string | null;
   visualTheme: SceneVisualTheme;
   narration: string[];
   prompt: string;
   timerSeconds: number;
+  /** Canonical scene countdown override in seconds (defaults to 8) */
+  timer_seconds?: number;
+  /** Scene-level UI sabotage mechanic applied during DECIDING */
+  ui_sabotage?: SceneSabotageType;
+  /** Humiliating replacement text injected into Choice B at 4s left for `fake_edit` */
+  fake_edit_label?: string;
+  /** Sarcastic narrator banner shown when `shrink_timer` cuts the timer to 4s */
+  shrink_timer_banner?: string;
+  /** Live heckle toast shown at <= 3.0s remaining */
+  heckle_toast?: string;
   choices: [StoryChoice, StoryChoice, StoryChoice];
   timeoutOutcome: TimeoutOutcome;
 }
@@ -131,7 +203,7 @@ export interface FoldbackStory {
   tagline: string;
   synopsis: string;
   publishDate: string;
-  status: "draft" | "scheduled" | "published" | "archived";
+  status: StoryStatusValue;
   difficulty: StoryDifficulty;
   estimatedSeconds: number;
   narratorPersona: string;
@@ -144,6 +216,10 @@ export interface FoldbackStory {
   scenes: StoryScene[];
   /** End-of-run diagnosis templates keyed by dominant archetype */
   autopsyProfiles: Record<PlayerArchetype, AutopsyProfile>;
+  /** Optional Phase 2 flaw diagnosis profiles hydrated with ending images & verdict audio */
+  flawDiagnoses?: Record<FlawKey, FlawDiagnosis>;
+  /** Optional Phase 2 archetype ending WebP URLs (1280x768) */
+  endingImages?: Partial<Record<FlawKey, string>>;
   /** Metadata indicating whether this story came from Supabase or local mock */
   source?: "supabase" | "mock";
 }
@@ -162,6 +238,8 @@ export interface ChoiceApiRequest {
   sessionId: string;
   timedOut: boolean;
   elapsedMs: number;
+  /** Canonical time taken from DECIDING start until choice click */
+  time_taken_ms?: number;
   storySlug?: string;
 }
 
@@ -188,8 +266,11 @@ export interface RecordedDecision {
   choiceId: string;
   choiceLabel: string;
   archetype: PlayerArchetype;
+  flaw: FlawKey;
   timedOut: boolean;
   elapsedMs: number;
+  time_taken_ms: number;
+  patienceDelta: number;
   roastTitle: string;
   crowdPercentage: number;
   sabotageType: SabotageType;
@@ -200,55 +281,47 @@ export interface StoryRow {
   id: string;
   slug: string;
   title: string;
-  tagline: string;
-  synopsis: string;
+  premise: string;
+  thumbnail_url: string | null;
+  story_manifest: FoldbackStory;
+  status: StoryStatusValue;
   publish_date: string | null;
-  status: "draft" | "scheduled" | "published" | "archived";
-  is_featured: boolean;
-  difficulty: StoryDifficulty;
-  estimated_seconds: number;
-  cover_image_url: string | null;
-  content_json: FoldbackStory;
-  schema_version: number;
+  play_count: number;
   created_at: string;
-  updated_at: string;
-  published_at: string | null;
 }
 
 export interface ChoiceStatRow {
-  id: number;
   story_id: string;
   scene_id: string;
-  choice_id: string;
-  vote_count: number;
-  timeout_count: number;
-  updated_at: string;
+  option_id: string;
+  pick_count: number;
 }
 
 export interface PlayerRunRow {
   id: string;
   story_id: string;
-  session_id: string;
-  choices_json: RecordedDecision[];
-  autopsy_archetype: PlayerArchetype | null;
-  traits_json: Partial<PsychologicalTraits>;
-  completed: boolean;
-  started_at: string;
-  completed_at: string | null;
+  ending_archetype: string | null;
+  avg_decision_ms: number | null;
+  timeouts_count: number;
+  created_at: string;
 }
 
 export interface GenerationJobRow {
   id: string;
+  seed_prompt: string;
+  status:
+    | "QUEUED"
+    | "RUNNING"
+    | "COMPLETED"
+    | "FAILED"
+    | "CANCELLED"
+    | "queued"
+    | "running"
+    | "succeeded"
+    | "failed"
+    | "cancelled";
   story_id: string | null;
-  target_date: string | null;
-  job_type: "full_story" | "script" | "audio" | "artwork" | "republish";
-  status: "queued" | "running" | "succeeded" | "failed" | "cancelled";
-  provider_meta: Record<string, unknown>;
-  prompt_payload: Record<string, unknown>;
-  error_message: string | null;
-  attempts: number;
+  error_log: string | null;
+  cost_usd: number;
   created_at: string;
-  started_at: string | null;
-  finished_at: string | null;
-  updated_at: string;
 }

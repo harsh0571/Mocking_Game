@@ -5,10 +5,11 @@ import {
   MOCK_STORY,
 } from "@/lib/mockStory";
 import { getSupabaseAdminClient } from "@/lib/supabase";
-import type {
-  ChoiceApiRequest,
-  ChoiceApiResponse,
-  StoryRow,
+import {
+  HIDDEN_TIMEOUT_CHOICE_ID,
+  type ChoiceApiRequest,
+  type ChoiceApiResponse,
+  type StoryRow,
 } from "@/types/story";
 
 export const dynamic = "force-dynamic";
@@ -53,9 +54,13 @@ export async function POST(
       ? body.sessionId.trim().slice(0, 128)
       : "anonymous";
   const timedOut = Boolean(body.timedOut);
+  const rawTimeTaken =
+    typeof body.time_taken_ms === "number"
+      ? body.time_taken_ms
+      : body.elapsedMs;
   const elapsedMs =
-    typeof body.elapsedMs === "number" && Number.isFinite(body.elapsedMs)
-      ? Math.max(0, Math.min(60000, Math.round(body.elapsedMs)))
+    typeof rawTimeTaken === "number" && Number.isFinite(rawTimeTaken)
+      ? Math.max(0, Math.min(60000, Math.round(rawTimeTaken)))
       : 0;
 
   if (!sceneId || !choiceId) {
@@ -72,12 +77,12 @@ export async function POST(
     try {
       const { data: storyRow, error: storyErr } = await adminClient
         .from("stories")
-        .select("id, content_json")
+        .select("id, story_manifest")
         .eq("id", storyId)
-        .maybeSingle<Pick<StoryRow, "id" | "content_json">>();
+        .maybeSingle<Pick<StoryRow, "id" | "story_manifest">>();
 
-      if (!storyErr && storyRow?.content_json) {
-        const scene = getSceneById(storyRow.content_json, sceneId);
+      if (!storyErr && storyRow?.story_manifest) {
+        const scene = getSceneById(storyRow.story_manifest, sceneId);
         if (!scene) {
           return NextResponse.json(
             { error: "Scene not found in story." },
@@ -85,7 +90,9 @@ export async function POST(
           );
         }
 
-        const validChoice = scene.choices.some((c) => c.id === choiceId);
+        const validChoice =
+          choiceId === HIDDEN_TIMEOUT_CHOICE_ID ||
+          scene.choices.some((c) => c.id === choiceId);
         if (!validChoice) {
           return NextResponse.json(
             { error: "Choice not found in scene." },
@@ -98,57 +105,17 @@ export async function POST(
           {
             p_story_id: storyId,
             p_scene_id: sceneId,
-            p_choice_id: choiceId,
-            p_timed_out: timedOut,
+            p_option_id: choiceId,
           }
         );
-
-        // Best-effort append into player_runs telemetry table
-        try {
-          const { data: existingRun } = await adminClient
-            .from("player_runs")
-            .select("id, choices_json")
-            .eq("story_id", storyId)
-            .eq("session_id", sessionId)
-            .eq("completed", false)
-            .order("started_at", { ascending: false })
-            .limit(1)
-            .maybeSingle<{ id: string; choices_json: unknown[] }>();
-
-          const entry = {
-            sceneId,
-            choiceId,
-            timedOut,
-            elapsedMs,
-            recordedAt: new Date().toISOString(),
-          };
-
-          if (existingRun) {
-            const nextChoices = Array.isArray(existingRun.choices_json)
-              ? [...existingRun.choices_json, entry]
-              : [entry];
-            await adminClient
-              .from("player_runs")
-              .update({ choices_json: nextChoices })
-              .eq("id", existingRun.id);
-          } else {
-            await adminClient.from("player_runs").insert({
-              story_id: storyId,
-              session_id: sessionId,
-              choices_json: [entry],
-            });
-          }
-        } catch {
-          // Non-fatal telemetry error; crowd stats are still returned
-        }
 
         if (!rpcErr && Array.isArray(statRows)) {
           const overrides: Record<string, number> = {};
           for (const row of statRows as Array<{
-            choice_id: string;
-            vote_count: number | string;
+            option_id: string;
+            pick_count: number | string;
           }>) {
-            overrides[row.choice_id] = Number(row.vote_count) || 0;
+            overrides[row.option_id] = Number(row.pick_count) || 0;
           }
 
           const { totalVotes, crowd } = computeCrowdBreakdown(
@@ -184,7 +151,9 @@ export async function POST(
     );
   }
 
-  const validMockChoice = mockScene.choices.some((c) => c.id === choiceId);
+  const validMockChoice =
+    choiceId === HIDDEN_TIMEOUT_CHOICE_ID ||
+    mockScene.choices.some((c) => c.id === choiceId);
   if (!validMockChoice) {
     return NextResponse.json(
       { error: "Unknown choiceId for mock scene." },
@@ -200,6 +169,17 @@ export async function POST(
     const key = getMockKey(MOCK_STORY.id, sceneId, choice.id);
     overrides[choice.id] =
       choice.crowdSeedCount + (mockVoteRegistry.get(key) ?? 0);
+  }
+
+  if (choiceId === HIDDEN_TIMEOUT_CHOICE_ID || timedOut) {
+    const timeoutKey = getMockKey(
+      MOCK_STORY.id,
+      sceneId,
+      HIDDEN_TIMEOUT_CHOICE_ID
+    );
+    overrides[HIDDEN_TIMEOUT_CHOICE_ID] =
+      (mockScene.timeoutOutcome.crowdSeedCount ?? 120) +
+      (mockVoteRegistry.get(timeoutKey) ?? 0);
   }
 
   const { totalVotes, crowd } = computeCrowdBreakdown(

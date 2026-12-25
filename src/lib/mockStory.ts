@@ -1,12 +1,78 @@
 import type {
   AutopsyProfile,
   CrowdBreakdownItem,
+  FlawDiagnosis,
+  FlawKey,
+  FlawProfile,
   FoldbackStory,
   PlayerArchetype,
   PsychologicalTraits,
   RecordedDecision,
   StoryScene,
 } from "@/types/story";
+import { HIDDEN_TIMEOUT_CHOICE_ID } from "@/types/story";
+
+export const INITIAL_FLAW_PROFILE: FlawProfile = {
+  cowardly: 0,
+  reckless: 0,
+  chaotic: 0,
+  paralyzed: 0,
+};
+
+export const INITIAL_NARRATOR_PATIENCE = 100;
+export const PATIENCE_DROP_NORMAL = 10;
+export const PATIENCE_DROP_TIMEOUT = 25;
+
+export const FLAW_DIAGNOSES: Record<FlawKey, FlawDiagnosis> = {
+  cowardly: {
+    flaw: "cowardly",
+    diagnosisCode: "DX-102-CWD",
+    diagnosisTitle: "Weaponized Spinelessness",
+    subtitle: "Survived strictly by hiding behind interns, NDAs, and clean exits.",
+    clinicalSummary:
+      "When the oxygen dipped, subject executed a textbook sprint toward self-preservation while leaving ethics pinned beneath the vault door.",
+    fatalFlaw: "Knows the exact dollar price of their own principles down to the cent.",
+    prescription: "Stand your ground during one mildly awkward Zoom call this week.",
+    roastQuote: "At least your betrayal had crisp posture and decent lighting.",
+    accentColor: "#10b981",
+  },
+  reckless: {
+    flaw: "reckless",
+    diagnosisCode: "DX-514-RCK",
+    diagnosisTitle: "Impulsive Adrenaline Idiot",
+    subtitle: "Pressed the glowing red button before the narrator finished the sentence.",
+    clinicalSummary:
+      "Subject demonstrates zero respect for structural engineering, legal counsel, or lung capacity. Operates entirely on vibes and poor risk modeling.",
+    fatalFlaw: "Confuses sheer velocity with actual competence.",
+    prescription: "Read the warning label at least once before licking the battery.",
+    roastQuote: "You treated a hostage crisis like an unreviewed Friday deploy.",
+    accentColor: "#f59e0b",
+  },
+  chaotic: {
+    flaw: "chaotic",
+    diagnosisCode: "DX-777-CHS",
+    diagnosisTitle: "Pyromaniac with 5G",
+    subtitle: "Saw a ticking bomb and asked if it had a livestream angle.",
+    clinicalSummary:
+      "Subject actively rejects tidy resolutions, preferring maximum collateral drama, viral humiliation, and uninsurable plot twists.",
+    fatalFlaw: "Pushes the sabotaged button purely to verify the narrator isn't bluffing.",
+    prescription: "Hand your phone to a trusted adult whenever a helicopter is visible.",
+    roastQuote: "You left the bunker in worse shape than the global economy.",
+    accentColor: "#f43f5e",
+  },
+  paralyzed: {
+    flaw: "paralyzed",
+    diagnosisCode: "DX-404-PRZ",
+    diagnosisTitle: "Human Loading Spinner",
+    subtitle: "Buffer wheel of a human being. Even the timer got bored waiting.",
+    clinicalSummary:
+      "Subject consistently stalled out under modest time pressure, surrendering agency to the HIDDEN_TIMEOUT trapdoor and draining the narrator's last shred of patience.",
+    fatalFlaw: "Requires a 45-minute committee meeting to pick a lunch burrito.",
+    prescription: "Practice flipping a coin without appealing the result twice.",
+    roastQuote: "Your survival instincts are stuck on 'Checking for updates...'",
+    accentColor: "#a855f7",
+  },
+};
 
 export const MOCK_STORY_ID = "00000000-0000-4000-8000-000000000001";
 export const MOCK_STORY_SLUG = "the-billionaires-panic-room";
@@ -38,6 +104,7 @@ export const MOCK_STORY: FoldbackStory = {
       narratorMood: "smug",
       imageUrl: null,
       audioUrl: null,
+      narration_audio_url: null,
       visualTheme: {
         gradientFrom: "#18181b",
         gradientVia: "#271419",
@@ -53,12 +120,17 @@ export const MOCK_STORY: FoldbackStory = {
       ],
       prompt: "The bunker is humming and Marcus is hyperventilating. What do you hit first?",
       timerSeconds: 8,
+      timer_seconds: 8,
+      ui_sabotage: "dodge_button",
+      heckle_toast: "Tick-tock, Einstein... the oxygen isn't billing hourly.",
       choices: [
         {
           id: "s1-fix-scrubber",
           label: "Reroute the oxygen scrubber",
           subtext: "Try to be the competent adult in a room of toddlers.",
           archetype: "martyr",
+          flaw: "reckless",
+          flaw_delta: { reckless: 25 },
           sabotage: {
             type: "fleeing",
             tauntText: "Competence isn't in your job description!",
@@ -84,6 +156,8 @@ export const MOCK_STORY: FoldbackStory = {
           label: "File a Slack blame-memo on the intern",
           subtext: "Protect your Q4 bonus before your lungs give out.",
           archetype: "schemer",
+          flaw: "cowardly",
+          flaw_delta: { cowardly: 25 },
           sabotage: {
             type: "guilt-swap",
             hoverLabel: "Throw a 21-year-old under the airlock",
@@ -109,6 +183,8 @@ export const MOCK_STORY: FoldbackStory = {
           label: "Read Marcus's memoir aloud to soothe him",
           subtext: "Chapter 4: 'Sleep Is for People Who Hate Winning.'",
           archetype: "narcissist",
+          flaw: "chaotic",
+          flaw_delta: { chaotic: 25 },
           sabotage: {
             type: "tremble",
             tauntText: "Even this button is physically cringing.",
@@ -130,8 +206,12 @@ export const MOCK_STORY: FoldbackStory = {
         },
       ],
       timeoutOutcome: {
+        id: HIDDEN_TIMEOUT_CHOICE_ID,
         fallbackChoiceId: "s1-blame-intern",
-        roastTitle: "Executive Paralysis Detected",
+        flaw: "paralyzed",
+        flaw_delta: { paralyzed: 35 },
+        crowdSeedCount: 112,
+        roastTitle: "HIDDEN_TIMEOUT // Executive Paralysis",
         roastResponse:
           "You stared at three glowing buttons until your amygdala filed for PTO. The room auto-triggered its default billionaire protocol: blaming an intern via automated Slack ping and dumping you down the shaft.",
         consequenceSnippet:
@@ -154,6 +234,7 @@ export const MOCK_STORY: FoldbackStory = {
       narratorMood: "manic",
       imageUrl: null,
       audioUrl: null,
+      narration_audio_url: null,
       visualTheme: {
         gradientFrom: "#0c1524",
         gradientVia: "#1d142c",
@@ -169,12 +250,19 @@ export const MOCK_STORY: FoldbackStory = {
       ],
       prompt: "One bar of signal, one spare air tank, and a creaking steel cable.",
       timerSeconds: 8,
+      timer_seconds: 8,
+      ui_sabotage: "shrink_timer",
+      shrink_timer_banner:
+        "Narrator override: You took forever reading Scene 1. Enjoy 4 seconds instead.",
+      heckle_toast: "Wow, really savoring that existential dread, huh?",
       choices: [
         {
           id: "s2-share-air",
           label: "Split your breath evenly and hold the cable",
           subtext: "Believing karma shows up in a Series C cap table.",
           archetype: "martyr",
+          flaw: "reckless",
+          flaw_delta: { reckless: 25 },
           sabotage: {
             type: "fake-disabled",
             tauntText: "Decency server busy... retrying.",
@@ -199,6 +287,8 @@ export const MOCK_STORY: FoldbackStory = {
           label: "Post a viral thread from inside the shaft",
           subtext: "If you're going down, at least fix your follower ratio.",
           archetype: "chaos",
+          flaw: "chaotic",
+          flaw_delta: { chaotic: 25 },
           sabotage: {
             type: "shrinking",
             tauntText: "Attention span shrinking...",
@@ -223,6 +313,8 @@ export const MOCK_STORY: FoldbackStory = {
           label: "Kick the ladder loose and ride up solo",
           subtext: "Minimum viable survival.",
           archetype: "coward",
+          flaw: "cowardly",
+          flaw_delta: { cowardly: 25 },
           sabotage: {
             type: "bait-glitch",
             tauntText: "Totally ethical green button! Definitely!",
@@ -244,8 +336,12 @@ export const MOCK_STORY: FoldbackStory = {
         },
       ],
       timeoutOutcome: {
+        id: HIDDEN_TIMEOUT_CHOICE_ID,
         fallbackChoiceId: "s2-livetweet",
-        roastTitle: "Too Slow for Natural Selection",
+        flaw: "paralyzed",
+        flaw_delta: { paralyzed: 35 },
+        crowdSeedCount: 184,
+        roastTitle: "HIDDEN_TIMEOUT // Too Slow for Gravity",
         roastResponse:
           "You froze mid-panic while your thumb accidentally mashed 'GO LIVE' on your pocket screen. Half a million strangers watched you wheeze at a ceiling vent while Marcus pitched a meditation app.",
         consequenceSnippet:
@@ -268,6 +364,7 @@ export const MOCK_STORY: FoldbackStory = {
       narratorMood: "clinical",
       imageUrl: null,
       audioUrl: null,
+      narration_audio_url: null,
       visualTheme: {
         gradientFrom: "#1c1218",
         gradientVia: "#111827",
@@ -283,12 +380,19 @@ export const MOCK_STORY: FoldbackStory = {
       ],
       prompt: "Four million viewers are watching. What's your closing statement?",
       timerSeconds: 8,
+      timer_seconds: 8,
+      ui_sabotage: "fake_edit",
+      fake_edit_label:
+        "Beg 4M viewers to buy my ugly panic-room JPEG for therapy money",
+      heckle_toast: "Four million people are watching you sweat into a boom mic...",
       choices: [
         {
           id: "s3-truth",
           label: "Confess everything live on air",
           subtext: "Torch the brand, keep a sliver of your soul.",
           archetype: "chaos",
+          flaw: "reckless",
+          flaw_delta: { reckless: 30 },
           sabotage: {
             type: "fleeing",
             tauntText: "PR lawyers are dragging this button away!",
@@ -314,6 +418,8 @@ export const MOCK_STORY: FoldbackStory = {
           label: "Announce a 'Panic Room Wellness' coin",
           subtext: "Turn near-death trauma into a quarterly KPI.",
           archetype: "narcissist",
+          flaw: "chaotic",
+          flaw_delta: { chaotic: 30 },
           sabotage: {
             type: "guilt-swap",
             hoverLabel: "Scam your future therapy bill right now",
@@ -339,6 +445,8 @@ export const MOCK_STORY: FoldbackStory = {
           label: "Smile and take the $40M hush napkin",
           subtext: "Principles don't cover Manhattan rent.",
           archetype: "coward",
+          flaw: "cowardly",
+          flaw_delta: { cowardly: 30 },
           sabotage: {
             type: "tremble",
             tauntText: "Your conscience is vibrating like a cheap phone.",
@@ -360,8 +468,12 @@ export const MOCK_STORY: FoldbackStory = {
         },
       ],
       timeoutOutcome: {
+        id: HIDDEN_TIMEOUT_CHOICE_ID,
         fallbackChoiceId: "s3-hush-money",
-        roastTitle: "Dead Air Champion",
+        flaw: "paralyzed",
+        flaw_delta: { paralyzed: 35 },
+        crowdSeedCount: 146,
+        roastTitle: "HIDDEN_TIMEOUT // Dead Air Champion",
         roastResponse:
           "Four million viewers watched you open your mouth, blink twice, and emit a single dry cough. Marcus smoothly jumped in front of the lens, thanked you for 'your quiet sacrifice,' and handed you a gift card instead of cash.",
         consequenceSnippet:
@@ -520,12 +632,28 @@ export function computeCrowdBreakdown(
   overrides?: Record<string, number>,
   includeCurrentVote = true
 ): { totalVotes: number; crowd: CrowdBreakdownItem[] } {
-  const counts = scene.choices.map((choice) => {
-    const base = overrides?.[choice.id] ?? choice.crowdSeedCount;
-    const isSelected = choice.id === selectedChoiceId;
+  const isTimeout = selectedChoiceId === HIDDEN_TIMEOUT_CHOICE_ID;
+  const entries = scene.choices.map((choice) => ({
+    choiceId: choice.id,
+    label: choice.label,
+    seed: choice.crowdSeedCount,
+  }));
+
+  // Include 4th hidden timeout bucket when triggered or present in overrides
+  if (isTimeout || (overrides && HIDDEN_TIMEOUT_CHOICE_ID in overrides)) {
+    entries.push({
+      choiceId: HIDDEN_TIMEOUT_CHOICE_ID,
+      label: "Froze Solid (HIDDEN_TIMEOUT)",
+      seed: scene.timeoutOutcome.crowdSeedCount ?? 120,
+    });
+  }
+
+  const counts = entries.map((entry) => {
+    const base = overrides?.[entry.choiceId] ?? entry.seed;
+    const isSelected = entry.choiceId === selectedChoiceId;
     return {
-      choiceId: choice.id,
-      label: choice.label,
+      choiceId: entry.choiceId,
+      label: entry.label,
       votes: base + (includeCurrentVote && !overrides && isSelected ? 1 : 0),
       isSelected,
     };
@@ -559,6 +687,71 @@ export function computeCrowdBreakdown(
       ...item,
       percentage: floored[idx],
     })),
+  };
+}
+
+export function mergeFlawProfile(
+  current: FlawProfile,
+  delta?: Partial<FlawProfile>
+): FlawProfile {
+  return {
+    cowardly: current.cowardly + (delta?.cowardly ?? 0),
+    reckless: current.reckless + (delta?.reckless ?? 0),
+    chaotic: current.chaotic + (delta?.chaotic ?? 0),
+    paralyzed: current.paralyzed + (delta?.paralyzed ?? 0),
+  };
+}
+
+export function formatCrowdStatBadge(
+  percentage: number,
+  flaw: FlawKey,
+  timedOut: boolean
+): string {
+  if (timedOut) {
+    return percentage <= 18
+      ? `Only ${percentage}% of players froze hard enough to hit HIDDEN_TIMEOUT`
+      : `${percentage}% of players also stared blankly until 0.0s`;
+  }
+  if (percentage <= 22) {
+    return `Only ${percentage}% of players were ${flaw} enough to pick this`;
+  }
+  if (percentage <= 40) {
+    return `${percentage}% of players were ${flaw} enough to make this call`;
+  }
+  return `${percentage}% of players share your ${flaw} instincts`;
+}
+
+export function calculateFlawDiagnosis(
+  flawProfile: FlawProfile,
+  decisions: RecordedDecision[]
+): {
+  diagnosis: FlawDiagnosis;
+  averageDecisionTimeMs: number;
+  totalTimeouts: number;
+} {
+  const totalTimeouts = decisions.filter((d) => d.timedOut).length;
+  const averageDecisionTimeMs =
+    decisions.length > 0
+      ? Math.round(
+          decisions.reduce((sum, d) => sum + d.time_taken_ms, 0) /
+            decisions.length
+        )
+      : 0;
+
+  // Two or more timeouts cements 'paralyzed' as dominant diagnosis
+  let dominant: FlawKey;
+  if (totalTimeouts >= 2) {
+    dominant = "paralyzed";
+  } else {
+    dominant = (
+      Object.entries(flawProfile) as Array<[FlawKey, number]>
+    ).sort((a, b) => b[1] - a[1])[0][0];
+  }
+
+  return {
+    diagnosis: FLAW_DIAGNOSES[dominant],
+    averageDecisionTimeMs,
+    totalTimeouts,
   };
 }
 

@@ -15,7 +15,7 @@ export default function HomePage() {
   return (
     <div className="ambient-noir-bg min-h-screen">
       {/* Top Navigation */}
-      <header className="border-b border-zinc-800/70 bg-[#070709]/75 backdrop-blur-md">
+      <header className="border-b border-zinc-800/70 bg-[#0B0D12]/80 backdrop-blur-md">
         <div className="mx-auto flex max-w-6xl items-center justify-between px-4 py-4 sm:px-6">
           <Link href="/" className="flex items-center gap-2.5 group">
             <span className="flex h-8 w-8 items-center justify-center rounded-lg border border-rose-500/40 bg-rose-500/10 text-rose-400 transition group-hover:bg-rose-500/20">
@@ -73,7 +73,7 @@ export default function HomePage() {
             <div className="flex flex-wrap items-center gap-3.5">
               <Link
                 href={`/play/${MOCK_STORY.slug}`}
-                className="inline-flex items-center gap-2.5 rounded-xl bg-rose-500 px-7 py-3.5 text-sm font-bold text-white shadow-[0_0_32px_rgba(244,63,94,0.4)] transition hover:scale-[1.01] hover:bg-rose-400 active:scale-[0.99]"
+                className="inline-flex items-center gap-2.5 rounded-xl bg-[#E11D48] px-7 py-3.5 text-sm font-bold text-white shadow-[0_0_32px_rgba(225,29,72,0.42)] transition hover:scale-[1.01] hover:bg-rose-500 active:scale-[0.99]"
               >
                 <Play className="h-4 w-4 fill-current" />
                 Play Today&apos;s Story

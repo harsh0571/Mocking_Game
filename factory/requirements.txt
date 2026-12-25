@@ -1,0 +1,12 @@
+# Phase 2 Offline Story Factory dependencies
+openai>=1.68.0
+azure-cognitiveservices-speech>=1.41.0
+httpx>=0.28.0
+pydantic>=2.10.0
+supabase>=2.13.0
+pillow>=11.1.0
+python-dotenv>=1.0.1
+
+# Lightweight API server for Admin Studio integration (server.py)
+fastapi>=0.115.0
+uvicorn[standard]>=0.34.0

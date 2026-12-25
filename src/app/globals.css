@@ -8,8 +8,10 @@
 
 :root {
   color-scheme: dark;
-  --bg-obsidian: #070709;
-  --surface-charcoal: #0e0f13;
+  --bg-obsidian: #0B0D12;
+  --surface-charcoal: #11141C;
+  --accent-crimson: #E11D48;
+  --accent-amber: #F59E0B;
 }
 
 html,
@@ -23,8 +25,8 @@ body {
 /* Subtle atmospheric film grid background */
 .ambient-noir-bg {
   background-image:
-    radial-gradient(circle at 20% 0%, rgba(244, 63, 94, 0.12), transparent 42%),
-    radial-gradient(circle at 85% 15%, rgba(245, 158, 11, 0.08), transparent 36%),
+    radial-gradient(circle at 20% 0%, rgba(225, 29, 72, 0.14), transparent 42%),
+    radial-gradient(circle at 85% 15%, rgba(245, 158, 11, 0.1), transparent 36%),
     linear-gradient(to bottom, rgba(255, 255, 255, 0.025) 1px, transparent 1px),
     linear-gradient(to right, rgba(255, 255, 255, 0.025) 1px, transparent 1px);
   background-size: 100% 100%, 100% 100%, 64px 64px, 64px 64px;
@@ -67,10 +69,10 @@ body {
 /* Panic countdown pulsing border */
 @keyframes panicBorderPulse {
   0%, 100% {
-    box-shadow: 0 0 18px rgba(244, 63, 94, 0.25);
+    box-shadow: 0 0 18px rgba(225, 29, 72, 0.3);
   }
   50% {
-    box-shadow: 0 0 36px rgba(244, 63, 94, 0.55);
+    box-shadow: 0 0 36px rgba(225, 29, 72, 0.65);
   }
 }
 
@@ -91,4 +93,101 @@ body {
 
 .stage-shake {
   animation: stageShake 0.36s ease-in-out;
+}
+
+/* Cinematic Ken Burns slow zoom for NARRATING 16:9 frame */
+@keyframes kenBurnsZoom {
+  0% { transform: scale(1.0); }
+  100% { transform: scale(1.06); }
+}
+
+.ken-burns-zoom {
+  animation: kenBurnsZoom 14s ease-out forwards;
+  transform-origin: center center;
+  will-change: transform;
+}
+
+/* Typewriter subtitle caret */
+@keyframes caretBlink {
+  0%, 45% { opacity: 1; }
+  50%, 100% { opacity: 0; }
+}
+
+.typewriter-caret {
+  animation: caretBlink 0.9s steps(1, end) infinite;
+}
+
+/* Live heckle toast entrance */
+@keyframes hecklePop {
+  0% {
+    opacity: 0;
+    transform: translateY(-10px) scale(0.96);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.heckle-pop {
+  animation: hecklePop 0.25s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+/* Fake-edit label mutation flash */
+@keyframes fakeEditFlash {
+  0% {
+    box-shadow: 0 0 0 rgba(244, 63, 94, 0);
+    filter: brightness(1);
+  }
+  30% {
+    box-shadow: 0 0 28px rgba(244, 63, 94, 0.65);
+    filter: brightness(1.25);
+  }
+  100% {
+    box-shadow: 0 0 0 rgba(244, 63, 94, 0);
+    filter: brightness(1);
+  }
+}
+
+.fake-edit-flash {
+  animation: fakeEditFlash 0.6s ease-out;
+}
+
+/* Smooth crossfade for TRANSITIONING state between scenes */
+@keyframes sceneCrossfade {
+  0% {
+    opacity: 0;
+    transform: scale(0.985);
+    filter: blur(6px);
+  }
+  25%, 75% {
+    opacity: 1;
+    transform: scale(1);
+    filter: blur(0px);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(1.015);
+    filter: blur(6px);
+  }
+}
+
+.scene-crossfade {
+  animation: sceneCrossfade 0.85s ease-in-out forwards;
+}
+
+/* Gentle fade-in on phase mount */
+@keyframes phaseFadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.phase-fade-in {
+  animation: phaseFadeIn 0.35s ease-out forwards;
 }

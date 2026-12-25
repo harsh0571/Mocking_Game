@@ -5,11 +5,13 @@ import Link from "next/link";
 import {
   ArrowLeft,
   ArrowRight,
+  FastForward,
   Flame,
-  Mic,
+  Gauge,
+  MessageSquareWarning,
   Play,
   RotateCcw,
-  ShieldAlert,
+  Scissors,
   TimerOff,
   Users,
   Volume2,
@@ -19,21 +21,28 @@ import { AutopsyCard } from "@/components/game/AutopsyCard";
 import { ChoiceButtons } from "@/components/game/ChoiceButtons";
 import { CountdownBar } from "@/components/game/CountdownBar";
 import {
-  calculateAutopsyProfile,
+  calculateFlawDiagnosis,
   computeCrowdBreakdown,
+  formatCrowdStatBadge,
   getSceneById,
-  INITIAL_TRAITS,
-  mergeTraits,
+  INITIAL_FLAW_PROFILE,
+  INITIAL_NARRATOR_PATIENCE,
+  mergeFlawProfile,
+  PATIENCE_DROP_NORMAL,
+  PATIENCE_DROP_TIMEOUT,
 } from "@/lib/mockStory";
-import type {
-  ChoiceApiResponse,
-  CrowdBreakdownItem,
-  FoldbackStory,
-  GamePhase,
-  PsychologicalTraits,
-  RecordedDecision,
-  StoryChoice,
-  StoryScene,
+import {
+  HIDDEN_TIMEOUT_CHOICE_ID,
+  type ChoiceApiResponse,
+  type CrowdBreakdownItem,
+  type FlawKey,
+  type FlawProfile,
+  type FoldbackStory,
+  type GamePhase,
+  type RecordedDecision,
+  type SceneSabotageType,
+  type StoryChoice,
+  type StoryScene,
 } from "@/types/story";
 
 interface GameStageProps {
@@ -41,24 +50,39 @@ interface GameStageProps {
 }
 
 interface RoastSnapshot {
-  selectedChoice: StoryChoice;
+  choiceId: string;
+  selectedLabel: string;
+  flaw: FlawKey;
   timedOut: boolean;
+  timeTakenMs: number;
+  patienceDelta: number;
   roastTitle: string;
   roastResponse: string;
   consequenceSnippet: string;
-  traitDelta: Partial<PsychologicalTraits>;
+  crowdStatBadge: string;
   crowd: CrowdBreakdownItem[];
   totalVotes: number;
   dataSource: "supabase" | "mock";
+  nextSceneId: string | null;
 }
 
 const PHASES: GamePhase[] = [
-  "INTRO",
-  "PLAYING",
+  "NARRATING",
   "DECIDING",
   "ROASTING",
-  "AUTOPSY",
+  "TRANSITIONING",
+  "AUTOPSY_CARD",
 ];
+
+const DEFAULT_HECKLES = [
+  "Tick-tock, Einstein...",
+  "Bold strategy: letting the clock embarrass you.",
+  "Your frontal lobe just filed a support ticket.",
+];
+
+const MOCK_AUTO_ADVANCE_DELAY_MS = 2200;
+const TYPEWRITER_CHAR_INTERVAL_MS = 18;
+const TRANSITION_DURATION_MS = 850;
 
 function getOrCreateSessionId(): string {
   if (typeof window === "undefined") return "ssr-session";
@@ -101,134 +125,145 @@ function playSynthTone(
   }
 }
 
-function SceneVisualBackdrop({ scene }: { scene: StoryScene }) {
+function SceneCinemaFrame({
+  scene,
+  kenBurnsActive,
+  subtitleOverlay,
+  compactOnMobile = false,
+}: {
+  scene: StoryScene;
+  kenBurnsActive: boolean;
+  subtitleOverlay?: React.ReactNode;
+  compactOnMobile?: boolean;
+}) {
   const { visualTheme, imageUrl, title } = scene;
 
   return (
     <div
-      className="relative h-52 w-full overflow-hidden rounded-t-2xl border-b border-zinc-800/80 sm:h-64"
+      className={`relative w-full overflow-hidden rounded-t-2xl border-b border-zinc-800/80 bg-[#0B0D12] ${
+        compactOnMobile
+          ? "h-36 sm:h-auto sm:aspect-video"
+          : "aspect-video"
+      }`}
       style={{
-        background: `radial-gradient(circle at 75% 25%, ${visualTheme.accentHex}2a, transparent 55%), linear-gradient(135deg, ${visualTheme.gradientFrom}, ${visualTheme.gradientVia}, ${visualTheme.gradientTo})`,
+        background: `radial-gradient(circle at 75% 25%, ${visualTheme.accentHex}2e, transparent 55%), linear-gradient(135deg, ${visualTheme.gradientFrom}, ${visualTheme.gradientVia}, ${visualTheme.gradientTo})`,
       }}
     >
-      {imageUrl ? (
-        // Phase 2 FLUX.2-flex 1280x768 artwork slot
-        <img
-          src={imageUrl}
-          alt={title}
-          className="h-full w-full object-cover opacity-85"
-        />
-      ) : (
-        /* Bespoke architectural SVG scene motifs for Phase 1 zero-API mode */
-        <svg
-          className="pointer-events-none absolute inset-0 h-full w-full opacity-35"
-          viewBox="0 0 1280 512"
-          fill="none"
-          preserveAspectRatio="xMidYMid slice"
-          aria-hidden="true"
-        >
-          <defs>
-            <pattern
-              id={`grid-${scene.id}`}
-              width="48"
-              height="48"
-              patternUnits="userSpaceOnUse"
-            >
-              <path
-                d="M 48 0 L 0 0 0 48"
-                fill="none"
-                stroke="rgba(255,255,255,0.06)"
-                strokeWidth="1"
-              />
-            </pattern>
-          </defs>
-          <rect width="1280" height="512" fill={`url(#grid-${scene.id})`} />
+      {/* Ken Burns zooming artwork layer */}
+      <div
+        key={`${scene.id}-${kenBurnsActive ? "kb" : "still"}`}
+        className={`absolute inset-0 ${kenBurnsActive ? "ken-burns-zoom" : ""}`}
+      >
+        {imageUrl ? (
+          // Phase 2 FLUX.2-flex 1280x768 artwork slot
+          <img
+            src={imageUrl}
+            alt={title}
+            className="h-full w-full object-cover opacity-90"
+          />
+        ) : (
+          <svg
+            className="pointer-events-none h-full w-full opacity-40"
+            viewBox="0 0 1280 720"
+            fill="none"
+            preserveAspectRatio="xMidYMid slice"
+            aria-hidden="true"
+          >
+            <defs>
+              <pattern
+                id={`grid-${scene.id}`}
+                width="56"
+                height="56"
+                patternUnits="userSpaceOnUse"
+              >
+                <path
+                  d="M 56 0 L 0 0 0 56"
+                  fill="none"
+                  stroke="rgba(255,255,255,0.06)"
+                  strokeWidth="1"
+                />
+              </pattern>
+            </defs>
+            <rect width="1280" height="720" fill={`url(#grid-${scene.id})`} />
 
-          {visualTheme.svgMotif === "vault" && (
-            <g stroke={visualTheme.accentHex} strokeWidth="2">
-              <circle cx="960" cy="256" r="190" strokeOpacity="0.45" />
-              <circle
-                cx="960"
-                cy="256"
-                r="142"
-                strokeDasharray="10 8"
-                strokeOpacity="0.65"
-              />
-              <circle cx="960" cy="256" r="56" strokeOpacity="0.8" />
-              <line x1="770" y1="256" x2="1150" y2="256" strokeOpacity="0.35" />
-              <line x1="960" y1="66" x2="960" y2="446" strokeOpacity="0.35" />
-              <rect
-                x="88"
-                y="120"
-                width="240"
-                height="280"
-                rx="16"
-                stroke="rgba(255,255,255,0.14)"
-              />
-              <line
-                x1="120"
-                y1="170"
-                x2="296"
-                y2="170"
-                stroke={visualTheme.accentHex}
-                strokeOpacity="0.5"
-              />
-            </g>
-          )}
+            {visualTheme.svgMotif === "vault" && (
+              <g stroke={visualTheme.accentHex} strokeWidth="2.5">
+                <circle cx="880" cy="340" r="240" strokeOpacity="0.45" />
+                <circle
+                  cx="880"
+                  cy="340"
+                  r="176"
+                  strokeDasharray="12 9"
+                  strokeOpacity="0.7"
+                />
+                <circle cx="880" cy="340" r="72" strokeOpacity="0.85" />
+                <line x1="620" y1="340" x2="1140" y2="340" strokeOpacity="0.35" />
+                <line x1="880" y1="80" x2="880" y2="600" strokeOpacity="0.35" />
+                <rect
+                  x="110"
+                  y="140"
+                  width="300"
+                  height="380"
+                  rx="20"
+                  stroke="rgba(255,255,255,0.14)"
+                />
+                <line
+                  x1="150"
+                  y1="200"
+                  x2="370"
+                  y2="200"
+                  stroke={visualTheme.accentHex}
+                  strokeOpacity="0.55"
+                />
+              </g>
+            )}
 
-          {visualTheme.svgMotif === "elevator" && (
-            <g stroke={visualTheme.accentHex} strokeWidth="2">
-              <line x1="880" y1="0" x2="880" y2="512" strokeOpacity="0.45" />
-              <line x1="1060" y1="0" x2="1060" y2="512" strokeOpacity="0.45" />
-              <rect
-                x="860"
-                y="150"
-                width="220"
-                height="230"
-                rx="12"
-                strokeOpacity="0.8"
-              />
-              <line x1="970" y1="0" x2="970" y2="150" strokeDasharray="6 6" />
-              <line
-                x1="880"
-                y1="265"
-                x2="1060"
-                y2="265"
-                strokeOpacity="0.35"
-              />
-              <path
-                d="M120 420 L480 80 M240 460 L600 120"
-                stroke="rgba(255,255,255,0.08)"
-              />
-            </g>
-          )}
+            {visualTheme.svgMotif === "elevator" && (
+              <g stroke={visualTheme.accentHex} strokeWidth="2.5">
+                <line x1="820" y1="0" x2="820" y2="720" strokeOpacity="0.45" />
+                <line x1="1060" y1="0" x2="1060" y2="720" strokeOpacity="0.45" />
+                <rect
+                  x="800"
+                  y="190"
+                  width="280"
+                  height="300"
+                  rx="16"
+                  strokeOpacity="0.8"
+                />
+                <line x1="940" y1="0" x2="940" y2="190" strokeDasharray="8 8" />
+                <line
+                  x1="820"
+                  y1="340"
+                  x2="1060"
+                  y2="340"
+                  strokeOpacity="0.35"
+                />
+                <path
+                  d="M120 560 L540 100 M240 620 L680 160"
+                  stroke="rgba(255,255,255,0.08)"
+                />
+              </g>
+            )}
 
-          {visualTheme.svgMotif === "livestream" && (
-            <g stroke={visualTheme.accentHex} strokeWidth="2">
-              <polygon
-                points="960,20 710,512 1210,512"
-                fill={visualTheme.accentHex}
-                fillOpacity="0.06"
-                strokeOpacity="0.35"
-              />
-              <circle cx="960" cy="240" r="110" strokeDasharray="8 6" />
-              <circle cx="960" cy="240" r="165" strokeOpacity="0.3" />
-              <rect
-                x="80"
-                y="108"
-                width="22"
-                height="22"
-                rx="11"
-                fill="#f43f5e"
-                stroke="none"
-              />
-            </g>
-          )}
-        </svg>
-      )}
+            {visualTheme.svgMotif === "livestream" && (
+              <g stroke={visualTheme.accentHex} strokeWidth="2.5">
+                <polygon
+                  points="910,0 600,720 1220,720"
+                  fill={visualTheme.accentHex}
+                  fillOpacity="0.06"
+                  strokeOpacity="0.4"
+                />
+                <circle cx="910" cy="300" r="140" strokeDasharray="10 7" />
+                <circle cx="910" cy="300" r="210" strokeOpacity="0.3" />
+                <circle cx="110" cy="140" r="12" fill="#f43f5e" stroke="none" />
+              </g>
+            )}
+          </svg>
+        )}
+      </div>
 
-      {/* Vignette & scanline overlay */}
-      <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-zinc-950 via-zinc-950/35 to-transparent" />
+      {/* Cinematic letterbox vignette */}
+      <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/90 via-zinc-950/25 to-black/45" />
 
       {/* Top HUD Badges */}
       <div className="absolute inset-x-4 top-4 flex flex-wrap items-center justify-between gap-2 sm:inset-x-6">
@@ -245,36 +280,71 @@ function SceneVisualBackdrop({ scene }: { scene: StoryScene }) {
         </span>
       </div>
 
-      {/* Bottom Scene Title */}
-      <div className="absolute inset-x-4 bottom-4 sm:inset-x-6">
-        <p className="font-mono text-[11px] uppercase tracking-[0.2em] text-zinc-400">
+      {/* Bottom Title / Typewriter Subtitle Area */}
+      <div className="pointer-events-none absolute inset-x-4 bottom-3 sm:inset-x-6 sm:bottom-5">
+        <p className="font-mono text-[10px] uppercase tracking-[0.22em] text-zinc-400 sm:text-[11px]">
           Scene {scene.sceneNumber} · {scene.location}
         </p>
-        <h2 className="mt-1 font-display text-2xl font-bold tracking-tight text-white sm:text-3xl">
-          {scene.title}
+        <h2 className="mt-0.5 font-display text-lg font-bold tracking-tight text-white sm:mt-1 sm:text-3xl">
+          {title}
         </h2>
+        {subtitleOverlay && (
+          <div className="hidden sm:block">{subtitleOverlay}</div>
+        )}
       </div>
     </div>
   );
 }
 
 export function GameStage({ story }: GameStageProps) {
-  const [phase, setPhase] = useState<GamePhase>("INTRO");
+  // Audio-safety autoplay gate: single "Start Episode" click unlocks audio & timers
+  const [hasStarted, setHasStarted] = useState(false);
+
+  // Strict 5-state machine: NARRATING -> DECIDING -> ROASTING -> TRANSITIONING -> AUTOPSY_CARD
+  const [phase, setPhase] = useState<GamePhase>("NARRATING");
   const [currentSceneId, setCurrentSceneId] = useState(story.entrySceneId);
-  const [traits, setTraits] = useState<PsychologicalTraits>(INITIAL_TRAITS);
+  const [pendingNextSceneId, setPendingNextSceneId] = useState<string | null>(
+    null
+  );
+
+  // Player psychological telemetry
+  const [flawProfile, setFlawProfile] =
+    useState<FlawProfile>(INITIAL_FLAW_PROFILE);
+  const [narratorPatience, setNarratorPatience] = useState(
+    INITIAL_NARRATOR_PATIENCE
+  );
   const [decisions, setDecisions] = useState<RecordedDecision[]>([]);
+
   const [roastSnapshot, setRoastSnapshot] = useState<RoastSnapshot | null>(null);
   const [isPanic, setIsPanic] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [soundEnabled, setSoundEnabled] = useState(true);
   const [shakeActive, setShakeActive] = useState(false);
 
+  // NARRATING state
+  const [typedLength, setTypedLength] = useState(0);
+  const [narrationComplete, setNarrationComplete] = useState(false);
+  const [audioStatus, setAudioStatus] = useState<"idle" | "playing" | "mock">(
+    "idle"
+  );
+  const audioElementRef = useRef<HTMLAudioElement | null>(null);
+
+  // DECIDING sabotage states
+  const [fakeEditActive, setFakeEditActive] = useState(false);
+  const [heckleToast, setHeckleToast] = useState<string | null>(null);
+
   const decisionStartRef = useRef<number>(0);
+  const transitionTimerRef = useRef<number | null>(null);
   const audioCtxRef = useRef<AudioContext | null>(null);
   const sessionIdRef = useRef<string>("init");
 
   useEffect(() => {
     sessionIdRef.current = getOrCreateSessionId();
+    return () => {
+      if (transitionTimerRef.current !== null) {
+        window.clearTimeout(transitionTimerRef.current);
+      }
+    };
   }, []);
 
   const ensureAudioContext = useCallback(() => {
@@ -291,14 +361,40 @@ export function GameStage({ story }: GameStageProps) {
     return audioCtxRef.current;
   }, [soundEnabled]);
 
+  const stopNarrationAudio = useCallback(() => {
+    if (audioElementRef.current) {
+      audioElementRef.current.pause();
+      audioElementRef.current.currentTime = 0;
+      audioElementRef.current = null;
+    }
+  }, []);
+
   const currentScene = useMemo(
     () => getSceneById(story, currentSceneId) ?? story.scenes[0],
     [story, currentSceneId]
   );
 
-  const autopsyProfile = useMemo(
-    () => calculateAutopsyProfile(story, decisions, traits),
-    [story, decisions, traits]
+  const nextTransitionScene = useMemo(
+    () =>
+      pendingNextSceneId ? getSceneById(story, pendingNextSceneId) ?? null : null,
+    [story, pendingNextSceneId]
+  );
+
+  const fullNarrationText = useMemo(
+    () => currentScene.narration.join(" "),
+    [currentScene]
+  );
+
+  const sceneSabotage: SceneSabotageType = currentScene.ui_sabotage ?? "none";
+
+  const baseTimerSeconds =
+    currentScene.timer_seconds ?? currentScene.timerSeconds ?? 8;
+  const effectiveTimerSeconds =
+    sceneSabotage === "shrink_timer" ? 4 : baseTimerSeconds;
+
+  const autopsyResult = useMemo(
+    () => calculateFlawDiagnosis(flawProfile, decisions),
+    [flawProfile, decisions]
   );
 
   const triggerShake = useCallback(() => {
@@ -306,37 +402,179 @@ export function GameStage({ story }: GameStageProps) {
     window.setTimeout(() => setShakeActive(false), 380);
   }, []);
 
-  const startStory = useCallback(() => {
+  const handleStartEpisode = useCallback(() => {
     const ctx = ensureAudioContext();
-    playSynthTone(ctx, 220, 0.14, "triangle", 0.04);
-    setTraits(INITIAL_TRAITS);
+    playSynthTone(ctx, 220, 0.14, "triangle", 0.045);
+    setHasStarted(true);
+    setPhase("NARRATING");
+  }, [ensureAudioContext]);
+
+  const resetGame = useCallback(() => {
+    stopNarrationAudio();
+    if (transitionTimerRef.current !== null) {
+      window.clearTimeout(transitionTimerRef.current);
+      transitionTimerRef.current = null;
+    }
+    setFlawProfile(INITIAL_FLAW_PROFILE);
+    setNarratorPatience(INITIAL_NARRATOR_PATIENCE);
     setDecisions([]);
     setRoastSnapshot(null);
     setCurrentSceneId(story.entrySceneId);
+    setPendingNextSceneId(null);
     setIsPanic(false);
-    setPhase("PLAYING");
-  }, [ensureAudioContext, story.entrySceneId]);
+    setFakeEditActive(false);
+    setHeckleToast(null);
+    setIsSubmitting(false);
+    setHasStarted(true);
+    setPhase("NARRATING");
+  }, [stopNarrationAudio, story.entrySceneId]);
 
   const beginDecisionWindow = useCallback(() => {
+    stopNarrationAudio();
     const ctx = ensureAudioContext();
     playSynthTone(ctx, 330, 0.12, "square", 0.025);
     decisionStartRef.current = performance.now();
     setIsPanic(false);
+    setFakeEditActive(false);
+    setHeckleToast(null);
     setPhase("DECIDING");
-  }, [ensureAudioContext]);
+  }, [ensureAudioContext, stopNarrationAudio]);
 
-  const submitChoice = useCallback(
-    async (choice: StoryChoice, timedOut: boolean) => {
+  // NARRATING effect: waits for Start Episode click so browser autoplay is always safe
+  useEffect(() => {
+    if (!hasStarted || phase !== "NARRATING") {
+      stopNarrationAudio();
+      return;
+    }
+
+    setTypedLength(0);
+    setNarrationComplete(false);
+
+    const narrationUrl =
+      currentScene.narration_audio_url ?? currentScene.audioUrl ?? null;
+
+    let autoAdvanceTimer: number | null = null;
+    let typeInterval: number | null = null;
+    let audioEnded = false;
+    let typingFinished = false;
+
+    const scheduleMockAdvance = () => {
+      if (autoAdvanceTimer !== null) return;
+      autoAdvanceTimer = window.setTimeout(() => {
+        beginDecisionWindow();
+      }, MOCK_AUTO_ADVANCE_DELAY_MS);
+    };
+
+    typeInterval = window.setInterval(() => {
+      setTypedLength((prev) => {
+        if (prev >= fullNarrationText.length) {
+          if (typeInterval !== null) {
+            window.clearInterval(typeInterval);
+            typeInterval = null;
+          }
+          typingFinished = true;
+          setNarrationComplete(true);
+          if (!narrationUrl || audioEnded) {
+            scheduleMockAdvance();
+          }
+          return fullNarrationText.length;
+        }
+        return Math.min(fullNarrationText.length, prev + 2);
+      });
+    }, TYPEWRITER_CHAR_INTERVAL_MS);
+
+    if (narrationUrl && soundEnabled) {
+      setAudioStatus("playing");
+      const audio = new Audio(narrationUrl);
+      audioElementRef.current = audio;
+
+      audio.addEventListener("ended", () => {
+        audioEnded = true;
+        beginDecisionWindow();
+      });
+
+      audio.play().catch(() => {
+        audioEnded = true;
+        setAudioStatus("mock");
+        if (typingFinished) {
+          scheduleMockAdvance();
+        }
+      });
+    } else {
+      setAudioStatus("mock");
+    }
+
+    return () => {
+      if (typeInterval !== null) window.clearInterval(typeInterval);
+      if (autoAdvanceTimer !== null) window.clearTimeout(autoAdvanceTimer);
+      stopNarrationAudio();
+    };
+  }, [
+    hasStarted,
+    phase,
+    currentScene.id,
+    currentScene.narration_audio_url,
+    currentScene.audioUrl,
+    fullNarrationText,
+    soundEnabled,
+    beginDecisionWindow,
+    stopNarrationAudio,
+  ]);
+
+  const handlePanicChange = useCallback(
+    (nowPanic: boolean) => {
+      setIsPanic(nowPanic);
+      if (nowPanic) {
+        const message =
+          currentScene.heckle_toast ??
+          DEFAULT_HECKLES[
+            (currentScene.sceneNumber - 1) % DEFAULT_HECKLES.length
+          ];
+        setHeckleToast(message);
+      } else {
+        setHeckleToast(null);
+      }
+    },
+    [currentScene.heckle_toast, currentScene.sceneNumber]
+  );
+
+  const handleFourSecondsLeft = useCallback(() => {
+    if (sceneSabotage === "fake_edit") {
+      setFakeEditActive(true);
+      const ctx = ensureAudioContext();
+      playSynthTone(ctx, 290, 0.12, "sawtooth", 0.035);
+    }
+  }, [ensureAudioContext, sceneSabotage]);
+
+  const commitOutcome = useCallback(
+    async (params: {
+      choiceId: string;
+      selectedLabel: string;
+      archetype: RecordedDecision["archetype"];
+      flaw: FlawKey;
+      flawDelta: Partial<FlawProfile>;
+      timedOut: boolean;
+      roastTitle: string;
+      roastResponse: string;
+      consequenceSnippet: string;
+      nextSceneId: string | null;
+      sabotageType: RecordedDecision["sabotageType"];
+    }) => {
       if (isSubmitting) return;
       setIsSubmitting(true);
       setIsPanic(false);
+      setHeckleToast(null);
 
-      const elapsedMs = timedOut
-        ? currentScene.timerSeconds * 1000
+      const timeTakenMs = params.timedOut
+        ? effectiveTimerSeconds * 1000
         : Math.max(0, Math.round(performance.now() - decisionStartRef.current));
 
+      const patienceDrop = params.timedOut
+        ? PATIENCE_DROP_TIMEOUT
+        : PATIENCE_DROP_NORMAL;
+
       const ctx = ensureAudioContext();
-      if (timedOut) {
+      if (params.timedOut) {
         playSynthTone(ctx, 130, 0.35, "sawtooth", 0.06);
         triggerShake();
       } else {
@@ -347,21 +585,7 @@ export function GameStage({ story }: GameStageProps) {
         );
       }
 
-      const traitDelta = timedOut
-        ? currentScene.timeoutOutcome.traits
-        : choice.traits;
-      const roastTitle = timedOut
-        ? currentScene.timeoutOutcome.roastTitle
-        : choice.roastTitle;
-      const roastResponse = timedOut
-        ? currentScene.timeoutOutcome.roastResponse
-        : choice.roastResponse;
-      const consequenceSnippet = timedOut
-        ? currentScene.timeoutOutcome.consequenceSnippet
-        : choice.consequenceSnippet;
-
-      // Fallback local crowd stats in case the network call fails
-      let fallbackStats = computeCrowdBreakdown(currentScene, choice.id);
+      let stats = computeCrowdBreakdown(currentScene, params.choiceId);
       let dataSource: "supabase" | "mock" = story.source ?? "mock";
 
       try {
@@ -370,77 +594,137 @@ export function GameStage({ story }: GameStageProps) {
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({
             sceneId: currentScene.id,
-            choiceId: choice.id,
+            choiceId: params.choiceId,
             sessionId: sessionIdRef.current,
-            timedOut,
-            elapsedMs,
+            timedOut: params.timedOut,
+            elapsedMs: timeTakenMs,
+            time_taken_ms: timeTakenMs,
             storySlug: story.slug,
           }),
         });
 
         if (res.ok) {
           const data = (await res.json()) as ChoiceApiResponse;
-          fallbackStats = {
+          stats = {
             totalVotes: data.totalVotes,
             crowd: data.crowd,
           };
           dataSource = data.source;
         }
       } catch {
-        // Offline / local fallback already computed above
+        // Fallback stats computed above
       }
 
-      const selectedStat = fallbackStats.crowd.find(
-        (item) => item.choiceId === choice.id
+      const selectedStat = stats.crowd.find(
+        (item) => item.choiceId === params.choiceId
+      );
+      const selectedPct = selectedStat?.percentage ?? 0;
+
+      const crowdStatBadge = formatCrowdStatBadge(
+        selectedPct,
+        params.flaw,
+        params.timedOut
       );
 
       const newDecision: RecordedDecision = {
         sceneId: currentScene.id,
         sceneNumber: currentScene.sceneNumber,
         sceneTitle: currentScene.title,
-        choiceId: choice.id,
-        choiceLabel: choice.label,
-        archetype: choice.archetype,
-        timedOut,
-        elapsedMs,
-        roastTitle,
-        crowdPercentage: selectedStat?.percentage ?? 0,
-        sabotageType: choice.sabotage.type,
+        choiceId: params.choiceId,
+        choiceLabel: params.selectedLabel,
+        archetype: params.archetype,
+        flaw: params.flaw,
+        timedOut: params.timedOut,
+        elapsedMs: timeTakenMs,
+        time_taken_ms: timeTakenMs,
+        patienceDelta: -patienceDrop,
+        roastTitle: params.roastTitle,
+        crowdPercentage: selectedPct,
+        sabotageType: params.sabotageType,
       };
 
-      setTraits((prev) => mergeTraits(prev, traitDelta));
+      setFlawProfile((prev) => mergeFlawProfile(prev, params.flawDelta));
+      setNarratorPatience((prev) => Math.max(0, prev - patienceDrop));
       setDecisions((prev) => [...prev, newDecision]);
       setRoastSnapshot({
-        selectedChoice: choice,
-        timedOut,
-        roastTitle,
-        roastResponse,
-        consequenceSnippet,
-        traitDelta,
-        crowd: fallbackStats.crowd,
-        totalVotes: fallbackStats.totalVotes,
+        choiceId: params.choiceId,
+        selectedLabel: params.selectedLabel,
+        flaw: params.flaw,
+        timedOut: params.timedOut,
+        timeTakenMs,
+        patienceDelta: -patienceDrop,
+        roastTitle: params.roastTitle,
+        roastResponse: params.roastResponse,
+        consequenceSnippet: params.consequenceSnippet,
+        crowdStatBadge,
+        crowd: stats.crowd,
+        totalVotes: stats.totalVotes,
         dataSource,
+        nextSceneId: params.nextSceneId,
       });
       setPhase("ROASTING");
       setIsSubmitting(false);
     },
-    [currentScene, ensureAudioContext, isSubmitting, story.id, story.slug, story.source, triggerShake]
+    [
+      currentScene,
+      effectiveTimerSeconds,
+      ensureAudioContext,
+      isSubmitting,
+      story.id,
+      story.slug,
+      story.source,
+      triggerShake,
+    ]
   );
 
   const handleSelectChoice = useCallback(
     (choice: StoryChoice) => {
-      void submitChoice(choice, false);
+      const wasFakeEdited =
+        fakeEditActive &&
+        sceneSabotage === "fake_edit" &&
+        choice.id === currentScene.choices[1].id &&
+        Boolean(currentScene.fake_edit_label);
+
+      void commitOutcome({
+        choiceId: choice.id,
+        selectedLabel: wasFakeEdited
+          ? currentScene.fake_edit_label!
+          : choice.label,
+        archetype: choice.archetype,
+        flaw: choice.flaw,
+        flawDelta: choice.flaw_delta ?? { [choice.flaw]: 25 },
+        timedOut: false,
+        roastTitle: choice.roastTitle,
+        roastResponse: choice.roastResponse,
+        consequenceSnippet: choice.consequenceSnippet,
+        nextSceneId: choice.nextSceneId,
+        sabotageType: choice.sabotage.type,
+      });
     },
-    [submitChoice]
+    [commitOutcome, currentScene, fakeEditActive, sceneSabotage]
   );
 
+  // Trigger 4th Hidden Option: HIDDEN_TIMEOUT at 0.0s
   const handleTimerExpire = useCallback(() => {
     const fallback =
       currentScene.choices.find(
         (c) => c.id === currentScene.timeoutOutcome.fallbackChoiceId
       ) ?? currentScene.choices[0];
-    void submitChoice(fallback, true);
-  }, [currentScene, submitChoice]);
+
+    void commitOutcome({
+      choiceId: HIDDEN_TIMEOUT_CHOICE_ID,
+      selectedLabel: "Froze Solid (HIDDEN_TIMEOUT)",
+      archetype: "coward",
+      flaw: currentScene.timeoutOutcome.flaw ?? "paralyzed",
+      flawDelta: currentScene.timeoutOutcome.flaw_delta ?? { paralyzed: 35 },
+      timedOut: true,
+      roastTitle: currentScene.timeoutOutcome.roastTitle,
+      roastResponse: currentScene.timeoutOutcome.roastResponse,
+      consequenceSnippet: currentScene.timeoutOutcome.consequenceSnippet,
+      nextSceneId: fallback.nextSceneId,
+      sabotageType: "none",
+    });
+  }, [commitOutcome, currentScene]);
 
   const handleTickAudio = useCallback(
     (secondsLeft: number) => {
@@ -454,20 +738,38 @@ export function GameStage({ story }: GameStageProps) {
     [ensureAudioContext]
   );
 
-  const advanceAfterRoast = useCallback(() => {
-    const nextSceneId = roastSnapshot?.selectedChoice.nextSceneId ?? null;
-    if (nextSceneId && getSceneById(story, nextSceneId)) {
-      setCurrentSceneId(nextSceneId);
-      setRoastSnapshot(null);
-      setPhase("PLAYING");
-      return;
+  // Smooth TRANSITIONING crossfade between scenes or into AUTOPSY_CARD
+  const beginTransition = useCallback(() => {
+    const nextSceneId = roastSnapshot?.nextSceneId ?? null;
+    const validNext =
+      nextSceneId && getSceneById(story, nextSceneId) ? nextSceneId : null;
+
+    setPendingNextSceneId(validNext);
+    setFakeEditActive(false);
+    setHeckleToast(null);
+    setPhase("TRANSITIONING");
+
+    if (transitionTimerRef.current !== null) {
+      window.clearTimeout(transitionTimerRef.current);
     }
-    const ctx = ensureAudioContext();
-    playSynthTone(ctx, 196, 0.25, "triangle", 0.045);
-    setPhase("AUTOPSY");
+
+    transitionTimerRef.current = window.setTimeout(() => {
+      transitionTimerRef.current = null;
+      if (validNext) {
+        setCurrentSceneId(validNext);
+        setRoastSnapshot(null);
+        setPendingNextSceneId(null);
+        setPhase("NARRATING");
+      } else {
+        const ctx = ensureAudioContext();
+        playSynthTone(ctx, 196, 0.25, "triangle", 0.045);
+        setPendingNextSceneId(null);
+        setPhase("AUTOPSY_CARD");
+      }
+    }, TRANSITION_DURATION_MS);
   }, [ensureAudioContext, roastSnapshot, story]);
 
-  // Convenient keyboard advance for INTRO / PLAYING / ROASTING
+  // Keyboard advance for NARRATING / ROASTING
   useEffect(() => {
     const onKeyDown = (event: KeyboardEvent) => {
       if (event.key !== "Enter" && event.key !== " ") return;
@@ -475,35 +777,39 @@ export function GameStage({ story }: GameStageProps) {
       if (target && ["BUTTON", "A", "INPUT", "TEXTAREA"].includes(target.tagName)) {
         return;
       }
-      if (phase === "INTRO") {
+      if (!hasStarted) {
         event.preventDefault();
-        startStory();
-      } else if (phase === "PLAYING") {
+        handleStartEpisode();
+      } else if (phase === "NARRATING") {
         event.preventDefault();
         beginDecisionWindow();
       } else if (phase === "ROASTING") {
         event.preventDefault();
-        advanceAfterRoast();
+        beginTransition();
       }
     };
     window.addEventListener("keydown", onKeyDown);
     return () => window.removeEventListener("keydown", onKeyDown);
-  }, [phase, startStory, beginDecisionWindow, advanceAfterRoast]);
+  }, [hasStarted, phase, handleStartEpisode, beginDecisionWindow, beginTransition]);
 
-  const formatDelta = (val: number | undefined) => {
-    if (!val) return null;
-    return val > 0 ? `+${val}` : `${val}`;
-  };
+  const patienceColorClass =
+    narratorPatience <= 35
+      ? "bg-rose-500"
+      : narratorPatience <= 65
+        ? "bg-amber-400"
+        : "bg-emerald-400";
+
+  const visibleNarration = fullNarrationText.slice(0, typedLength);
 
   return (
     <div
-      className={`relative min-h-screen overflow-x-clip pb-16 transition-colors duration-300 ${
-        isPanic ? "bg-rose-950/20" : ""
+      className={`relative min-h-[100dvh] overflow-x-clip bg-[#0B0D12] pb-6 transition-colors duration-300 sm:pb-16 ${
+        isPanic ? "bg-[#E11D48]/10" : ""
       } ${shakeActive ? "stage-shake" : ""}`}
     >
       {/* Top Broadcast Bar */}
-      <header className="sticky top-0 z-30 border-b border-zinc-800/80 bg-[#070709]/85 backdrop-blur-md">
-        <div className="mx-auto flex max-w-4xl items-center justify-between gap-4 px-4 py-3 sm:px-6">
+      <header className="sticky top-0 z-30 border-b border-zinc-800/80 bg-[#0B0D12]/90 backdrop-blur-md">
+        <div className="mx-auto flex max-w-4xl items-center justify-between gap-2 px-3 py-2 sm:gap-3 sm:px-6 sm:py-3">
           <Link
             href="/"
             className="inline-flex items-center gap-2 text-sm text-zinc-400 transition hover:text-white"
@@ -512,9 +818,9 @@ export function GameStage({ story }: GameStageProps) {
             <span className="hidden sm:inline">Library</span>
           </Link>
 
-          {/* Live 5-State Machine Pill Indicator */}
+          {/* Strict 5-State Machine Pill Indicator */}
           <div
-            className="hidden items-center gap-1 rounded-full border border-zinc-800 bg-zinc-950/90 p-1 sm:flex"
+            className="hidden items-center gap-1 rounded-full border border-zinc-800 bg-zinc-950/90 p-1 md:flex"
             aria-label={`Game state: ${phase}`}
           >
             {PHASES.map((step) => {
@@ -536,13 +842,30 @@ export function GameStage({ story }: GameStageProps) {
             })}
           </div>
 
-          <div className="flex items-center gap-2">
+          <div className="flex items-center gap-2.5">
+            {/* Live Narrator Patience Meter */}
+            <div
+              className="flex items-center gap-2 rounded-lg border border-zinc-800 bg-zinc-950 px-2.5 py-1.5"
+              title="Narrator Patience"
+            >
+              <Gauge className="h-3.5 w-3.5 text-zinc-400" />
+              <div className="h-1.5 w-12 overflow-hidden rounded-full bg-zinc-800 sm:w-16">
+                <div
+                  className={`h-full rounded-full transition-all duration-500 ${patienceColorClass}`}
+                  style={{ width: `${narratorPatience}%` }}
+                />
+              </div>
+              <span className="font-mono text-[10px] font-bold tabular-nums text-zinc-200">
+                {narratorPatience}
+              </span>
+            </div>
+
             <button
               type="button"
               onClick={() => setSoundEnabled((prev) => !prev)}
               className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-zinc-800 bg-zinc-950 text-zinc-300 transition hover:border-zinc-600 hover:text-white"
-              title={soundEnabled ? "Mute panic SFX" : "Enable panic SFX"}
-              aria-label={soundEnabled ? "Mute panic SFX" : "Enable panic SFX"}
+              title={soundEnabled ? "Mute audio & SFX" : "Enable audio & SFX"}
+              aria-label={soundEnabled ? "Mute audio & SFX" : "Enable audio & SFX"}
             >
               {soundEnabled ? (
                 <Volume2 className="h-4 w-4" />
@@ -551,176 +874,196 @@ export function GameStage({ story }: GameStageProps) {
               )}
             </button>
 
-            {phase !== "INTRO" && (
-              <button
-                type="button"
-                onClick={startStory}
-                className="inline-flex h-8 items-center gap-1.5 rounded-lg border border-zinc-800 bg-zinc-950 px-2.5 font-mono text-[11px] text-zinc-400 transition hover:border-zinc-600 hover:text-white"
-                title="Restart story"
-              >
-                <RotateCcw className="h-3.5 w-3.5" />
-                <span className="hidden sm:inline">Reset</span>
-              </button>
-            )}
+            <button
+              type="button"
+              onClick={resetGame}
+              className="inline-flex h-8 items-center gap-1.5 rounded-lg border border-zinc-800 bg-zinc-950 px-2.5 font-mono text-[11px] text-zinc-400 transition hover:border-zinc-600 hover:text-white"
+              title="Restart story"
+            >
+              <RotateCcw className="h-3.5 w-3.5" />
+            </button>
           </div>
         </div>
       </header>
 
-      <main className="mx-auto max-w-4xl px-4 pt-8 sm:px-6 sm:pt-12">
-        {/* Mobile state indicator */}
-        <div className="mb-4 flex items-center justify-between sm:hidden">
-          <span className="font-mono text-[10px] uppercase tracking-[0.2em] text-zinc-500">
-            STATE: <strong className="text-zinc-200">{phase}</strong>
-          </span>
-          <span className="font-mono text-[10px] uppercase tracking-[0.18em] text-zinc-500">
-            EP.{story.episodeNumber.toString().padStart(2, "0")}
+      <main className="mx-auto max-w-4xl px-3 pt-3 sm:px-6 sm:pt-8">
+        {/* Compact story title + mobile state indicator */}
+        <div className="mb-2 flex flex-wrap items-center justify-between gap-2 sm:mb-4">
+          <p className="font-mono text-[10px] uppercase tracking-[0.2em] text-zinc-500 sm:text-[11px]">
+            EP.{story.episodeNumber.toString().padStart(2, "0")} · {story.title}
+          </p>
+          <span className="rounded-full border border-zinc-800 bg-zinc-950 px-2.5 py-0.5 font-mono text-[10px] uppercase tracking-wider text-[#F59E0B] md:hidden">
+            {!hasStarted ? "READY" : phase}
           </span>
         </div>
 
         {/* ================================================================
-            STATE 1: INTRO
+            AUDIO-SAFETY GATE: Single "Start Episode" Click
+            Unlocks browser autoplay & timers before entering NARRATING.
         ================================================================ */}
-        {phase === "INTRO" && (
-          <section className="overflow-hidden rounded-2xl border border-zinc-800 bg-zinc-950/95 shadow-2xl">
-            <SceneVisualBackdrop scene={story.scenes[0]} />
-
-            <div className="space-y-6 p-6 sm:p-8">
-              <div className="flex flex-wrap items-center gap-2">
-                <span className="inline-flex items-center gap-1.5 rounded-full border border-rose-500/40 bg-rose-500/10 px-3 py-1 font-mono text-[11px] font-semibold uppercase tracking-wider text-rose-300">
-                  <Flame className="h-3.5 w-3.5" />
-                  Today&apos;s Dispatch · {story.difficulty}
+        {!hasStarted && (
+          <section className="phase-fade-in overflow-hidden rounded-2xl border border-zinc-800 bg-[#11141C] shadow-2xl">
+            <div className="relative">
+              <SceneCinemaFrame scene={story.scenes[0]} kenBurnsActive={false} />
+              <div className="absolute inset-0 flex flex-col items-center justify-center bg-[#0B0D12]/65 p-5 text-center backdrop-blur-[2px]">
+                <span className="mb-2 inline-flex items-center gap-1.5 rounded-full border border-[#F59E0B]/40 bg-[#F59E0B]/10 px-3 py-1 font-mono text-[10px] font-semibold uppercase tracking-[0.2em] text-[#F59E0B]">
+                  <Flame className="h-3 w-3" />
+                  Audio Ready · No Login Required
                 </span>
-                <span className="rounded-full border border-zinc-800 bg-zinc-900 px-3 py-1 font-mono text-[11px] text-zinc-400">
-                  {story.scenes.length} Foldback Scenes · 8s Panic Timer
-                </span>
-                <span className="rounded-full border border-zinc-800 bg-zinc-900 px-3 py-1 font-mono text-[11px] uppercase text-zinc-400">
-                  {story.source === "supabase" ? "Live DB" : "Mock Bundle"}
-                </span>
-              </div>
-
-              <div className="space-y-3">
-                <h1 className="font-display text-3xl font-bold tracking-tight text-white sm:text-5xl">
+                <h1 className="font-display text-2xl font-bold tracking-tight text-white sm:text-4xl">
                   {story.title}
                 </h1>
-                <p className="text-base font-medium text-rose-300/90 sm:text-lg">
+                <p className="mt-1.5 max-w-md text-xs text-zinc-300 sm:text-sm">
                   {story.tagline}
                 </p>
-                <p className="max-w-2xl text-sm leading-relaxed text-zinc-400 sm:text-base">
-                  {story.synopsis}
-                </p>
-              </div>
-
-              {story.contentWarning && (
-                <div className="flex items-start gap-2.5 rounded-xl border border-amber-500/25 bg-amber-950/15 px-4 py-3 text-xs text-amber-200/90">
-                  <ShieldAlert className="mt-0.5 h-4 w-4 shrink-0 text-amber-400" />
-                  <span>{story.contentWarning}</span>
-                </div>
-              )}
-
-              <div className="flex flex-wrap items-center justify-between gap-4 border-t border-zinc-800/80 pt-5">
-                <div className="flex items-center gap-2.5 font-mono text-xs text-zinc-400">
-                  <Mic className="h-4 w-4 text-zinc-500" />
-                  <span>
-                    Narrator:{" "}
-                    <strong className="text-zinc-200">
-                      {story.narratorPersona}
-                    </strong>
-                  </span>
-                </div>
-
                 <button
                   type="button"
-                  onClick={startStory}
-                  className="inline-flex items-center gap-2.5 rounded-xl bg-rose-500 px-6 py-3.5 text-sm font-bold text-white shadow-[0_0_32px_rgba(244,63,94,0.4)] transition hover:scale-[1.01] hover:bg-rose-400 active:scale-[0.99]"
+                  onClick={handleStartEpisode}
+                  className="mt-5 inline-flex items-center gap-2 rounded-xl bg-[#E11D48] px-7 py-3 text-sm font-bold text-white shadow-[0_0_32px_rgba(225,29,72,0.5)] transition hover:scale-[1.02] hover:bg-rose-500 active:scale-[0.98]"
                 >
                   <Play className="h-4 w-4 fill-current" />
-                  Enter the Panic Room
+                  Start Episode
                 </button>
               </div>
+            </div>
+
+            <div className="flex flex-wrap items-center justify-between gap-2 px-4 py-3 font-mono text-[10px] uppercase tracking-wider text-zinc-400 sm:px-6 sm:text-[11px]">
+              <span>3 Foldback Scenes · 8s Panic Timer</span>
+              <span className="text-[#F59E0B]">
+                Narrator: {story.narratorPersona}
+              </span>
             </div>
           </section>
         )}
 
         {/* ================================================================
-            STATE 2: PLAYING (Scene Setup & Narration Beat)
+            STATE 1: NARRATING (16:9 Ken Burns + Typewriter Subtitles)
         ================================================================ */}
-        {phase === "PLAYING" && (
-          <section className="overflow-hidden rounded-2xl border border-zinc-800 bg-zinc-950/95 shadow-2xl">
-            <SceneVisualBackdrop scene={currentScene} />
-
-            <div className="space-y-6 p-6 sm:p-8">
-              <div className="flex flex-wrap items-center justify-between gap-3">
-                <div className="inline-flex items-center gap-2 rounded-full border border-zinc-800 bg-zinc-900/90 px-3 py-1 font-mono text-[11px] uppercase tracking-wider text-zinc-300">
-                  <span className="h-1.5 w-1.5 rounded-full bg-amber-400" />
-                  Mood: {currentScene.narratorMood}
+        {hasStarted && phase === "NARRATING" && (
+          <section className="phase-fade-in overflow-hidden rounded-2xl border border-zinc-800 bg-zinc-950/95 shadow-2xl">
+            <SceneCinemaFrame
+              scene={currentScene}
+              kenBurnsActive
+              subtitleOverlay={
+                <div className="mt-3 max-w-3xl rounded-xl border border-white/10 bg-black/80 px-4 py-3 backdrop-blur-md">
+                  <p className="max-h-32 overflow-y-auto text-sm leading-relaxed text-zinc-100 sm:text-base">
+                    {visibleNarration}
+                    <span
+                      className="typewriter-caret ml-0.5 inline-block h-4 w-1.5 align-middle bg-rose-400"
+                      aria-hidden="true"
+                    />
+                  </p>
                 </div>
+              }
+            />
 
-                <span className="font-mono text-xs text-zinc-500">
-                  Scene {currentScene.sceneNumber} of {story.scenes.length}
+            {/* Mobile subtitle container below frame */}
+            <div className="border-b border-zinc-800/80 bg-black/60 px-5 py-4 sm:hidden">
+              <p className="text-sm leading-relaxed text-zinc-100">
+                {visibleNarration}
+                <span
+                  className="typewriter-caret ml-0.5 inline-block h-3.5 w-1.5 align-middle bg-rose-400"
+                  aria-hidden="true"
+                />
+              </p>
+            </div>
+
+            <div className="flex flex-wrap items-center justify-between gap-4 p-5 sm:px-8 sm:py-5">
+              <div className="flex items-center gap-3 font-mono text-xs text-zinc-400">
+                <span className="inline-flex items-center gap-1.5 rounded-full border border-zinc-800 bg-zinc-900 px-2.5 py-1 text-[10px] uppercase tracking-wider text-zinc-300">
+                  <span className="h-1.5 w-1.5 rounded-full bg-amber-400 animate-pulse" />
+                  {audioStatus === "playing"
+                    ? "Playing Narration"
+                    : narrationComplete
+                      ? "Auto-advancing..."
+                      : "Subtitle Feed"}
+                </span>
+                <span className="hidden sm:inline">
+                  Scene {currentScene.sceneNumber}/{story.scenes.length} ·{" "}
+                  {currentScene.narratorMood}
                 </span>
               </div>
 
-              {/* Narration paragraphs */}
-              <div className="space-y-4 border-l-2 border-zinc-800 pl-5">
-                {currentScene.narration.map((line, i) => (
-                  <p
-                    key={i}
-                    className={`leading-relaxed ${
-                      i === currentScene.narration.length - 1
-                        ? "text-base font-medium text-zinc-100 sm:text-lg"
-                        : "text-sm text-zinc-300 sm:text-base"
-                    }`}
-                  >
-                    {line}
-                  </p>
-                ))}
-              </div>
-
-              <div className="flex flex-wrap items-center justify-between gap-4 border-t border-zinc-800/80 pt-5">
-                <p className="font-mono text-xs text-zinc-500">
-                  Timer starts once you reveal choices ({currentScene.timerSeconds}s panic window).
-                </p>
-
-                <button
-                  type="button"
-                  onClick={beginDecisionWindow}
-                  className="inline-flex items-center gap-2 rounded-xl bg-zinc-100 px-6 py-3 text-sm font-bold text-zinc-950 transition hover:bg-white"
-                >
-                  Reveal 3 Choices
-                  <ArrowRight className="h-4 w-4" />
-                </button>
-              </div>
+              <button
+                type="button"
+                onClick={beginDecisionWindow}
+                className="inline-flex items-center gap-2 rounded-xl bg-zinc-100 px-5 py-2.5 text-sm font-bold text-zinc-950 transition hover:bg-white"
+              >
+                <FastForward className="h-4 w-4" />
+                {narrationComplete ? "Continue" : "Skip / Continue"}
+              </button>
             </div>
           </section>
         )}
 
         {/* ================================================================
-            STATE 3: DECIDING (8-Second Panic Timer + Sabotage Choices)
+            STATE 2: DECIDING (Countdown + Heckle Toast + UI Sabotage)
+            Mobile-first compact layout fits frame + timer + 3 choices without scroll.
         ================================================================ */}
-        {phase === "DECIDING" && (
+        {hasStarted && phase === "DECIDING" && (
           <section
-            className={`overflow-hidden rounded-2xl border bg-zinc-950/95 shadow-2xl transition-all duration-300 ${
+            className={`phase-fade-in relative overflow-hidden rounded-2xl border bg-[#11141C] shadow-2xl transition-all duration-300 ${
               isPanic
-                ? "border-rose-500/80 shadow-[0_0_50px_rgba(244,63,94,0.22)]"
+                ? "border-[#E11D48] shadow-[0_0_50px_rgba(225,29,72,0.28)]"
                 : "border-zinc-800"
             }`}
           >
-            <SceneVisualBackdrop scene={currentScene} />
+            {heckleToast && (
+              <div
+                className="heckle-pop absolute right-3 top-3 z-20 flex max-w-[260px] items-center gap-2 rounded-xl border border-[#E11D48]/70 bg-[#E11D48]/95 px-3 py-2 shadow-[0_12px_32px_rgba(225,29,72,0.45)] backdrop-blur-md sm:right-6 sm:top-4 sm:max-w-xs sm:px-3.5 sm:py-2.5"
+                role="alert"
+              >
+                <MessageSquareWarning className="h-3.5 w-3.5 shrink-0 text-white sm:h-4 sm:w-4" />
+                <span className="font-mono text-[11px] font-semibold text-white sm:text-xs">
+                  {heckleToast}
+                </span>
+              </div>
+            )}
 
-            <div className="space-y-5 p-6 sm:p-8">
+            <SceneCinemaFrame
+              scene={currentScene}
+              kenBurnsActive={false}
+              compactOnMobile
+            />
+
+            <div className="space-y-3 p-3.5 sm:space-y-5 sm:p-8">
+              {sceneSabotage === "shrink_timer" && (
+                <div className="flex items-start gap-2 rounded-xl border border-[#F59E0B]/45 bg-[#F59E0B]/10 px-3 py-2 text-[11px] text-amber-200 sm:gap-2.5 sm:px-4 sm:py-3 sm:text-sm">
+                  <Scissors className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#F59E0B] sm:h-4 sm:w-4" />
+                  <div>
+                    <span className="font-mono text-[10px] font-bold uppercase tracking-[0.18em] text-[#F59E0B]">
+                      Timer Sabotaged · 8s → 4s
+                    </span>
+                    <p className="mt-0.5 font-medium leading-snug">
+                      {currentScene.shrink_timer_banner ??
+                        "Narrator override: You don't need 8 seconds to panic poorly. Here's 4."}
+                    </p>
+                  </div>
+                </div>
+              )}
+
               <CountdownBar
-                durationSeconds={currentScene.timerSeconds}
+                durationSeconds={effectiveTimerSeconds}
                 active={phase === "DECIDING" && !isSubmitting}
+                wasShrunk={sceneSabotage === "shrink_timer"}
                 onExpire={handleTimerExpire}
-                onPanicChange={setIsPanic}
+                onPanicChange={handlePanicChange}
+                onFourSecondsLeft={handleFourSecondsLeft}
                 onTickAudio={handleTickAudio}
               />
 
-              <div className="space-y-1.5">
-                <p className="font-mono text-[11px] uppercase tracking-[0.2em] text-zinc-500">
-                  Make your call · Keys 1 / 2 / 3
-                </p>
-                <h3 className="font-display text-xl font-bold text-white sm:text-2xl">
+              <div className="space-y-1">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <p className="font-mono text-[10px] uppercase tracking-[0.18em] text-zinc-500 sm:text-[11px]">
+                    Make your call · Keys A / B / C
+                  </p>
+                  {sceneSabotage !== "none" && (
+                    <span className="rounded-full border border-zinc-800 bg-[#0B0D12] px-2 py-0.5 font-mono text-[9px] uppercase tracking-wider text-[#F59E0B] sm:px-2.5 sm:text-[10px]">
+                      Hazard: {sceneSabotage.replace("_", " ")}
+                    </span>
+                  )}
+                </div>
+                <h3 className="font-display text-base font-bold leading-snug text-white sm:text-2xl">
                   {currentScene.prompt}
                 </h3>
               </div>
@@ -730,6 +1073,9 @@ export function GameStage({ story }: GameStageProps) {
                 choices={currentScene.choices}
                 disabled={isSubmitting}
                 isPanic={isPanic}
+                uiSabotage={sceneSabotage}
+                fakeEditActive={fakeEditActive}
+                fakeEditLabel={currentScene.fake_edit_label}
                 onSelect={handleSelectChoice}
               />
             </div>
@@ -737,10 +1083,10 @@ export function GameStage({ story }: GameStageProps) {
         )}
 
         {/* ================================================================
-            STATE 4: ROASTING (Immediate Roast + Crowd Percentages)
+            STATE 3: ROASTING (Immediate Roast / HIDDEN_TIMEOUT + Stats)
         ================================================================ */}
-        {phase === "ROASTING" && roastSnapshot && (
-          <section className="overflow-hidden rounded-2xl border border-zinc-800 bg-zinc-950/95 shadow-2xl">
+        {hasStarted && phase === "ROASTING" && roastSnapshot && (
+          <section className="phase-fade-in overflow-hidden rounded-2xl border border-zinc-800 bg-zinc-950/95 shadow-2xl">
             <div className="border-b border-zinc-800/80 bg-zinc-900/50 px-6 py-4 sm:px-8">
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <span
@@ -753,7 +1099,7 @@ export function GameStage({ story }: GameStageProps) {
                   {roastSnapshot.timedOut ? (
                     <>
                       <TimerOff className="h-3.5 w-3.5" />
-                      Timer Expired · Auto-Shamed
+                      4th Hidden Option · {HIDDEN_TIMEOUT_CHOICE_ID}
                     </>
                   ) : (
                     <>
@@ -763,9 +1109,20 @@ export function GameStage({ story }: GameStageProps) {
                   )}
                 </span>
 
-                <span className="font-mono text-[11px] uppercase tracking-wider text-zinc-500">
-                  Picked: {roastSnapshot.selectedChoice.archetype}
-                </span>
+                <div className="flex items-center gap-2 font-mono text-[11px]">
+                  <span
+                    className={`rounded-md border px-2 py-0.5 font-bold ${
+                      roastSnapshot.timedOut
+                        ? "border-rose-500/40 bg-rose-950/50 text-rose-300"
+                        : "border-amber-500/30 bg-amber-950/30 text-amber-300"
+                    }`}
+                  >
+                    Patience {roastSnapshot.patienceDelta}
+                  </span>
+                  <span className="text-zinc-400 tabular-nums">
+                    {(roastSnapshot.timeTakenMs / 1000).toFixed(2)}s
+                  </span>
+                </div>
               </div>
             </div>
 
@@ -779,36 +1136,22 @@ export function GameStage({ story }: GameStageProps) {
                 </p>
               </div>
 
-              {/* Trait Delta Chips */}
-              <div className="flex flex-wrap gap-2">
-                {(
-                  Object.entries(roastSnapshot.traitDelta) as Array<
-                    [keyof PsychologicalTraits, number | undefined]
-                  >
-                ).map(([trait, raw]) => {
-                  const formatted = formatDelta(raw);
-                  if (!formatted) return null;
-                  const positive = (raw ?? 0) > 0;
-                  return (
-                    <span
-                      key={trait}
-                      className={`rounded-lg border px-2.5 py-1 font-mono text-xs font-semibold uppercase ${
-                        positive
-                          ? "border-zinc-700 bg-zinc-900 text-zinc-100"
-                          : "border-zinc-800 bg-zinc-950 text-zinc-400"
-                      }`}
-                    >
-                      {trait} {formatted}
-                    </span>
-                  );
-                })}
+              {/* Witty Crowd Stat Badge */}
+              <div className="flex flex-wrap items-center gap-2.5">
+                <span className="inline-flex items-center gap-2 rounded-xl border border-sky-500/35 bg-sky-950/25 px-3.5 py-2 text-xs font-semibold text-sky-200 sm:text-sm">
+                  <Users className="h-4 w-4 text-sky-400" />
+                  {roastSnapshot.crowdStatBadge}
+                </span>
+
+                <span className="rounded-lg border border-zinc-700 bg-zinc-900 px-2.5 py-1.5 font-mono text-xs font-semibold uppercase text-zinc-200">
+                  Flaw + {roastSnapshot.flaw}
+                </span>
               </div>
 
               {/* Crowd Comparison Panel */}
               <div className="space-y-3 rounded-xl border border-zinc-800/90 bg-zinc-900/40 p-4 sm:p-5">
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <h3 className="flex items-center gap-2 font-mono text-[11px] font-semibold uppercase tracking-[0.2em] text-zinc-300">
-                    <Users className="h-3.5 w-3.5 text-sky-400" />
                     Crowd Verdict ({roastSnapshot.totalVotes.toLocaleString()} runs)
                   </h3>
                   <span className="font-mono text-[10px] uppercase tracking-wider text-zinc-500">
@@ -840,7 +1183,9 @@ export function GameStage({ story }: GameStageProps) {
                         <div
                           className={`h-full rounded-full transition-all duration-700 ease-out ${
                             item.isSelected
-                              ? "bg-gradient-to-r from-rose-500 to-amber-400"
+                              ? item.choiceId === HIDDEN_TIMEOUT_CHOICE_ID
+                                ? "bg-rose-500"
+                                : "bg-gradient-to-r from-rose-500 to-amber-400"
                               : "bg-zinc-700"
                           }`}
                           style={{ width: `${item.percentage}%` }}
@@ -859,12 +1204,12 @@ export function GameStage({ story }: GameStageProps) {
               <div className="flex justify-end border-t border-zinc-800/80 pt-4">
                 <button
                   type="button"
-                  onClick={advanceAfterRoast}
+                  onClick={beginTransition}
                   className="inline-flex items-center gap-2 rounded-xl bg-rose-500 px-6 py-3 text-sm font-bold text-white shadow-[0_0_24px_rgba(244,63,94,0.35)] transition hover:bg-rose-400"
                 >
-                  {roastSnapshot.selectedChoice.nextSceneId
-                    ? `Continue to Scene ${currentScene.sceneNumber + 1}`
-                    : "Seal Psychological Autopsy"}
+                  {roastSnapshot.nextSceneId
+                    ? "Next Scene"
+                    : "View Psychological Autopsy"}
                   <ArrowRight className="h-4 w-4" />
                 </button>
               </div>
@@ -873,16 +1218,46 @@ export function GameStage({ story }: GameStageProps) {
         )}
 
         {/* ================================================================
-            STATE 5: AUTOPSY (Shareable End-of-Run Card)
+            STATE 4: TRANSITIONING (Smooth Crossfade to Next Scene)
         ================================================================ */}
-        {phase === "AUTOPSY" && (
-          <AutopsyCard
-            story={story}
-            profile={autopsyProfile}
-            traits={traits}
-            decisions={decisions}
-            onReplay={startStory}
-          />
+        {hasStarted && phase === "TRANSITIONING" && (
+          <section className="flex aspect-video w-full items-center justify-center overflow-hidden rounded-2xl border border-zinc-800 bg-zinc-950 shadow-2xl">
+            <div className="scene-crossfade space-y-2 px-6 text-center">
+              <p className="font-mono text-[11px] uppercase tracking-[0.28em] text-rose-400">
+                {nextTransitionScene
+                  ? `Entering Scene ${nextTransitionScene.sceneNumber}`
+                  : "Sealing Evidence File"}
+              </p>
+              <h2 className="font-display text-2xl font-bold tracking-tight text-white sm:text-4xl">
+                {nextTransitionScene
+                  ? nextTransitionScene.title
+                  : "Compiling Psychological Autopsy..."}
+              </h2>
+              <p className="font-mono text-xs text-zinc-500">
+                {nextTransitionScene
+                  ? nextTransitionScene.location
+                  : `Narrator patience remaining: ${narratorPatience}/100`}
+              </p>
+            </div>
+          </section>
+        )}
+
+        {/* ================================================================
+            STATE 5: AUTOPSY_CARD (Dark-Mode Shareable Dossier)
+        ================================================================ */}
+        {hasStarted && phase === "AUTOPSY_CARD" && (
+          <div className="phase-fade-in">
+            <AutopsyCard
+              story={story}
+              diagnosis={autopsyResult.diagnosis}
+              flawProfile={flawProfile}
+              narratorPatience={narratorPatience}
+              averageDecisionTimeMs={autopsyResult.averageDecisionTimeMs}
+              totalTimeouts={autopsyResult.totalTimeouts}
+              decisions={decisions}
+              onReplay={resetGame}
+            />
+          </div>
         )}
       </main>
     </div>
