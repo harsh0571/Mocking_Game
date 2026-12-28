@@ -17,10 +17,12 @@ from PIL import Image, ImageDraw
 from config import (
     COST_FLUX_IMAGE_EACH,
     COST_TTS_PER_1M_CHARS,
+    FLAW_ROAST_EMOTION,
     IMAGE_FORMAT,
     IMAGE_HEIGHT,
     IMAGE_WEBP_QUALITY,
     IMAGE_WIDTH,
+    MOOD_DRAGON_HD_STYLE,
     MOOD_PROSODY,
     VISUAL_STYLE_PREFIX,
     FactoryConfig,
@@ -39,16 +41,17 @@ class ImageTask:
 
 @dataclass(frozen=True)
 class AudioTask:
-    key: str       # "scene-1-narration", "scene-1-s1-a", "scene-1-HIDDEN_TIMEOUT", "ending-cowardly"
+    key: str       # "scene-1-narration", "scene-1-options", "scene-1-s1-a", "scene-1-HIDDEN_TIMEOUT", "ending-cowardly"
     filename: str  # "scene-1-narration.mp3", etc.
     text: str
     mood: str = "smug"
+    emotion: str = "amused"
 
 
 @dataclass
 class GeneratedMedia:
     images: dict[str, bytes]     # 10 items (6 scenes + 4 endings)
-    audio: dict[str, bytes]      # 34 items (6 narrations + 24 roasts/timeouts + 4 endings)
+    audio: dict[str, bytes]      # 40 items (6 narrations + 6 options + 24 roasts/timeouts + 4 endings)
     image_paths: dict[str, str]
     audio_paths: dict[str, str]
     cost_usd: float
@@ -80,44 +83,76 @@ def build_image_tasks(bundle: CompiledStoryBundle) -> list[ImageTask]:
     return tasks
 
 
+def _build_options_script(prompt: str, choices: list) -> str:
+    """Build a crisp, game-show-paced spoken script reading the prompt and all three options."""
+    letters = ("A", "B", "C")
+    spoken_choices = " ".join(
+        f"Option {letters[idx]}: {choice.label.rstrip('.!?')}."
+        for idx, choice in enumerate(choices[:3])
+    )
+    clean_prompt = prompt.strip()
+    if clean_prompt and clean_prompt[-1] not in ".!?":
+        clean_prompt += "?"
+    return f"{clean_prompt} {spoken_choices} Pick fast!"
+
+
 def build_audio_tasks(bundle: CompiledStoryBundle) -> list[AudioTask]:
-    """Exactly 34 clips: 6 scene narrations + 24 choice/timeout roasts + 4 endings."""
+    """Exactly 40 clips: 6 narrations + 6 options reads + 24 choice/timeout roasts + 4 endings."""
     tasks: list[AudioTask] = []
 
     for scene in bundle.scenes:
+        narration_emotion = scene.voice_emotion or scene.narrator_mood
         tasks.append(
             AudioTask(
                 key=f"{scene.id}-narration",
                 filename=f"{scene.id}-narration.mp3",
                 text=scene.narration_text,
                 mood=scene.narrator_mood,
+                emotion=narration_emotion,
+            )
+        )
+        tasks.append(
+            AudioTask(
+                key=f"{scene.id}-options",
+                filename=f"{scene.id}-options.mp3",
+                text=_build_options_script(scene.prompt, scene.choices),
+                mood="urgent",
+                emotion="urgent",
             )
         )
         for choice in scene.choices:
+            roast_emotion = choice.voice_emotion or FLAW_ROAST_EMOTION.get(
+                choice.flaw_tag, "amused"
+            )
             tasks.append(
                 AudioTask(
                     key=f"{scene.id}-{choice.id}",
                     filename=f"{scene.id}-{choice.id}.mp3",
                     text=choice.roast_text,
-                    mood="smug",
+                    mood=roast_emotion,
+                    emotion=roast_emotion,
                 )
             )
+        timeout_emotion = scene.timeout_outcome.voice_emotion or "annoyed"
         tasks.append(
             AudioTask(
                 key=f"{scene.id}-HIDDEN_TIMEOUT",
                 filename=f"{scene.id}-HIDDEN_TIMEOUT.mp3",
                 text=scene.timeout_outcome.roast_text,
                 mood="disappointed",
+                emotion=timeout_emotion,
             )
         )
 
     for ending in bundle.endings:
+        ending_emotion = ending.voice_emotion or "confident"
         tasks.append(
             AudioTask(
                 key=f"ending-{ending.flaw_tag}",
                 filename=f"ending-{ending.flaw_tag}.mp3",
                 text=f"{ending.diagnosis_title}. {ending.roast_quote} {ending.clinical_summary}",
                 mood="clinical",
+                emotion=ending_emotion,
             )
         )
 
@@ -161,13 +196,52 @@ def _make_silent_mp3_stub() -> bytes:
     return b"\xff\xfb\x90\xc4" + b"\x00" * 413
 
 
-def _build_flux_url(config: FactoryConfig) -> str:
+_RISKY_PROMPT_WORDS = re.compile(
+    r"\b(blood|bloody|gore|gory|corpse|dead|death|dying|kill|killing|murder|suicide|"
+    r"self-harm|weapon|gun|rifle|pistol|knife|blade|stab|shoot|shot|explosion|"
+    r"explode|blast|debris|shattered|crushed|broken\s+body|screaming\s+in\s+terror|"
+    r"falling\s+to\s+(his|her|their)\s+death|no\s+parachute|impact|wreckage|violent)\b",
+    re.IGNORECASE,
+)
+
+
+def _sanitize_image_prompt(prompt: str, fallback_key: str) -> str:
+    """Soften risky terms so Azure FLUX safety filters allow stylized comedic scenes."""
+    cleaned = _RISKY_PROMPT_WORDS.sub("dramatic", prompt)
+    cleaned = re.sub(r"\s+", " ", cleaned).strip()
+    if len(cleaned) < 20:
+        cleaned = (
+            f"Stylized PG-13 comic illustration for {fallback_key}, "
+            "colorful editorial graphic novel scene, dramatic spotlight, comedic tension."
+        )
+    return (
+        f"{cleaned} "
+        "Keep strictly PG-13, whimsical, non-violent, cartoon adventure tone."
+    )
+
+
+def _build_flux_url(config: FactoryConfig) -> tuple[str, bool]:
+    """Return (url, is_bfl_route) supporting both Foundry BFL FLUX.2-flex and OpenAI routes."""
+    import urllib.parse
+
     endpoint = config.azure_flux_endpoint.rstrip("/")
-    if "/images/generations" in endpoint or "/openai/" in endpoint:
-        return endpoint
+    if "/providers/blackforestlabs/" in endpoint:
+        if "api-version=" not in endpoint:
+            return f"{endpoint}?api-version=preview", True
+        return endpoint, True
+    if "/images/generations" in endpoint:
+        return endpoint, False
+
+    parsed = urllib.parse.urlparse(endpoint)
+    if "services.ai.azure.com" in parsed.netloc:
+        origin = f"{parsed.scheme}://{parsed.netloc}"
+        model_slug = config.azure_flux_deployment.lower().replace(".", "-")
+        return f"{origin}/providers/blackforestlabs/v1/{model_slug}?api-version=preview", True
+
     return (
         f"{endpoint}/openai/deployments/{config.azure_flux_deployment}"
-        "/images/generations?api-version=2025-04-01-preview"
+        "/images/generations?api-version=2025-04-01-preview",
+        False,
     )
 
 
@@ -177,33 +251,86 @@ async def _generate_single_image(
     task: ImageTask,
     config: FactoryConfig,
     dry_run: bool,
-    max_retries: int = 3,
+    max_retries: int = 6,
 ) -> Tuple[str, bytes, str]:
     async with sem:
         if dry_run or not config.has_flux:
             webp = await asyncio.to_thread(_make_placeholder_webp, task.key)
             return task.key, webp, task.filename
 
-        url = _build_flux_url(config)
+        url, is_bfl = _build_flux_url(config)
         headers = {
             "api-key": config.azure_flux_api_key,
-            "Authorization": f"Bearer {config.azure_flux_api_key}",
             "Content-Type": "application/json",
         }
-        payload = {
+        if not is_bfl:
+            headers["Authorization"] = f"Bearer {config.azure_flux_api_key}"
+
+        payload: dict[str, object] = {
             "model": config.azure_flux_deployment,
             "prompt": task.prompt,
-            "size": f"{IMAGE_WIDTH}x{IMAGE_HEIGHT}",
             "n": 1,
             "output_format": "png",
         }
+        if is_bfl:
+            payload["width"] = IMAGE_WIDTH
+            payload["height"] = IMAGE_HEIGHT
+        else:
+            payload["size"] = f"{IMAGE_WIDTH}x{IMAGE_HEIGHT}"
 
+        current_prompt = task.prompt
         last_err: Exception | None = None
         for attempt in range(1, max_retries + 1):
+            retry_wait: float | None = None
             try:
+                payload["prompt"] = current_prompt
                 resp = await client.post(url, headers=headers, json=payload)
-                resp.raise_for_status()
-                item = resp.json()["data"][0]
+                if resp.status_code == 429:
+                    raw_retry = resp.headers.get("Retry-After")
+                    try:
+                        header_wait = float(raw_retry) if raw_retry else 0.0
+                    except ValueError:
+                        header_wait = 0.0
+                    fallback_wait = min(60.0, 10.0 * attempt)
+                    retry_wait = min(90.0, max(header_wait, fallback_wait) + 1.5)
+                    raise RuntimeError(f"429 rate limited (waiting {retry_wait:.1f}s)")
+                if resp.status_code == 400:
+                    detail = resp.text.strip().replace("\n", " ")[:360]
+                    is_moderation = any(
+                        tok in detail.lower()
+                        for tok in ("moderat", "safety", "content", "filter", "policy")
+                    )
+                    if is_moderation and attempt == 1:
+                        current_prompt = _sanitize_image_prompt(task.prompt, task.key)
+                        logger.warning(
+                            "Image %s triggered FLUX safety filter (%s); retrying with sanitized prompt.",
+                            task.key,
+                            detail,
+                        )
+                        await asyncio.sleep(1.5)
+                        continue
+                    if is_moderation and attempt == 2:
+                        current_prompt = (
+                            f"{VISUAL_STYLE_PREFIX}"
+                            f"Wide shot of a funny cartoon adventure moment ({task.key}), "
+                            "expressive surprised character, dramatic lighting, clouds and bright sky, "
+                            "strictly PG-13, whimsical, non-violent."
+                        )
+                        logger.warning(
+                            "Image %s triggered safety filter again; retrying with safe fallback scene.",
+                            task.key,
+                        )
+                        await asyncio.sleep(1.5)
+                        continue
+                    raise RuntimeError(f"400 Bad Request from FLUX: {detail}")
+                if resp.status_code >= 400:
+                    detail = resp.text.strip().replace("\n", " ")[:360]
+                    raise RuntimeError(f"HTTP {resp.status_code} from FLUX: {detail}")
+                body = resp.json()
+                data_list = body.get("data") or []
+                if not data_list:
+                    raise ValueError(f"Empty FLUX data array: {body.get('error') or list(body.keys())}")
+                item = data_list[0]
 
                 if item.get("b64_json"):
                     raw = base64.b64decode(item["b64_json"])
@@ -216,13 +343,18 @@ async def _generate_single_image(
 
                 webp = await asyncio.to_thread(_to_optimized_webp, raw)
                 logger.info("Generated %s (%dx%d, %d KB WebP)", task.filename, IMAGE_WIDTH, IMAGE_HEIGHT, len(webp) // 1024)
+                # Polite pacing gap to stay comfortably below Foundry per-minute rate limits
+                await asyncio.sleep(1.5)
                 return task.key, webp, task.filename
             except Exception as exc:
                 last_err = exc
+                # Don't waste retries on non-moderation 400 errors
+                if "400 Bad Request from FLUX" in str(exc):
+                    break
                 if attempt < max_retries:
-                    backoff = 2**attempt
+                    backoff = retry_wait if retry_wait is not None else min(30.0, float(2**attempt))
                     logger.warning(
-                        "Image %s attempt %d/%d failed: %s (retrying in %ds)",
+                        "Image %s attempt %d/%d failed: %s (retrying in %.1fs)",
                         task.key,
                         attempt,
                         max_retries,
@@ -234,17 +366,61 @@ async def _generate_single_image(
         raise RuntimeError(f"FLUX image generation failed for {task.key}: {last_err}")
 
 
-def _build_ssml(text: str, voice: str, mood: str) -> str:
-    """Inject SSML <break time=\"250ms\"/> pauses between sentences for comedic timing."""
-    rate, pitch = MOOD_PROSODY.get(mood, ("+0%", "-2%"))
+def _voice_supports_express_as(voice: str) -> bool:
+    """Dragon HD Omni supports explicit <mstts:express-as>; DragonHDLatestNeural does not."""
+    lowered = voice.lower()
+    if "dragonhdomni" in lowered:
+        return True
+    if "dragonhd" in lowered:
+        return False
+    return True
+
+
+def _build_ssml(
+    text: str,
+    voice: str,
+    mood: str,
+    emotion: str | None = None,
+    *,
+    allow_express_as: bool | None = None,
+) -> str:
+    """Build expressive Azure Speech Dragon HD SSML with emotions, temperature & comedic pauses."""
+    style_key = (emotion or mood or "smug").lower()
+    rate, pitch = MOOD_PROSODY.get(style_key) or MOOD_PROSODY.get(mood, ("+0%", "-2%"))
+    style, style_degree, temperature = MOOD_DRAGON_HD_STYLE.get(
+        style_key,
+        MOOD_DRAGON_HD_STYLE.get(mood, ("amused", "1.2", "0.78")),
+    )
+
     parts = [p.strip() for p in re.split(r"(?<=[.!?])\s+", text.strip()) if p.strip()]
     escaped_parts = [saxutils.escape(p) for p in parts]
-    spoken_body = ' <break time="250ms"/> '.join(escaped_parts)
+    # Punchy, heated angry-friend rant pacing
+    if style_key == "urgent":
+        spoken_body = ' <break time="100ms"/> '.join(escaped_parts)
+    elif len(escaped_parts) >= 2:
+        setup = ' <break time="120ms"/> '.join(escaped_parts[:-1])
+        spoken_body = f'{setup} <break time="180ms"/> {escaped_parts[-1]}'
+    else:
+        spoken_body = escaped_parts[0] if escaped_parts else ""
+
+    use_express_as = (
+        _voice_supports_express_as(voice) if allow_express_as is None else allow_express_as
+    )
+    is_dragon_hd = "dragonhd" in voice.lower()
+    voice_params = f' parameters="temperature={temperature}"' if is_dragon_hd else ""
+
+    inner = f'<prosody rate="{rate}" pitch="{pitch}">{spoken_body}</prosody>'
+    if use_express_as:
+        inner = (
+            f'<mstts:express-as style="{saxutils.escape(style)}" styledegree="{style_degree}">'
+            f"{inner}</mstts:express-as>"
+        )
 
     return (
-        f'<speak version="1.0" xmlns="http://www.w3.org/2001/10/synthesis" xml:lang="en-US">'
-        f'<voice name="{saxutils.escape(voice)}">'
-        f'<prosody rate="{rate}" pitch="{pitch}">{spoken_body}</prosody>'
+        f'<speak version="1.0" xmlns="http://www.w3.org/2001/10/synthesis" '
+        f'xmlns:mstts="https://www.w3.org/2001/mstts" xml:lang="en-US">'
+        f'<voice name="{saxutils.escape(voice)}"{voice_params}>'
+        f"{inner}"
         f"</voice></speak>"
     )
 
@@ -266,11 +442,38 @@ def _synthesize_speech_sync(task: AudioTask, config: FactoryConfig) -> bytes:
         speech_config=speech_config,
         audio_config=None,
     )
-    ssml = _build_ssml(task.text, config.azure_speech_voice, task.mood)
+    use_express = _voice_supports_express_as(config.azure_speech_voice)
+    ssml = _build_ssml(
+        task.text,
+        config.azure_speech_voice,
+        task.mood,
+        task.emotion,
+        allow_express_as=use_express,
+    )
     result = synthesizer.speak_ssml_async(ssml).get()
 
     if result.reason == speechsdk.ResultReason.SynthesizingAudioCompleted:
         return bytes(result.audio_data)
+
+    # Graceful fallback if the configured voice rejects explicit <mstts:express-as> style
+    if use_express:
+        logger.warning(
+            "Voice %s rejected express-as style '%s' for %s; retrying with temperature/prosody.",
+            config.azure_speech_voice,
+            task.emotion,
+            task.key,
+        )
+        fallback_ssml = _build_ssml(
+            task.text,
+            config.azure_speech_voice,
+            task.mood,
+            task.emotion,
+            allow_express_as=False,
+        )
+        retry_result = synthesizer.speak_ssml_async(fallback_ssml).get()
+        if retry_result.reason == speechsdk.ResultReason.SynthesizingAudioCompleted:
+            return bytes(retry_result.audio_data)
+        result = retry_result
 
     details = speechsdk.SpeechSynthesisCancellationDetails(result)
     raise RuntimeError(
@@ -317,7 +520,7 @@ async def generate_all_media(
     config: FactoryConfig,
     *,
     dry_run: bool = False,
-    image_concurrency: int = 3,
+    image_concurrency: int = 1,
     audio_concurrency: int = 6,
 ) -> GeneratedMedia:
     """Generate 10 WebP images (1280x768) and 34 MP3 clips (64kbps mono) in parallel."""

@@ -7,6 +7,7 @@ interface CountdownBarProps {
   durationSeconds: number;
   active: boolean;
   wasShrunk?: boolean;
+  isWaitingForAudio?: boolean;
   onExpire: () => void;
   onPanicChange?: (isPanic: boolean) => void;
   onFourSecondsLeft?: () => void;
@@ -20,6 +21,7 @@ export function CountdownBar({
   durationSeconds,
   active,
   wasShrunk = false,
+  isWaitingForAudio = false,
   onExpire,
   onPanicChange,
   onFourSecondsLeft,
@@ -103,64 +105,70 @@ export function CountdownBar({
 
   return (
     <div
-      className={`rounded-xl border px-3 py-2 sm:p-3.5 transition-all duration-300 ${
+      className={`nb-card-sm rounded-2xl px-4 py-3 transition-colors duration-200 ${
         isPanic
-          ? "border-[#E11D48] bg-[#E11D48]/15 shadow-[0_0_24px_rgba(225,29,72,0.32)] panic-border-pulse"
+          ? "panic-border-pulse bg-[#FF5C77]"
           : wasShrunk
-            ? "border-[#F59E0B]/60 bg-[#F59E0B]/10"
-            : "border-zinc-800/90 bg-[#0B0D12]/90"
+            ? "bg-[#FFE5B4]"
+            : "bg-[#FFF6E9]"
       }`}
       role="timer"
       aria-live={isPanic ? "assertive" : "polite"}
     >
-      <div className="mb-1.5 flex items-center justify-between gap-2 sm:mb-2">
+      <div className="mb-2 flex items-center justify-between gap-2">
         <div className="flex items-center gap-2">
-          {isPanic ? (
-            <AlertTriangle className="h-4 w-4 text-rose-400 animate-pulse" />
-          ) : wasShrunk ? (
-            <Scissors className="h-4 w-4 text-amber-400" />
-          ) : (
-            <Clock className="h-4 w-4 text-amber-400" />
-          )}
           <span
-            className={`font-mono text-[11px] font-semibold uppercase tracking-[0.2em] ${
-              isPanic ? "text-rose-300" : "text-zinc-400"
+            className={`flex h-6 w-6 items-center justify-center rounded-full border-[2px] border-[#111111] ${
+              isPanic ? "bg-white" : wasShrunk ? "bg-[#FFA62B]" : "bg-[#FFD93D]"
             }`}
           >
-            {isPanic
-              ? "PANIC OVERRIDE IMMINENT"
-              : wasShrunk
-                ? "SABOTAGED · 4s CUT"
-                : "DECISION WINDOW"}
+            {isPanic ? (
+              <AlertTriangle className="h-3.5 w-3.5 text-[#111111] animate-pulse" strokeWidth={2.5} />
+            ) : wasShrunk ? (
+              <Scissors className="h-3.5 w-3.5 text-[#111111]" strokeWidth={2.5} />
+            ) : (
+              <Clock className="h-3.5 w-3.5 text-[#111111]" strokeWidth={2.5} />
+            )}
+          </span>
+          <span className="font-mono text-[11px] font-bold uppercase tracking-wider text-[#111111]">
+            {isWaitingForAudio
+              ? "LISTENING TO OPTIONS..."
+              : isPanic
+                ? "PANIC OVERRIDE IMMINENT"
+                : wasShrunk
+                  ? "SABOTAGED · 4s CUT"
+                  : "DECISION WINDOW"}
           </span>
         </div>
 
-        <div className="flex items-baseline gap-1 font-mono tabular-nums">
+        <div className="nb-pill flex items-baseline gap-0.5 rounded-full bg-white px-3 py-0.5 font-mono tabular-nums text-[#111111]">
           <span
-            className={`text-lg font-bold leading-none ${
-              isPanic ? "text-rose-400 animate-pulse" : "text-zinc-100"
+            className={`text-base font-extrabold leading-none sm:text-lg ${
+              isPanic ? "animate-pulse" : ""
             }`}
           >
             {remainingSeconds.toFixed(1)}
           </span>
-          <span className="text-[11px] text-zinc-500">s</span>
+          <span className="text-[11px] font-bold text-[#525252]">s</span>
         </div>
       </div>
 
-      <div className="relative h-2 w-full overflow-hidden rounded-full bg-zinc-900 ring-1 ring-inset ring-white/5 sm:h-2.5">
+      <div className="relative h-4 w-full overflow-hidden rounded-full border-[2.5px] border-[#111111] bg-white">
         <div
-          className={`h-full rounded-full transition-colors duration-200 ${
-            isPanic
-              ? "bg-gradient-to-r from-[#E11D48] via-rose-500 to-rose-400 shadow-[0_0_16px_rgba(225,29,72,0.9)]"
-              : percent < 55
-                ? "bg-gradient-to-r from-[#F59E0B] via-amber-400 to-yellow-300"
-                : "bg-gradient-to-r from-zinc-400 via-zinc-200 to-white"
+          className={`nb-stripes h-full rounded-full transition-colors duration-200 ${
+            isWaitingForAudio
+              ? "bg-[#7CC4FF]"
+              : isPanic
+                ? "bg-[#111111]"
+                : percent < 55
+                  ? "bg-[#FFD93D]"
+                  : "bg-[#4ADE80]"
           }`}
           style={{ width: `${percent}%` }}
         />
         {showThreeSecMarker && (
           <div
-            className="pointer-events-none absolute top-0 bottom-0 w-px bg-rose-500/75"
+            className="pointer-events-none absolute top-0 bottom-0 w-[3px] bg-[#111111]"
             style={{
               left: `${Math.min(100, (PANIC_THRESHOLD_SECONDS / durationSeconds) * 100)}%`,
             }}

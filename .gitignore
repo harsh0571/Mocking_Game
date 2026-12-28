@@ -36,4 +36,5 @@ next-env.d.ts
 # Python factory (Phase 2)
 factory/.venv/
 factory/__pycache__/
+factory/output/
 *.pyc

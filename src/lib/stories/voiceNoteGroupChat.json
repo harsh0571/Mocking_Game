@@ -1,0 +1,935 @@
+{
+  "id": "8884c98e-76f1-4b05-b0d3-3a012db86bce",
+  "slug": "voice-note-cooked-in-the-group-chat",
+  "episodeNumber": 4,
+  "title": "Voice Note Cooked in the Group Chat",
+  "tagline": "You sent the wrong note. Everybody heard the trash talk. Damn.",
+  "synopsis": "You accidentally sent a 4-minute voice note talking shit about your whole friend group, your crush, and your broke roommate to the main group chat instead of your best friend — and 11 people already listened.",
+  "publishDate": "2026-12-26",
+  "status": "published",
+  "difficulty": "brutal",
+  "estimatedSeconds": 180,
+  "narratorPersona": "Fed-up best friend energy. Loud, blunt, and absolutely done with your decisions.",
+  "narratorVoice": "en-US-Andrew:DragonHDOmniLatestNeural",
+  "contentWarning": "18+ raw language, heavy roasting, adult humor, and nonstop verbal humiliation. No slurs, no hate speech, no graphic violence.",
+  "coverImageUrl": "/assets/voice-note-cooked-in-the-group-chat/scene-1.webp",
+  "entrySceneId": "scene-1",
+  "scenes": [
+    {
+      "id": "scene-1",
+      "sceneNumber": 1,
+      "title": "Bro Wait No",
+      "location": "Apartment kitchen, midnight, phone glowing on the counter",
+      "timestampLabel": "11:47 PM",
+      "narratorMood": "alarmed",
+      "imageUrl": "/assets/voice-note-cooked-in-the-group-chat/scene-1.webp",
+      "audioUrl": "/assets/voice-note-cooked-in-the-group-chat/scene-1-narration.mp3",
+      "narration_audio_url": "/assets/voice-note-cooked-in-the-group-chat/scene-1-narration.mp3",
+      "options_audio_url": "/assets/voice-note-cooked-in-the-group-chat/scene-1-options.mp3",
+      "voiceEmotion": "disbelief",
+      "visualTheme": {
+        "gradientFrom": "#0B0D12",
+        "gradientVia": "#241219",
+        "gradientTo": "#0B0D12",
+        "accentHex": "#E11D48",
+        "svgMotif": "vault",
+        "captionTag": "SCENE 01 · APARTMENT KITCHEN, MIDNI"
+      },
+      "narration": [
+        "Bro, no. You did not just send that whole ass voice note to the main chat. Why is everybody opening it like it’s the fucking Super Bowl?"
+      ],
+      "prompt": "What do you do right now?",
+      "timerSeconds": 8,
+      "timer_seconds": 8,
+      "ui_sabotage": "dodge_button",
+      "heckle_toast": "You sent it. Now fix your damn life.",
+      "choices": [
+        {
+          "id": "s1-a",
+          "label": "Delete your account and vanish",
+          "subtext": "classic coward panic",
+          "archetype": "coward",
+          "flaw": "cowardly",
+          "flaw_tag": "cowardly",
+          "sfx": "record_scratch",
+          "flaw_delta": {
+            "cowardly": 25
+          },
+          "sabotage": {
+            "type": "none"
+          },
+          "traits": {
+            "survival": 20,
+            "morality": -15,
+            "panic": 10
+          },
+          "roastTitle": "Vanishing Act, zero aura",
+          "roastResponse": "Bro, you’re not mysterious. You’re just scared. Running now won’t un-hear the fact that you cooked your own reputation and set it on fire.",
+          "consequenceSnippet": "You try to disappear, but the chat starts quoting you anyway.",
+          "roastAudioUrl": "/assets/voice-note-cooked-in-the-group-chat/scene-1-s1-a.mp3",
+          "voiceEmotion": "sarcastic",
+          "crowdSeedCount": 306,
+          "nextSceneId": "scene-2"
+        },
+        {
+          "id": "s1-b",
+          "label": "Send a fake apology voice note",
+          "subtext": "damage control with more damage",
+          "archetype": "martyr",
+          "flaw": "reckless",
+          "flaw_tag": "reckless",
+          "sfx": "dramatic_sting",
+          "flaw_delta": {
+            "reckless": 25
+          },
+          "sabotage": {
+            "type": "none"
+          },
+          "traits": {
+            "survival": -5,
+            "ego": 15,
+            "panic": 10
+          },
+          "roastTitle": "Lying in 4K",
+          "roastResponse": "Nah, don’t double down with another voice note, genius. One bad recording was enough — you really want the group to hear you panic too?",
+          "consequenceSnippet": "Your apology sounds fake and somehow makes everyone listen harder.",
+          "roastAudioUrl": "/assets/voice-note-cooked-in-the-group-chat/scene-1-s1-b.mp3",
+          "voiceEmotion": "angry",
+          "crowdSeedCount": 412,
+          "nextSceneId": "scene-2"
+        },
+        {
+          "id": "s1-c",
+          "label": "Start typing a 900-word explanation",
+          "subtext": "stalling like that helps",
+          "archetype": "coward",
+          "flaw": "paralyzed",
+          "flaw_tag": "paralyzed",
+          "sfx": "exasperated_sigh",
+          "flaw_delta": {
+            "paralyzed": 25
+          },
+          "sabotage": {
+            "type": "none"
+          },
+          "traits": {
+            "panic": 25,
+            "survival": -10,
+            "delusion": 10
+          },
+          "roastTitle": "Essay Goblin Behavior",
+          "roastResponse": "Are you deadass typing a manifesto right now? Nobody in that chat wants a novel, they want the part where you explain why you were talking like a hater.",
+          "consequenceSnippet": "You overtype, underthink, and the chat keeps moving without you.",
+          "roastAudioUrl": "/assets/voice-note-cooked-in-the-group-chat/scene-1-s1-c.mp3",
+          "voiceEmotion": "frustrated",
+          "crowdSeedCount": 221,
+          "nextSceneId": "scene-2"
+        }
+      ],
+      "timeoutOutcome": {
+        "id": "HIDDEN_TIMEOUT",
+        "fallbackChoiceId": "s1-a",
+        "flaw": "paralyzed",
+        "flaw_tag": "paralyzed",
+        "sfx": "exasperated_sigh",
+        "flaw_delta": {
+          "paralyzed": 35
+        },
+        "crowdSeedCount": 188,
+        "roastTitle": "Frozen Like a Broken App",
+        "roastResponse": "You sat there for 8 whole seconds doing absolutely nothing. Bro, the chat already saw the message, and you still managed to miss your chance to be less embarrassing.",
+        "consequenceSnippet": "The silence gets louder while the group chat starts reacting without you.",
+        "traits": {
+          "panic": 25,
+          "survival": -10,
+          "delusion": 10
+        },
+        "roastAudioUrl": "/assets/voice-note-cooked-in-the-group-chat/scene-1-HIDDEN_TIMEOUT.mp3",
+        "voiceEmotion": "frustrated"
+      }
+    },
+    {
+      "id": "scene-2",
+      "sceneNumber": 2,
+      "title": "The First Read Receipts",
+      "location": "Hallway outside your bedroom, phone in hand",
+      "timestampLabel": "11:48 PM",
+      "narratorMood": "disappointed",
+      "imageUrl": "/assets/voice-note-cooked-in-the-group-chat/scene-2.webp",
+      "audioUrl": "/assets/voice-note-cooked-in-the-group-chat/scene-2-narration.mp3",
+      "narration_audio_url": "/assets/voice-note-cooked-in-the-group-chat/scene-2-narration.mp3",
+      "options_audio_url": "/assets/voice-note-cooked-in-the-group-chat/scene-2-options.mp3",
+      "voiceEmotion": "angry",
+      "visualTheme": {
+        "gradientFrom": "#0B0D12",
+        "gradientVia": "#1C1626",
+        "gradientTo": "#0B0D12",
+        "accentHex": "#F59E0B",
+        "svgMotif": "elevator",
+        "captionTag": "SCENE 02 · HALLWAY OUTSIDE YOUR BED"
+      },
+      "narration": [
+        "Ohhh, now the read receipts are stacking. Eleven people saw it, and somehow you’re still staring at the screen like it’s gonna apologize first."
+      ],
+      "prompt": "Who do you message first?",
+      "timerSeconds": 8,
+      "timer_seconds": 8,
+      "ui_sabotage": "none",
+      "heckle_toast": "Pick fast. Your social life is bleeding out.",
+      "choices": [
+        {
+          "id": "s2-a",
+          "label": "Text your best friend: 'I can explain'",
+          "subtext": "the oldest lie in history",
+          "archetype": "coward",
+          "flaw": "cowardly",
+          "flaw_tag": "cowardly",
+          "sfx": "exasperated_sigh",
+          "flaw_delta": {
+            "cowardly": 25
+          },
+          "sabotage": {
+            "type": "none"
+          },
+          "traits": {
+            "survival": 20,
+            "morality": -15,
+            "panic": 10
+          },
+          "roastTitle": "Explain What, Exactly?",
+          "roastResponse": "Bro, you already said the thing. “I can explain” is just a fancy way to say you got caught and want mercy before the screenshots spread.",
+          "consequenceSnippet": "Your best friend replies with one word: 'Wow.'",
+          "roastAudioUrl": "/assets/voice-note-cooked-in-the-group-chat/scene-2-s2-a.mp3",
+          "voiceEmotion": "sarcastic",
+          "crowdSeedCount": 284,
+          "nextSceneId": "scene-3"
+        },
+        {
+          "id": "s2-b",
+          "label": "Call the crush and act smooth",
+          "subtext": "absolutely insane move",
+          "archetype": "martyr",
+          "flaw": "reckless",
+          "flaw_tag": "reckless",
+          "sfx": "crowd_boo",
+          "flaw_delta": {
+            "reckless": 25
+          },
+          "sabotage": {
+            "type": "none"
+          },
+          "traits": {
+            "survival": -5,
+            "ego": 15,
+            "panic": 10
+          },
+          "roastTitle": "Romance? In this economy?",
+          "roastResponse": "You’re really calling your crush after trashing them in a 4-minute audio dump? That’s not confidence, that’s delusion with Wi-Fi.",
+          "consequenceSnippet": "The crush hears your voice shake and instantly stops playing nice.",
+          "roastAudioUrl": "/assets/voice-note-cooked-in-the-group-chat/scene-2-s2-b.mp3",
+          "voiceEmotion": "angry",
+          "crowdSeedCount": 375,
+          "nextSceneId": "scene-3"
+        },
+        {
+          "id": "s2-c",
+          "label": "Mute the chat and hope it dies",
+          "subtext": "fantasy behavior",
+          "archetype": "chaos",
+          "flaw": "chaotic",
+          "flaw_tag": "chaotic",
+          "sfx": "record_scratch",
+          "flaw_delta": {
+            "chaotic": 25
+          },
+          "sabotage": {
+            "type": "none"
+          },
+          "traits": {
+            "delusion": 20,
+            "ego": 10,
+            "morality": -15
+          },
+          "roastTitle": "Pretending Is Not a Strategy",
+          "roastResponse": "Nah, muting the chat like the problem disappears? That’s some broke-brain coping. The messages are still there, bro, they’re not evaporating out of respect.",
+          "consequenceSnippet": "You miss the first wave of replies and make the second wave worse.",
+          "roastAudioUrl": "/assets/voice-note-cooked-in-the-group-chat/scene-2-s2-c.mp3",
+          "voiceEmotion": "disbelief",
+          "crowdSeedCount": 267,
+          "nextSceneId": "scene-3"
+        }
+      ],
+      "timeoutOutcome": {
+        "id": "HIDDEN_TIMEOUT",
+        "fallbackChoiceId": "s2-a",
+        "flaw": "paralyzed",
+        "flaw_tag": "paralyzed",
+        "sfx": "exasperated_sigh",
+        "flaw_delta": {
+          "paralyzed": 35
+        },
+        "crowdSeedCount": 193,
+        "roastTitle": "Screen Lock Champion",
+        "roastResponse": "You let the clock run out again. At this point you’re not making choices, you’re letting the disaster pick for you.",
+        "consequenceSnippet": "Someone else speaks first, and now you’re reacting to their reaction.",
+        "traits": {
+          "panic": 25,
+          "survival": -10,
+          "delusion": 10
+        },
+        "roastAudioUrl": "/assets/voice-note-cooked-in-the-group-chat/scene-2-HIDDEN_TIMEOUT.mp3",
+        "voiceEmotion": "frustrated"
+      }
+    },
+    {
+      "id": "scene-3",
+      "sceneNumber": 3,
+      "title": "The Screenshot Problem",
+      "location": "Living room couch, blinds shut, phone brightness maxed",
+      "timestampLabel": "11:50 PM",
+      "narratorMood": "manic",
+      "imageUrl": "/assets/voice-note-cooked-in-the-group-chat/scene-3.webp",
+      "audioUrl": "/assets/voice-note-cooked-in-the-group-chat/scene-3-narration.mp3",
+      "narration_audio_url": "/assets/voice-note-cooked-in-the-group-chat/scene-3-narration.mp3",
+      "options_audio_url": "/assets/voice-note-cooked-in-the-group-chat/scene-3-options.mp3",
+      "voiceEmotion": "shouting",
+      "visualTheme": {
+        "gradientFrom": "#0B0D12",
+        "gradientVia": "#101A28",
+        "gradientTo": "#0B0D12",
+        "accentHex": "#38BDF8",
+        "svgMotif": "livestream",
+        "captionTag": "SCENE 03 · LIVING ROOM COUCH, BLIND"
+      },
+      "narration": [
+        "Oh my fucking God, somebody screenshotted it. Of course they did. You gave them four minutes of premium material and now you want mercy?"
+      ],
+      "prompt": "How do you respond to the screenshot?",
+      "timerSeconds": 8,
+      "timer_seconds": 8,
+      "ui_sabotage": "fake_edit",
+      "fake_edit_label": "Choice B: post the 'my bad' draft",
+      "heckle_toast": "They have receipts. You have panic.",
+      "choices": [
+        {
+          "id": "s3-a",
+          "label": "Say it was AI or a hacked phone",
+          "subtext": "embarrassing and obvious",
+          "archetype": "coward",
+          "flaw": "cowardly",
+          "flaw_tag": "cowardly",
+          "sfx": "crowd_boo",
+          "flaw_delta": {
+            "cowardly": 25
+          },
+          "sabotage": {
+            "type": "none"
+          },
+          "traits": {
+            "survival": 20,
+            "morality": -15,
+            "panic": 10
+          },
+          "roastTitle": "The Dumbest Excuse Alive",
+          "roastResponse": "AI? Hacked? Bro, what are you even saying. That was your voice, your attitude, and your ugly little opinions all in one neat package.",
+          "consequenceSnippet": "Nobody buys it, and now you look guilty and stupid.",
+          "roastAudioUrl": "/assets/voice-note-cooked-in-the-group-chat/scene-3-s3-a.mp3",
+          "voiceEmotion": "sarcastic",
+          "crowdSeedCount": 333,
+          "nextSceneId": "scene-4"
+        },
+        {
+          "id": "s3-b",
+          "label": "Double down and say it was a joke",
+          "subtext": "sure, keep digging",
+          "archetype": "martyr",
+          "flaw": "reckless",
+          "flaw_tag": "reckless",
+          "sfx": "dramatic_sting",
+          "flaw_delta": {
+            "reckless": 25
+          },
+          "sabotage": {
+            "type": "none"
+          },
+          "traits": {
+            "survival": -5,
+            "ego": 15,
+            "panic": 10
+          },
+          "roastTitle": "The Worst Joke Ever Told",
+          "roastResponse": "A joke? Deadass? If that was comedy, then your whole personality needs a refund. You’re not saving this, you’re just making it louder.",
+          "consequenceSnippet": "The group gets madder because now you’re insulting their intelligence too.",
+          "roastAudioUrl": "/assets/voice-note-cooked-in-the-group-chat/scene-3-s3-b.mp3",
+          "voiceEmotion": "angry",
+          "crowdSeedCount": 401,
+          "nextSceneId": "scene-4"
+        },
+        {
+          "id": "s3-c",
+          "label": "Reply to one person at a time",
+          "subtext": "social traffic jam",
+          "archetype": "chaos",
+          "flaw": "chaotic",
+          "flaw_tag": "chaotic",
+          "sfx": "record_scratch",
+          "flaw_delta": {
+            "chaotic": 25
+          },
+          "sabotage": {
+            "type": "none"
+          },
+          "traits": {
+            "delusion": 20,
+            "ego": 10,
+            "morality": -15
+          },
+          "roastTitle": "Chat Admin From Hell",
+          "roastResponse": "Why are you trying to manage the disaster like customer service? You can’t individually patch a grenade, bro. It’s already blown up in public.",
+          "consequenceSnippet": "You start private replies and accidentally create three side quests.",
+          "roastAudioUrl": "/assets/voice-note-cooked-in-the-group-chat/scene-3-s3-c.mp3",
+          "voiceEmotion": "disbelief",
+          "crowdSeedCount": 244,
+          "nextSceneId": "scene-4"
+        }
+      ],
+      "timeoutOutcome": {
+        "id": "HIDDEN_TIMEOUT",
+        "fallbackChoiceId": "s3-a",
+        "flaw": "paralyzed",
+        "flaw_tag": "paralyzed",
+        "sfx": "exasperated_sigh",
+        "flaw_delta": {
+          "paralyzed": 35
+        },
+        "crowdSeedCount": 210,
+        "roastTitle": "Bullied by Your Own Screen",
+        "roastResponse": "You froze so hard the screenshot spread while you stood there breathing like a broken printer. Seriously, do you want to help or just witness your own downfall?",
+        "consequenceSnippet": "The screenshot keeps circulating while you fail to pick a lane.",
+        "traits": {
+          "panic": 25,
+          "survival": -10,
+          "delusion": 10
+        },
+        "roastAudioUrl": "/assets/voice-note-cooked-in-the-group-chat/scene-3-HIDDEN_TIMEOUT.mp3",
+        "voiceEmotion": "frustrated"
+      }
+    },
+    {
+      "id": "scene-4",
+      "sceneNumber": 4,
+      "title": "Roommate Enters the Group Chat",
+      "location": "Shared apartment kitchen, neon streetlight through blinds",
+      "timestampLabel": "11:53 PM",
+      "narratorMood": "disappointed",
+      "imageUrl": "/assets/voice-note-cooked-in-the-group-chat/scene-4.webp",
+      "audioUrl": "/assets/voice-note-cooked-in-the-group-chat/scene-4-narration.mp3",
+      "narration_audio_url": "/assets/voice-note-cooked-in-the-group-chat/scene-4-narration.mp3",
+      "options_audio_url": "/assets/voice-note-cooked-in-the-group-chat/scene-4-options.mp3",
+      "voiceEmotion": "frustrated",
+      "visualTheme": {
+        "gradientFrom": "#0B0D12",
+        "gradientVia": "#241219",
+        "gradientTo": "#0B0D12",
+        "accentHex": "#E11D48",
+        "svgMotif": "vault",
+        "captionTag": "SCENE 04 · SHARED APARTMENT KITCHEN"
+      },
+      "narration": [
+        "Oh nah, your broke roommate just saw the part about them. That’s not a misunderstanding anymore, that’s rent getting emotionally evicted."
+      ],
+      "prompt": "What do you do with your roommate?",
+      "timerSeconds": 8,
+      "timer_seconds": 8,
+      "ui_sabotage": "shrink_timer",
+      "shrink_timer_banner": "Timer shrunk because your excuses are too",
+      "heckle_toast": "Clock's tiny. So is your integrity.",
+      "choices": [
+        {
+          "id": "s4-a",
+          "label": "Offer to pay them back tomorrow",
+          "subtext": "future promises, current nonsense",
+          "archetype": "coward",
+          "flaw": "cowardly",
+          "flaw_tag": "cowardly",
+          "sfx": "exasperated_sigh",
+          "flaw_delta": {
+            "cowardly": 25
+          },
+          "sabotage": {
+            "type": "none"
+          },
+          "traits": {
+            "survival": 20,
+            "morality": -15,
+            "panic": 10
+          },
+          "roastTitle": "Tomorrow Lies",
+          "roastResponse": "Tomorrow? Bro, you couldn’t even send the right chat today. Don’t start promising money like you’re suddenly financially literate and emotionally mature.",
+          "consequenceSnippet": "Your roommate hears 'tomorrow' and laughs in your face.",
+          "roastAudioUrl": "/assets/voice-note-cooked-in-the-group-chat/scene-4-s4-a.mp3",
+          "voiceEmotion": "sarcastic",
+          "crowdSeedCount": 289,
+          "nextSceneId": "scene-5"
+        },
+        {
+          "id": "s4-b",
+          "label": "Blame stress and lack of sleep",
+          "subtext": "excuses with a pulse",
+          "archetype": "martyr",
+          "flaw": "reckless",
+          "flaw_tag": "reckless",
+          "sfx": "crowd_boo",
+          "flaw_delta": {
+            "reckless": 25
+          },
+          "sabotage": {
+            "type": "none"
+          },
+          "traits": {
+            "survival": -5,
+            "ego": 15,
+            "panic": 10
+          },
+          "roastTitle": "Stress Is Not a Hall Pass",
+          "roastResponse": "Stress made you honest for four minutes, huh? Nah, that’s not stress, that’s you being rude with a microphone and hoping nobody notices.",
+          "consequenceSnippet": "Your roommate stops talking to you and starts texting others.",
+          "roastAudioUrl": "/assets/voice-note-cooked-in-the-group-chat/scene-4-s4-b.mp3",
+          "voiceEmotion": "angry",
+          "crowdSeedCount": 367,
+          "nextSceneId": "scene-5"
+        },
+        {
+          "id": "s4-c",
+          "label": "Ask them to keep it private",
+          "subtext": "begging with extra steps",
+          "archetype": "chaos",
+          "flaw": "chaotic",
+          "flaw_tag": "chaotic",
+          "sfx": "dramatic_sting",
+          "flaw_delta": {
+            "chaotic": 25
+          },
+          "sabotage": {
+            "type": "none"
+          },
+          "traits": {
+            "delusion": 20,
+            "ego": 10,
+            "morality": -15
+          },
+          "roastTitle": "Privacy Request Denied",
+          "roastResponse": "You want privacy after blasting everybody in the group chat? That’s bold as hell. You don’t get to act like the victim after starting the mess yourself.",
+          "consequenceSnippet": "They refuse and tell the others exactly what they heard.",
+          "roastAudioUrl": "/assets/voice-note-cooked-in-the-group-chat/scene-4-s4-c.mp3",
+          "voiceEmotion": "disbelief",
+          "crowdSeedCount": 258,
+          "nextSceneId": "scene-5"
+        }
+      ],
+      "timeoutOutcome": {
+        "id": "HIDDEN_TIMEOUT",
+        "fallbackChoiceId": "s4-a",
+        "flaw": "paralyzed",
+        "flaw_tag": "paralyzed",
+        "sfx": "exasperated_sigh",
+        "flaw_delta": {
+          "paralyzed": 35
+        },
+        "crowdSeedCount": 198,
+        "roastTitle": "Awkward Statue Mode",
+        "roastResponse": "You stood there silent for 8 seconds like a haunted coat rack. That silence was louder than your apology, and that’s honestly pathetic.",
+        "consequenceSnippet": "Your roommate fills the silence with a final, brutal question.",
+        "traits": {
+          "panic": 25,
+          "survival": -10,
+          "delusion": 10
+        },
+        "roastAudioUrl": "/assets/voice-note-cooked-in-the-group-chat/scene-4-HIDDEN_TIMEOUT.mp3",
+        "voiceEmotion": "frustrated"
+      }
+    },
+    {
+      "id": "scene-5",
+      "sceneNumber": 5,
+      "title": "The Best Friend Calls",
+      "location": "Bedroom doorway, phone on speaker, dark room",
+      "timestampLabel": "11:56 PM",
+      "narratorMood": "alarmed",
+      "imageUrl": "/assets/voice-note-cooked-in-the-group-chat/scene-5.webp",
+      "audioUrl": "/assets/voice-note-cooked-in-the-group-chat/scene-5-narration.mp3",
+      "narration_audio_url": "/assets/voice-note-cooked-in-the-group-chat/scene-5-narration.mp3",
+      "options_audio_url": "/assets/voice-note-cooked-in-the-group-chat/scene-5-options.mp3",
+      "voiceEmotion": "angry",
+      "visualTheme": {
+        "gradientFrom": "#0B0D12",
+        "gradientVia": "#1C1626",
+        "gradientTo": "#0B0D12",
+        "accentHex": "#F59E0B",
+        "svgMotif": "elevator",
+        "captionTag": "SCENE 05 · BEDROOM DOORWAY, PHONE O"
+      },
+      "narration": [
+        "Your best friend is calling now. Finally, the one person you were supposed to send that note to is about to hear why you fumbled like an idiot."
+      ],
+      "prompt": "What do you say when they answer?",
+      "timerSeconds": 8,
+      "timer_seconds": 8,
+      "ui_sabotage": "dodge_button",
+      "heckle_toast": "This is your one chance not to be a clown.",
+      "choices": [
+        {
+          "id": "s5-a",
+          "label": "Beg them to delete the screenshots",
+          "subtext": "panic on full display",
+          "archetype": "coward",
+          "flaw": "cowardly",
+          "flaw_tag": "cowardly",
+          "sfx": "exasperated_sigh",
+          "flaw_delta": {
+            "cowardly": 25
+          },
+          "sabotage": {
+            "type": "none"
+          },
+          "traits": {
+            "survival": 20,
+            "morality": -15,
+            "panic": 10
+          },
+          "roastTitle": "Erase It Please Energy",
+          "roastResponse": "You’re begging now because you want the problem erased, not fixed. Bro, you can’t un-say four minutes of hate just by sounding sad about it.",
+          "consequenceSnippet": "They keep the screenshots and call you out harder.",
+          "roastAudioUrl": "/assets/voice-note-cooked-in-the-group-chat/scene-5-s5-a.mp3",
+          "voiceEmotion": "sarcastic",
+          "crowdSeedCount": 301,
+          "nextSceneId": "scene-6"
+        },
+        {
+          "id": "s5-b",
+          "label": "Tell them everybody does this",
+          "subtext": "trash logic, loud delivery",
+          "archetype": "martyr",
+          "flaw": "reckless",
+          "flaw_tag": "reckless",
+          "sfx": "crowd_boo",
+          "flaw_delta": {
+            "reckless": 25
+          },
+          "sabotage": {
+            "type": "none"
+          },
+          "traits": {
+            "survival": -5,
+            "ego": 15,
+            "panic": 10
+          },
+          "roastTitle": "Everyone Does What?",
+          "roastResponse": "Everybody does what, exactly? Talks shit about their whole circle and hopes the phone glitches? Nah, you’re not normal, you’re reckless and loud about it.",
+          "consequenceSnippet": "That excuse gets you labeled the problem instantly.",
+          "roastAudioUrl": "/assets/voice-note-cooked-in-the-group-chat/scene-5-s5-b.mp3",
+          "voiceEmotion": "angry",
+          "crowdSeedCount": 392,
+          "nextSceneId": "scene-6"
+        },
+        {
+          "id": "s5-c",
+          "label": "Blame the app and hang up",
+          "subtext": "coward move with extra steps",
+          "archetype": "chaos",
+          "flaw": "chaotic",
+          "flaw_tag": "chaotic",
+          "sfx": "record_scratch",
+          "flaw_delta": {
+            "chaotic": 25
+          },
+          "sabotage": {
+            "type": "none"
+          },
+          "traits": {
+            "delusion": 20,
+            "ego": 10,
+            "morality": -15
+          },
+          "roastTitle": "Blame-Shifting Speedrun",
+          "roastResponse": "You really gonna blame the app and run? That’s weak as hell. The app didn’t record your personality for four straight minutes, dumbass.",
+          "consequenceSnippet": "Your best friend laughs once, then cuts you off.",
+          "roastAudioUrl": "/assets/voice-note-cooked-in-the-group-chat/scene-5-s5-c.mp3",
+          "voiceEmotion": "disbelief",
+          "crowdSeedCount": 276,
+          "nextSceneId": "scene-6"
+        }
+      ],
+      "timeoutOutcome": {
+        "id": "HIDDEN_TIMEOUT",
+        "fallbackChoiceId": "s5-a",
+        "flaw": "paralyzed",
+        "flaw_tag": "paralyzed",
+        "sfx": "exasperated_sigh",
+        "flaw_delta": {
+          "paralyzed": 35
+        },
+        "crowdSeedCount": 205,
+        "roastTitle": "Dead Air Disaster",
+        "roastResponse": "You let your best friend sit on the line while you said absolutely nothing. Bro, that silence was louder than any apology you could’ve fumbled.",
+        "consequenceSnippet": "The call ends, and now the silence is the punishment.",
+        "traits": {
+          "panic": 25,
+          "survival": -10,
+          "delusion": 10
+        },
+        "roastAudioUrl": "/assets/voice-note-cooked-in-the-group-chat/scene-5-HIDDEN_TIMEOUT.mp3",
+        "voiceEmotion": "frustrated"
+      }
+    },
+    {
+      "id": "scene-6",
+      "sceneNumber": 6,
+      "title": "Chat Court",
+      "location": "Front stoop under a buzzing porch light",
+      "timestampLabel": "12:00 AM",
+      "narratorMood": "manic",
+      "imageUrl": "/assets/voice-note-cooked-in-the-group-chat/scene-6.webp",
+      "audioUrl": "/assets/voice-note-cooked-in-the-group-chat/scene-6-narration.mp3",
+      "narration_audio_url": "/assets/voice-note-cooked-in-the-group-chat/scene-6-narration.mp3",
+      "options_audio_url": "/assets/voice-note-cooked-in-the-group-chat/scene-6-options.mp3",
+      "voiceEmotion": "shouting",
+      "visualTheme": {
+        "gradientFrom": "#0B0D12",
+        "gradientVia": "#101A28",
+        "gradientTo": "#0B0D12",
+        "accentHex": "#38BDF8",
+        "svgMotif": "livestream",
+        "captionTag": "SCENE 06 · FRONT STOOP UNDER A BUZZ"
+      },
+      "narration": [
+        "And now the whole group wants an answer. Congratulations, you turned one dumb mistake into a full public trial with snacks."
+      ],
+      "prompt": "Make your final move.",
+      "timerSeconds": 8,
+      "timer_seconds": 8,
+      "ui_sabotage": "fake_edit",
+      "fake_edit_label": "Choice B: 'I was venting, not targeting anyone'",
+      "heckle_toast": "Final round. Try not to embarrass yourself more.",
+      "choices": [
+        {
+          "id": "s6-a",
+          "label": "Take the blame and apologize clean",
+          "subtext": "finally, some brain activity",
+          "archetype": "coward",
+          "flaw": "cowardly",
+          "flaw_tag": "cowardly",
+          "sfx": "dramatic_sting",
+          "flaw_delta": {
+            "cowardly": 25
+          },
+          "sabotage": {
+            "type": "none"
+          },
+          "traits": {
+            "survival": 20,
+            "morality": -15,
+            "panic": 10
+          },
+          "roastTitle": "Too Late, Still Correct",
+          "roastResponse": "About damn time you said something real. You still look cooked, but at least you stopped acting like a hostage in your own mess.",
+          "consequenceSnippet": "Some people soften, but the damage still sticks.",
+          "roastAudioUrl": "/assets/voice-note-cooked-in-the-group-chat/scene-6-s6-a.mp3",
+          "voiceEmotion": "frustrated",
+          "crowdSeedCount": 319
+        },
+        {
+          "id": "s6-b",
+          "label": "Try to laugh it off one more time",
+          "subtext": "comedy as self-harm, basically",
+          "archetype": "martyr",
+          "flaw": "reckless",
+          "flaw_tag": "reckless",
+          "sfx": "crowd_boo",
+          "flaw_delta": {
+            "reckless": 25
+          },
+          "sabotage": {
+            "type": "none"
+          },
+          "traits": {
+            "survival": -5,
+            "ego": 15,
+            "panic": 10
+          },
+          "roastTitle": "Wrong Room, Wrong Energy",
+          "roastResponse": "You are not funny right now. You’re standing in the ruins trying to do stand-up, and everybody can smell the panic.",
+          "consequenceSnippet": "The group turns fully against you and starts leaving the chat.",
+          "roastAudioUrl": "/assets/voice-note-cooked-in-the-group-chat/scene-6-s6-b.mp3",
+          "voiceEmotion": "angry",
+          "crowdSeedCount": 408
+        },
+        {
+          "id": "s6-c",
+          "label": "Tell them to forget it and move on",
+          "subtext": "bossy victim mode",
+          "archetype": "chaos",
+          "flaw": "chaotic",
+          "flaw_tag": "chaotic",
+          "sfx": "record_scratch",
+          "flaw_delta": {
+            "chaotic": 25
+          },
+          "sabotage": {
+            "type": "none"
+          },
+          "traits": {
+            "delusion": 20,
+            "ego": 10,
+            "morality": -15
+          },
+          "roastTitle": "Demanding Mercy Like a Clown",
+          "roastResponse": "Move on? After all that? Bro, you don’t get to speedrun forgiveness just because you’re tired of being embarrassed.",
+          "consequenceSnippet": "They refuse, and the chat goes silent in the worst way.",
+          "roastAudioUrl": "/assets/voice-note-cooked-in-the-group-chat/scene-6-s6-c.mp3",
+          "voiceEmotion": "disbelief",
+          "crowdSeedCount": 264
+        }
+      ],
+      "timeoutOutcome": {
+        "id": "HIDDEN_TIMEOUT",
+        "fallbackChoiceId": "s6-a",
+        "flaw": "paralyzed",
+        "flaw_tag": "paralyzed",
+        "sfx": "exasperated_sigh",
+        "flaw_delta": {
+          "paralyzed": 35
+        },
+        "crowdSeedCount": 217,
+        "roastTitle": "You Chose Nothing Again",
+        "roastResponse": "Eight seconds. No move. No apology. No spine. You let the whole room judge you while you stood there like a loading screen with anxiety.",
+        "consequenceSnippet": "The group makes the decision for you, and it is not kind.",
+        "traits": {
+          "panic": 25,
+          "survival": -10,
+          "delusion": 10
+        },
+        "roastAudioUrl": "/assets/voice-note-cooked-in-the-group-chat/scene-6-HIDDEN_TIMEOUT.mp3",
+        "voiceEmotion": "frustrated"
+      }
+    }
+  ],
+  "autopsyProfiles": {
+    "coward": {
+      "archetype": "coward",
+      "diagnosisCode": "CB-404",
+      "diagnosisTitle": "Ghost Mode With Receipts",
+      "subtitle": "You tried to vanish after getting caught.",
+      "clinicalSummary": "Patient panicked, denied, begged, and kept hoping silence would do the heavy lifting. Classic coward behavior: when the heat showed up, you turned into a blank screen with a pulse.",
+      "fatalFlaw": "You care more about escaping embarrassment than fixing the damage.",
+      "prescription": "Own the mess fast, say the names you hurt, and stop acting like dodging consequences is a personality trait.",
+      "roastQuote": "Bro, you didn’t save yourself. You just made everybody watch you flee.",
+      "accentColor": "#7f8c8d"
+    },
+    "martyr": {
+      "archetype": "martyr",
+      "diagnosisCode": "RK-911",
+      "diagnosisTitle": "Loud Mouth, Bad Timing",
+      "subtitle": "You kept swinging even after the knockout.",
+      "clinicalSummary": "Patient responded to catastrophe by adding more gasoline, more lies, and more confidence than facts. Every attempt to fix it somehow made the whole thing stink louder.",
+      "fatalFlaw": "You confuse intensity with accountability.",
+      "prescription": "Stop improvising. Shut up, admit the exact thing you did, and do not freestyle your way into a bigger disaster.",
+      "roastQuote": "You weren’t saving the situation. You were speedrunning the crash.",
+      "accentColor": "#e74c3c"
+    },
+    "chaos": {
+      "archetype": "chaos",
+      "diagnosisCode": "CH-313",
+      "diagnosisTitle": "Self-Sabotage, But Make It Busy",
+      "subtitle": "You made the mess and then started juggling it.",
+      "clinicalSummary": "Patient kept switching plans, blaming systems, and making side quests out of a simple apology. The result was not recovery, just more confusion with extra attitude.",
+      "fatalFlaw": "You panic into motion instead of choosing one honest move.",
+      "prescription": "Pick one straight answer, send one clean apology, and stop turning accountability into a circus.",
+      "roastQuote": "You didn’t fix it. You just kept the disaster entertained.",
+      "accentColor": "#9b59b6"
+    },
+    "narcissist": {
+      "archetype": "narcissist",
+      "diagnosisCode": "CH-313",
+      "diagnosisTitle": "Self-Sabotage, But Make It Busy",
+      "subtitle": "You made the mess and then started juggling it.",
+      "clinicalSummary": "Patient kept switching plans, blaming systems, and making side quests out of a simple apology. The result was not recovery, just more confusion with extra attitude.",
+      "fatalFlaw": "You panic into motion instead of choosing one honest move.",
+      "prescription": "Pick one straight answer, send one clean apology, and stop turning accountability into a circus.",
+      "roastQuote": "You didn’t fix it. You just kept the disaster entertained.",
+      "accentColor": "#9b59b6"
+    },
+    "schemer": {
+      "archetype": "schemer",
+      "diagnosisCode": "CB-404",
+      "diagnosisTitle": "Ghost Mode With Receipts",
+      "subtitle": "You tried to vanish after getting caught.",
+      "clinicalSummary": "Patient panicked, denied, begged, and kept hoping silence would do the heavy lifting. Classic coward behavior: when the heat showed up, you turned into a blank screen with a pulse.",
+      "fatalFlaw": "You care more about escaping embarrassment than fixing the damage.",
+      "prescription": "Own the mess fast, say the names you hurt, and stop acting like dodging consequences is a personality trait.",
+      "roastQuote": "Bro, you didn’t save yourself. You just made everybody watch you flee.",
+      "accentColor": "#7f8c8d"
+    }
+  },
+  "flawDiagnoses": {
+    "cowardly": {
+      "flaw": "cowardly",
+      "diagnosisCode": "CB-404",
+      "diagnosisTitle": "Ghost Mode With Receipts",
+      "subtitle": "You tried to vanish after getting caught.",
+      "clinicalSummary": "Patient panicked, denied, begged, and kept hoping silence would do the heavy lifting. Classic coward behavior: when the heat showed up, you turned into a blank screen with a pulse.",
+      "fatalFlaw": "You care more about escaping embarrassment than fixing the damage.",
+      "prescription": "Own the mess fast, say the names you hurt, and stop acting like dodging consequences is a personality trait.",
+      "roastQuote": "Bro, you didn’t save yourself. You just made everybody watch you flee.",
+      "accentColor": "#7f8c8d",
+      "ending_image_url": "/assets/voice-note-cooked-in-the-group-chat/ending-cowardly.webp",
+      "verdict_audio_url": "/assets/voice-note-cooked-in-the-group-chat/ending-cowardly.mp3"
+    },
+    "reckless": {
+      "flaw": "reckless",
+      "diagnosisCode": "RK-911",
+      "diagnosisTitle": "Loud Mouth, Bad Timing",
+      "subtitle": "You kept swinging even after the knockout.",
+      "clinicalSummary": "Patient responded to catastrophe by adding more gasoline, more lies, and more confidence than facts. Every attempt to fix it somehow made the whole thing stink louder.",
+      "fatalFlaw": "You confuse intensity with accountability.",
+      "prescription": "Stop improvising. Shut up, admit the exact thing you did, and do not freestyle your way into a bigger disaster.",
+      "roastQuote": "You weren’t saving the situation. You were speedrunning the crash.",
+      "accentColor": "#e74c3c",
+      "ending_image_url": "/assets/voice-note-cooked-in-the-group-chat/ending-reckless.webp",
+      "verdict_audio_url": "/assets/voice-note-cooked-in-the-group-chat/ending-reckless.mp3"
+    },
+    "chaotic": {
+      "flaw": "chaotic",
+      "diagnosisCode": "CH-313",
+      "diagnosisTitle": "Self-Sabotage, But Make It Busy",
+      "subtitle": "You made the mess and then started juggling it.",
+      "clinicalSummary": "Patient kept switching plans, blaming systems, and making side quests out of a simple apology. The result was not recovery, just more confusion with extra attitude.",
+      "fatalFlaw": "You panic into motion instead of choosing one honest move.",
+      "prescription": "Pick one straight answer, send one clean apology, and stop turning accountability into a circus.",
+      "roastQuote": "You didn’t fix it. You just kept the disaster entertained.",
+      "accentColor": "#9b59b6",
+      "ending_image_url": "/assets/voice-note-cooked-in-the-group-chat/ending-chaotic.webp",
+      "verdict_audio_url": "/assets/voice-note-cooked-in-the-group-chat/ending-chaotic.mp3"
+    },
+    "paralyzed": {
+      "flaw": "paralyzed",
+      "diagnosisCode": "PZ-000",
+      "diagnosisTitle": "Loading Screen Personality",
+      "subtitle": "You froze so hard the problem aged in real time.",
+      "clinicalSummary": "Patient repeatedly stalled, overthought, and let the moment rot while waiting for a perfect answer. That perfect answer never came, because freezing is not a plan, it’s just fear in a chair.",
+      "fatalFlaw": "You mistake delay for safety.",
+      "prescription": "Move first. Anything honest is better than sitting there letting everybody decide who you are.",
+      "roastQuote": "You didn’t miss the moment. You donated it to everyone else.",
+      "accentColor": "#f1c40f",
+      "ending_image_url": "/assets/voice-note-cooked-in-the-group-chat/ending-paralyzed.webp",
+      "verdict_audio_url": "/assets/voice-note-cooked-in-the-group-chat/ending-paralyzed.mp3"
+    }
+  },
+  "endingImages": {
+    "cowardly": "/assets/voice-note-cooked-in-the-group-chat/ending-cowardly.webp",
+    "reckless": "/assets/voice-note-cooked-in-the-group-chat/ending-reckless.webp",
+    "chaotic": "/assets/voice-note-cooked-in-the-group-chat/ending-chaotic.webp",
+    "paralyzed": "/assets/voice-note-cooked-in-the-group-chat/ending-paralyzed.webp"
+  },
+  "source": "mock"
+}

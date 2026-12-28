@@ -1,90 +1,226 @@
 @import "tailwindcss";
 
 @theme inline {
-  --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
-  --font-display: var(--font-space-grotesk), ui-sans-serif, system-ui, sans-serif;
+  --font-sans: var(--font-jakarta), ui-sans-serif, system-ui, sans-serif;
+  --font-display: var(--font-bricolage), ui-sans-serif, system-ui, sans-serif;
   --font-mono: var(--font-jetbrains-mono), ui-monospace, monospace;
 }
 
 :root {
-  color-scheme: dark;
-  --bg-obsidian: #0B0D12;
-  --surface-charcoal: #11141C;
-  --accent-crimson: #E11D48;
-  --accent-amber: #F59E0B;
+  color-scheme: light;
+  --nb-ink: #111111;
+  --nb-cream: #FFF6E9;
+  --nb-paper: #FFFFFF;
+  --nb-yellow: #FFD93D;
+  --nb-coral: #FF5C77;
+  --nb-mint: #4ADE80;
+  --nb-sky: #7CC4FF;
+  --nb-lavender: #C4B5FD;
+  --nb-orange: #FFA62B;
 }
 
 html,
 body {
-  background-color: var(--bg-obsidian);
-  color: #f4f4f5;
+  background-color: var(--nb-cream);
+  color: var(--nb-ink);
   font-family: var(--font-sans);
   -webkit-font-smoothing: antialiased;
 }
 
-/* Subtle atmospheric film grid background */
-.ambient-noir-bg {
-  background-image:
-    radial-gradient(circle at 20% 0%, rgba(225, 29, 72, 0.14), transparent 42%),
-    radial-gradient(circle at 85% 15%, rgba(245, 158, 11, 0.1), transparent 36%),
-    linear-gradient(to bottom, rgba(255, 255, 255, 0.025) 1px, transparent 1px),
-    linear-gradient(to right, rgba(255, 255, 255, 0.025) 1px, transparent 1px);
-  background-size: 100% 100%, 100% 100%, 64px 64px, 64px 64px;
+/* Warm tactile dot-grid playground canvas */
+.nb-canvas {
+  background-color: var(--nb-cream);
+  background-image: radial-gradient(
+    rgba(17, 17, 17, 0.1) 1.35px,
+    transparent 1.35px
+  );
+  background-size: 24px 24px;
 }
 
-/* Sabotage: violent tremble animation */
+.nb-canvas-panic {
+  background-color: #ffe2e8;
+  background-image: radial-gradient(
+    rgba(255, 59, 98, 0.22) 1.5px,
+    transparent 1.5px
+  );
+  background-size: 24px 24px;
+}
+
+/* Core Soft Neo-Brutalism Surfaces (always paired with rounded-2xl / rounded-3xl) */
+.nb-card {
+  border: 3px solid #111111;
+  box-shadow: 6px 6px 0 #111111;
+}
+
+.nb-card-lg {
+  border: 3px solid #111111;
+  box-shadow: 8px 8px 0 #111111;
+}
+
+.nb-card-sm {
+  border: 2.5px solid #111111;
+  box-shadow: 4px 4px 0 #111111;
+}
+
+.nb-panel {
+  border: 2.5px solid #111111;
+  box-shadow: 3px 3px 0 #111111;
+}
+
+.nb-pill {
+  border: 2px solid #111111;
+  box-shadow: 2px 2px 0 #111111;
+}
+
+/* Interactive Neo-Brutalist Buttons — crisp tactile snap */
+.nb-btn {
+  border: 2.5px solid #111111;
+  box-shadow: 4px 4px 0 #111111;
+  transition:
+    transform 160ms cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 160ms cubic-bezier(0.22, 1, 0.36, 1),
+    background-color 160ms ease,
+    color 160ms ease;
+}
+
+.nb-btn:hover:not(:disabled) {
+  transform: translate(-2px, -2px);
+  box-shadow: 6px 6px 0 #111111;
+}
+
+.nb-btn:active:not(:disabled) {
+  transform: translate(3px, 3px);
+  box-shadow: 1px 1px 0 #111111;
+}
+
+.nb-btn-sm {
+  border: 2px solid #111111;
+  box-shadow: 3px 3px 0 #111111;
+  transition:
+    transform 150ms cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 150ms cubic-bezier(0.22, 1, 0.36, 1),
+    background-color 150ms ease;
+}
+
+.nb-btn-sm:hover:not(:disabled) {
+  transform: translate(-1.5px, -1.5px);
+  box-shadow: 4.5px 4.5px 0 #111111;
+}
+
+.nb-btn-sm:active:not(:disabled) {
+  transform: translate(2.5px, 2.5px);
+  box-shadow: 0.5px 0.5px 0 #111111;
+}
+
+/* Interactive Clickable Cards */
+.nb-card-interactive {
+  border: 3px solid #111111;
+  box-shadow: 6px 6px 0 #111111;
+  transition:
+    transform 180ms cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 180ms cubic-bezier(0.22, 1, 0.36, 1),
+    background-color 180ms ease;
+}
+
+.nb-card-interactive:hover {
+  transform: translate(-3px, -3px);
+  box-shadow: 9px 9px 0 #111111;
+}
+
+.nb-card-interactive:active {
+  transform: translate(3px, 3px);
+  box-shadow: 3px 3px 0 #111111;
+}
+
+/* Tactile Form Input */
+.nb-input {
+  border: 2.5px solid #111111;
+  box-shadow: 3px 3px 0 #111111;
+  background-color: #ffffff;
+  color: #111111;
+  transition:
+    box-shadow 150ms cubic-bezier(0.22, 1, 0.36, 1),
+    transform 150ms cubic-bezier(0.22, 1, 0.36, 1),
+    background-color 150ms ease;
+}
+
+.nb-input:focus {
+  outline: none;
+  background-color: #fffdf5;
+  transform: translate(-1px, -1px);
+  box-shadow: 5px 5px 0 #111111;
+}
+
+/* Diagonal candy-stripe progress sheen */
+.nb-stripes {
+  background-image: repeating-linear-gradient(
+    -45deg,
+    rgba(17, 17, 17, 0.1) 0px,
+    rgba(17, 17, 17, 0.1) 8px,
+    transparent 8px,
+    transparent 16px
+  );
+}
+
+/* Sabotage: playful tremble wiggle */
 @keyframes choiceTremble {
   0%, 100% { transform: translate(0px, 0px) rotate(0deg); }
-  20% { transform: translate(-1.5px, 1px) rotate(-0.3deg); }
-  40% { transform: translate(1.5px, -1px) rotate(0.3deg); }
-  60% { transform: translate(-1px, -1px) rotate(-0.2deg); }
-  80% { transform: translate(1px, 1px) rotate(0.2deg); }
+  20% { transform: translate(-2px, 1px) rotate(-0.6deg); }
+  40% { transform: translate(2px, -1px) rotate(0.6deg); }
+  60% { transform: translate(-1.5px, -1px) rotate(-0.4deg); }
+  80% { transform: translate(1.5px, 1px) rotate(0.4deg); }
 }
 
 .choice-tremble:hover,
 .choice-tremble:focus-visible {
-  animation: choiceTremble 0.22s infinite linear;
+  animation: choiceTremble 0.24s infinite linear;
 }
 
-/* Sabotage: subtle deceptive green glitch */
+/* Sabotage: sneaky "safe" bait button twitch */
 @keyframes baitGlitch {
-  0%, 88%, 100% {
-    filter: none;
-    box-shadow: 0 0 0 rgba(16, 185, 129, 0);
+  0%, 86%, 100% {
+    box-shadow: 4px 4px 0 #111111;
+    transform: translate(0px, 0px);
   }
-  90% {
-    filter: hue-rotate(150deg) saturate(1.4);
-    box-shadow: -3px 0 12px rgba(244, 63, 94, 0.45);
+  89% {
+    box-shadow: 6px 2px 0 #FF5C77, 2px 6px 0 #111111;
+    transform: translate(-1.5px, 1px) rotate(-0.4deg);
   }
-  94% {
-    filter: hue-rotate(-30deg);
-    box-shadow: 3px 0 12px rgba(56, 189, 248, 0.35);
+  92% {
+    box-shadow: 2px 6px 0 #7CC4FF, 6px 2px 0 #111111;
+    transform: translate(1.5px, -1px) rotate(0.4deg);
+  }
+  95% {
+    box-shadow: 4px 4px 0 #111111;
+    transform: translate(0px, 0px);
   }
 }
 
 .choice-bait-glitch {
-  animation: baitGlitch 4.2s infinite;
+  animation: baitGlitch 3.8s infinite;
 }
 
-/* Panic countdown pulsing border */
+/* Panic countdown crisp neo-brutalist pulse */
 @keyframes panicBorderPulse {
   0%, 100% {
-    box-shadow: 0 0 18px rgba(225, 29, 72, 0.3);
+    box-shadow: 4px 4px 0 #111111;
+    background-color: #FF5C77;
   }
   50% {
-    box-shadow: 0 0 36px rgba(225, 29, 72, 0.65);
+    box-shadow: 6px 6px 0 #111111;
+    background-color: #FF758F;
   }
 }
 
 .panic-border-pulse {
-  animation: panicBorderPulse 0.75s ease-in-out infinite;
+  animation: panicBorderPulse 0.68s ease-in-out infinite;
 }
 
 /* Screen shake on timer expiration */
 @keyframes stageShake {
   0%, 100% { transform: translateX(0); }
-  15% { transform: translateX(-8px); }
-  30% { transform: translateX(8px); }
+  15% { transform: translateX(-8px) rotate(-0.3deg); }
+  30% { transform: translateX(8px) rotate(0.3deg); }
   45% { transform: translateX(-6px); }
   60% { transform: translateX(6px); }
   75% { transform: translateX(-3px); }
@@ -95,9 +231,9 @@ body {
   animation: stageShake 0.36s ease-in-out;
 }
 
-/* Cinematic Ken Burns slow zoom for NARRATING 16:9 frame */
+/* Smooth Ken Burns zoom for NARRATING frame */
 @keyframes kenBurnsZoom {
-  0% { transform: scale(1.0); }
+  0% { transform: scale(1); }
   100% { transform: scale(1.06); }
 }
 
@@ -117,77 +253,74 @@ body {
   animation: caretBlink 0.9s steps(1, end) infinite;
 }
 
-/* Live heckle toast entrance */
+/* Live heckle toast bouncy pop */
 @keyframes hecklePop {
   0% {
     opacity: 0;
-    transform: translateY(-10px) scale(0.96);
+    transform: translateY(-12px) scale(0.92) rotate(2deg);
   }
   100% {
     opacity: 1;
-    transform: translateY(0) scale(1);
+    transform: translateY(0) scale(1) rotate(-1.5deg);
   }
 }
 
 .heckle-pop {
-  animation: hecklePop 0.25s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  animation: hecklePop 0.28s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
 }
 
 /* Fake-edit label mutation flash */
 @keyframes fakeEditFlash {
   0% {
-    box-shadow: 0 0 0 rgba(244, 63, 94, 0);
-    filter: brightness(1);
+    background-color: #FFD93D;
+    transform: scale(1.02);
   }
-  30% {
-    box-shadow: 0 0 28px rgba(244, 63, 94, 0.65);
-    filter: brightness(1.25);
+  45% {
+    background-color: #FF5C77;
+    transform: scale(0.99);
   }
   100% {
-    box-shadow: 0 0 0 rgba(244, 63, 94, 0);
-    filter: brightness(1);
+    background-color: #FFE0E6;
+    transform: scale(1);
   }
 }
 
 .fake-edit-flash {
-  animation: fakeEditFlash 0.6s ease-out;
+  animation: fakeEditFlash 0.55s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
-/* Smooth crossfade for TRANSITIONING state between scenes */
+/* Crisp playful crossfade for TRANSITIONING state */
 @keyframes sceneCrossfade {
   0% {
     opacity: 0;
-    transform: scale(0.985);
-    filter: blur(6px);
+    transform: translateY(14px) scale(0.95);
   }
-  25%, 75% {
+  24%, 76% {
     opacity: 1;
-    transform: scale(1);
-    filter: blur(0px);
+    transform: translateY(0) scale(1);
   }
   100% {
     opacity: 0;
-    transform: scale(1.015);
-    filter: blur(6px);
+    transform: translateY(-12px) scale(1.03);
   }
 }
 
 .scene-crossfade {
-  animation: sceneCrossfade 0.85s ease-in-out forwards;
+  animation: sceneCrossfade 0.85s cubic-bezier(0.22, 1, 0.36, 1) forwards;
 }
 
-/* Gentle fade-in on phase mount */
+/* Bouncy smooth phase mount */
 @keyframes phaseFadeIn {
   from {
     opacity: 0;
-    transform: translateY(8px);
+    transform: translateY(12px) scale(0.985);
   }
   to {
     opacity: 1;
-    transform: translateY(0);
+    transform: translateY(0) scale(1);
   }
 }
 
 .phase-fade-in {
-  animation: phaseFadeIn 0.35s ease-out forwards;
+  animation: phaseFadeIn 0.32s cubic-bezier(0.22, 1, 0.36, 1) forwards;
 }

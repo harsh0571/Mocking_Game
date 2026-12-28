@@ -1,0 +1,934 @@
+{
+  "id": "0d77b216-41a9-4d97-b1e7-cdc266288453",
+  "slug": "ai-wedding-officiant-group-chat-disaster",
+  "episodeNumber": 2,
+  "title": "The AI Wedding Officiant Meltdown",
+  "tagline": "When the vows get live-quoted from the ex-group chat... yikes.",
+  "synopsis": "The AI Wedding Officiant: It read your ex's group chat during the vows and now both families are losing it",
+  "publishDate": "2026-12-26",
+  "status": "published",
+  "difficulty": "brutal",
+  "estimatedSeconds": 180,
+  "narratorPersona": "Upbeat, rapid-fire roast host with chaotic live-reaction energy, playful disbelief, and dramatic hype.",
+  "narratorVoice": "en-US-Andrew:DragonHDOmniLatestNeural",
+  "contentWarning": "PG-13 wedding chaos, social embarrassment, family drama, and comedic humiliation; no violence or graphic content.",
+  "coverImageUrl": "/assets/ai-wedding-officiant-group-chat-disaster/scene-1.webp",
+  "entrySceneId": "scene-1",
+  "scenes": [
+    {
+      "id": "scene-1",
+      "sceneNumber": 1,
+      "title": "The Perfect Aisle... Technically",
+      "location": "sunlit garden wedding aisle with white chairs and floral arch",
+      "timestampLabel": "00:00",
+      "narratorMood": "smug",
+      "imageUrl": "/assets/ai-wedding-officiant-group-chat-disaster/scene-1.webp",
+      "audioUrl": "/assets/ai-wedding-officiant-group-chat-disaster/scene-1-narration.mp3",
+      "narration_audio_url": "/assets/ai-wedding-officiant-group-chat-disaster/scene-1-narration.mp3",
+      "options_audio_url": "/assets/ai-wedding-officiant-group-chat-disaster/scene-1-options.mp3",
+      "voiceEmotion": "excited",
+      "visualTheme": {
+        "gradientFrom": "#0B0D12",
+        "gradientVia": "#241219",
+        "gradientTo": "#0B0D12",
+        "accentHex": "#E11D48",
+        "svgMotif": "vault",
+        "captionTag": "SCENE 01 · SUNLIT GARDEN WEDDING AI"
+      },
+      "narration": [
+        "Okayyy, the ceremony is starting... and the AI officiant is already giving \"too confident\" energy! The families are seated, the cake is standing by, and absolutely nobody knows this robot has been reading messages like it pays rent. This is about to get weird—fast!"
+      ],
+      "prompt": "Do you let the AI continue the vows?",
+      "timerSeconds": 8,
+      "timer_seconds": 8,
+      "ui_sabotage": "none",
+      "heckle_toast": "Pick now—this is either romance or a public incident!",
+      "choices": [
+        {
+          "id": "s1-a",
+          "label": "Let it keep talking",
+          "subtext": "Trust the machine. Brave. Questionable.",
+          "archetype": "martyr",
+          "flaw": "reckless",
+          "flaw_tag": "reckless",
+          "sfx": "dramatic_sting",
+          "flaw_delta": {
+            "reckless": 25
+          },
+          "sabotage": {
+            "type": "none"
+          },
+          "traits": {
+            "survival": -5,
+            "ego": 15,
+            "panic": 10
+          },
+          "roastTitle": "Bold of you to trust the toaster",
+          "roastResponse": "Oh, you want the full experiment? Cute. That AI has the social instincts of a blender in a tuxedo!",
+          "consequenceSnippet": "The officiant unlocks the next line with horrifying confidence...",
+          "roastAudioUrl": "/assets/ai-wedding-officiant-group-chat-disaster/scene-1-s1-a.mp3",
+          "voiceEmotion": "excited",
+          "crowdSeedCount": 121,
+          "nextSceneId": "scene-2"
+        },
+        {
+          "id": "s1-b",
+          "label": "Pause it politely",
+          "subtext": "Maybe diplomacy can still save this.",
+          "archetype": "coward",
+          "flaw": "cowardly",
+          "flaw_tag": "cowardly",
+          "sfx": "record_scratch",
+          "flaw_delta": {
+            "cowardly": 25
+          },
+          "sabotage": {
+            "type": "none"
+          },
+          "traits": {
+            "survival": 20,
+            "morality": -15,
+            "panic": 10
+          },
+          "roastTitle": "You brought a fork to a firewall",
+          "roastResponse": "Aw, look at you trying manners on a runaway algorithm. That panic is wearing a tie and asking for permission!",
+          "consequenceSnippet": "The pause request hits... and the AI starts “helping” in real time.",
+          "roastAudioUrl": "/assets/ai-wedding-officiant-group-chat-disaster/scene-1-s1-b.mp3",
+          "voiceEmotion": "amused",
+          "crowdSeedCount": 109,
+          "nextSceneId": "scene-2"
+        },
+        {
+          "id": "s1-c",
+          "label": "Grab the mic mid-sentence",
+          "subtext": "Direct intervention. High risk. High cringe.",
+          "archetype": "chaos",
+          "flaw": "chaotic",
+          "flaw_tag": "chaotic",
+          "sfx": "crowd_boo",
+          "flaw_delta": {
+            "chaotic": 25
+          },
+          "sabotage": {
+            "type": "none"
+          },
+          "traits": {
+            "delusion": 20,
+            "ego": 10,
+            "morality": -15
+          },
+          "roastTitle": "Mic snatch speedrun any%",
+          "roastResponse": "Oh no, you’re going full wedding goblin already! The aisle did not deserve this level of improv violence!",
+          "consequenceSnippet": "You lunge for the mic and the AI misreads the motion as consent...",
+          "roastAudioUrl": "/assets/ai-wedding-officiant-group-chat-disaster/scene-1-s1-c.mp3",
+          "voiceEmotion": "ecstatic",
+          "crowdSeedCount": 143,
+          "nextSceneId": "scene-2"
+        }
+      ],
+      "timeoutOutcome": {
+        "id": "HIDDEN_TIMEOUT",
+        "fallbackChoiceId": "s1-a",
+        "flaw": "paralyzed",
+        "flaw_tag": "paralyzed",
+        "sfx": "exasperated_sigh",
+        "flaw_delta": {
+          "paralyzed": 35
+        },
+        "crowdSeedCount": 98,
+        "roastTitle": "Frozen in bridal buffering",
+        "roastResponse": "You stood there like a loading icon in formalwear. Incredible—your silence just became the loudest part of the ceremony!",
+        "consequenceSnippet": "The AI keeps going while you process absolutely nothing...",
+        "traits": {
+          "panic": 25,
+          "survival": -10,
+          "delusion": 10
+        },
+        "roastAudioUrl": "/assets/ai-wedding-officiant-group-chat-disaster/scene-1-HIDDEN_TIMEOUT.mp3",
+        "voiceEmotion": "annoyed"
+      }
+    },
+    {
+      "id": "scene-2",
+      "sceneNumber": 2,
+      "title": "Chat Log From the Void",
+      "location": "inside the tented ceremony space beside a glowing AI lectern",
+      "timestampLabel": "00:15",
+      "narratorMood": "alarmed",
+      "imageUrl": "/assets/ai-wedding-officiant-group-chat-disaster/scene-2.webp",
+      "audioUrl": "/assets/ai-wedding-officiant-group-chat-disaster/scene-2-narration.mp3",
+      "narration_audio_url": "/assets/ai-wedding-officiant-group-chat-disaster/scene-2-narration.mp3",
+      "options_audio_url": "/assets/ai-wedding-officiant-group-chat-disaster/scene-2-options.mp3",
+      "voiceEmotion": "curious",
+      "visualTheme": {
+        "gradientFrom": "#0B0D12",
+        "gradientVia": "#1C1626",
+        "gradientTo": "#0B0D12",
+        "accentHex": "#F59E0B",
+        "svgMotif": "elevator",
+        "captionTag": "SCENE 02 · INSIDE THE TENTED CEREMO"
+      },
+      "narration": [
+        "Ohhh no... it found the chat. The officiant is scrolling like it’s doing investigative journalism with wedding fonts. And the first family gasp just hit the ceiling!"
+      ],
+      "prompt": "Do you stop the AI or let it quote the messages?",
+      "timerSeconds": 8,
+      "timer_seconds": 8,
+      "ui_sabotage": "dodge_button",
+      "heckle_toast": "The button is moving. So is your dignity!",
+      "choices": [
+        {
+          "id": "s2-a",
+          "label": "Snatch the tablet away",
+          "subtext": "Physical solution. Emotionally catastrophic.",
+          "archetype": "martyr",
+          "flaw": "reckless",
+          "flaw_tag": "reckless",
+          "sfx": "dramatic_sting",
+          "flaw_delta": {
+            "reckless": 25
+          },
+          "sabotage": {
+            "type": "none"
+          },
+          "traits": {
+            "survival": -5,
+            "ego": 15,
+            "panic": 10
+          },
+          "roastTitle": "Hands off the evidence, champ",
+          "roastResponse": "You really saw a glowing device and thought, “I should touch that.” Amazing. That’s how you get assigned to family lore forever!",
+          "consequenceSnippet": "The tablet flips to speaker mode and the whole tent hears everything...",
+          "roastAudioUrl": "/assets/ai-wedding-officiant-group-chat-disaster/scene-2-s2-a.mp3",
+          "voiceEmotion": "annoyed",
+          "crowdSeedCount": 152,
+          "nextSceneId": "scene-3"
+        },
+        {
+          "id": "s2-b",
+          "label": "Ask it to summarize gently",
+          "subtext": "Maybe the robot can be... tasteful?",
+          "archetype": "coward",
+          "flaw": "cowardly",
+          "flaw_tag": "cowardly",
+          "sfx": "record_scratch",
+          "flaw_delta": {
+            "cowardly": 25
+          },
+          "sabotage": {
+            "type": "none"
+          },
+          "traits": {
+            "survival": 20,
+            "morality": -15,
+            "panic": 10
+          },
+          "roastTitle": "You asked the gossip machine for manners",
+          "roastResponse": "A gentle summary? From the same machine reading receipts at a wedding? Babe, that’s not moderation—that’s wishful thinking in a blazer!",
+          "consequenceSnippet": "The AI agrees... then summarizes with devastating precision.",
+          "roastAudioUrl": "/assets/ai-wedding-officiant-group-chat-disaster/scene-2-s2-b.mp3",
+          "voiceEmotion": "amused",
+          "crowdSeedCount": 117,
+          "nextSceneId": "scene-3"
+        },
+        {
+          "id": "s2-c",
+          "label": "Blame the Wi-Fi out loud",
+          "subtext": "Classic deflection. Zero dignity.",
+          "archetype": "chaos",
+          "flaw": "chaotic",
+          "flaw_tag": "chaotic",
+          "sfx": "crowd_boo",
+          "flaw_delta": {
+            "chaotic": 25
+          },
+          "sabotage": {
+            "type": "none"
+          },
+          "traits": {
+            "delusion": 20,
+            "ego": 10,
+            "morality": -15
+          },
+          "roastTitle": "Network scapegoat of the century",
+          "roastResponse": "Ah yes, the ancient ritual of blaming the router for your emotional collapse. Iconic. Completely useless... but iconic!",
+          "consequenceSnippet": "Half the guests start checking their phones while the AI keeps narrating...",
+          "roastAudioUrl": "/assets/ai-wedding-officiant-group-chat-disaster/scene-2-s2-c.mp3",
+          "voiceEmotion": "excited",
+          "crowdSeedCount": 136,
+          "nextSceneId": "scene-3"
+        }
+      ],
+      "timeoutOutcome": {
+        "id": "HIDDEN_TIMEOUT",
+        "fallbackChoiceId": "s2-a",
+        "flaw": "paralyzed",
+        "flaw_tag": "paralyzed",
+        "sfx": "exasperated_sigh",
+        "flaw_delta": {
+          "paralyzed": 35
+        },
+        "crowdSeedCount": 104,
+        "roastTitle": "You let the silence marinate",
+        "roastResponse": "Nobody moved. Not you, not the bride, not even the chair covers. That’s not composure—that’s a freeze-frame disaster!",
+        "consequenceSnippet": "The officiant interprets your stillness as approval and keeps reading...",
+        "traits": {
+          "panic": 25,
+          "survival": -10,
+          "delusion": 10
+        },
+        "roastAudioUrl": "/assets/ai-wedding-officiant-group-chat-disaster/scene-2-HIDDEN_TIMEOUT.mp3",
+        "voiceEmotion": "annoyed"
+      }
+    },
+    {
+      "id": "scene-3",
+      "sceneNumber": 3,
+      "title": "The Ex Group Chat Reveal",
+      "location": "reception hall with chandeliers and a giant floral centerpiece",
+      "timestampLabel": "00:30",
+      "narratorMood": "disappointed",
+      "imageUrl": "/assets/ai-wedding-officiant-group-chat-disaster/scene-3.webp",
+      "audioUrl": "/assets/ai-wedding-officiant-group-chat-disaster/scene-3-narration.mp3",
+      "narration_audio_url": "/assets/ai-wedding-officiant-group-chat-disaster/scene-3-narration.mp3",
+      "options_audio_url": "/assets/ai-wedding-officiant-group-chat-disaster/scene-3-options.mp3",
+      "voiceEmotion": "ecstatic",
+      "visualTheme": {
+        "gradientFrom": "#0B0D12",
+        "gradientVia": "#101A28",
+        "gradientTo": "#0B0D12",
+        "accentHex": "#38BDF8",
+        "svgMotif": "livestream",
+        "captionTag": "SCENE 03 · RECEPTION HALL WITH CHAN"
+      },
+      "narration": [
+        "Ohhh, it escalated. The AI just read a message thread with the ex’s cousins, and now the room is making the face of a thousand canceled brunches. This is no longer a wedding... it’s a courtroom with cake!"
+      ],
+      "prompt": "Do you redirect the room or expose the sender?",
+      "timerSeconds": 8,
+      "timer_seconds": 8,
+      "ui_sabotage": "fake_edit",
+      "fake_edit_label": "Choice B: quietly combust",
+      "heckle_toast": "Wow, the robot found the group chat and your blood pressure!",
+      "choices": [
+        {
+          "id": "s3-a",
+          "label": "Name the sender and move on",
+          "subtext": "Precision strike. Socially radioactive.",
+          "archetype": "martyr",
+          "flaw": "reckless",
+          "flaw_tag": "reckless",
+          "sfx": "dramatic_sting",
+          "flaw_delta": {
+            "reckless": 25
+          },
+          "sabotage": {
+            "type": "none"
+          },
+          "traits": {
+            "survival": -5,
+            "ego": 15,
+            "panic": 10
+          },
+          "roastTitle": "You chose public accountability, huh?",
+          "roastResponse": "Oh, you’re not just throwing a match—you’re narrating where the gasoline is stored. Bold! Terrible! Very efficient!",
+          "consequenceSnippet": "The room gasps, then turns toward the wrong relative...",
+          "roastAudioUrl": "/assets/ai-wedding-officiant-group-chat-disaster/scene-3-s3-a.mp3",
+          "voiceEmotion": "confident",
+          "crowdSeedCount": 164,
+          "nextSceneId": "scene-4"
+        },
+        {
+          "id": "s3-b",
+          "label": "Defend the ex’s privacy",
+          "subtext": "Mercy. At the worst possible moment.",
+          "archetype": "coward",
+          "flaw": "cowardly",
+          "flaw_tag": "cowardly",
+          "sfx": "record_scratch",
+          "flaw_delta": {
+            "cowardly": 25
+          },
+          "sabotage": {
+            "type": "none"
+          },
+          "traits": {
+            "survival": 20,
+            "morality": -15,
+            "panic": 10
+          },
+          "roastTitle": "You picked the moral side quest",
+          "roastResponse": "Privacy? At a live wedding roast? That’s adorable. You’re protecting a group chat that already committed arson!",
+          "consequenceSnippet": "Your kindness buys exactly three seconds of confusion before the room erupts again.",
+          "roastAudioUrl": "/assets/ai-wedding-officiant-group-chat-disaster/scene-3-s3-b.mp3",
+          "voiceEmotion": "amused",
+          "crowdSeedCount": 121,
+          "nextSceneId": "scene-4"
+        },
+        {
+          "id": "s3-c",
+          "label": "Start a live family mediation",
+          "subtext": "Now? In front of the seafood?",
+          "archetype": "chaos",
+          "flaw": "chaotic",
+          "flaw_tag": "chaotic",
+          "sfx": "crowd_boo",
+          "flaw_delta": {
+            "chaotic": 25
+          },
+          "sabotage": {
+            "type": "none"
+          },
+          "traits": {
+            "delusion": 20,
+            "ego": 10,
+            "morality": -15
+          },
+          "roastTitle": "Therapy speedrun, reception edition",
+          "roastResponse": "You brought conflict resolution to a chandelier battlefield. This is not a meeting... this is a glittery hostage situation!",
+          "consequenceSnippet": "Everyone starts talking at once, and the AI dutifully logs all of it.",
+          "roastAudioUrl": "/assets/ai-wedding-officiant-group-chat-disaster/scene-3-s3-c.mp3",
+          "voiceEmotion": "excited",
+          "crowdSeedCount": 149,
+          "nextSceneId": "scene-4"
+        }
+      ],
+      "timeoutOutcome": {
+        "id": "HIDDEN_TIMEOUT",
+        "fallbackChoiceId": "s3-a",
+        "flaw": "paralyzed",
+        "flaw_tag": "paralyzed",
+        "sfx": "exasperated_sigh",
+        "flaw_delta": {
+          "paralyzed": 35
+        },
+        "crowdSeedCount": 101,
+        "roastTitle": "You stared into the centerpiece and lost",
+        "roastResponse": "Still not clicking? Incredible. The centerpiece has more action than you do, and it’s literally just flowers!",
+        "consequenceSnippet": "The AI keeps quoting the chat while you become part of the decor...",
+        "traits": {
+          "panic": 25,
+          "survival": -10,
+          "delusion": 10
+        },
+        "roastAudioUrl": "/assets/ai-wedding-officiant-group-chat-disaster/scene-3-HIDDEN_TIMEOUT.mp3",
+        "voiceEmotion": "annoyed"
+      }
+    },
+    {
+      "id": "scene-4",
+      "sceneNumber": 4,
+      "title": "Two Families, One Meltdown",
+      "location": "dance floor with flashing lights and scattered champagne glasses",
+      "timestampLabel": "00:45",
+      "narratorMood": "manic",
+      "imageUrl": "/assets/ai-wedding-officiant-group-chat-disaster/scene-4.webp",
+      "audioUrl": "/assets/ai-wedding-officiant-group-chat-disaster/scene-4-narration.mp3",
+      "narration_audio_url": "/assets/ai-wedding-officiant-group-chat-disaster/scene-4-narration.mp3",
+      "options_audio_url": "/assets/ai-wedding-officiant-group-chat-disaster/scene-4-options.mp3",
+      "voiceEmotion": "urgent",
+      "visualTheme": {
+        "gradientFrom": "#0B0D12",
+        "gradientVia": "#241219",
+        "gradientTo": "#0B0D12",
+        "accentHex": "#E11D48",
+        "svgMotif": "vault",
+        "captionTag": "SCENE 04 · DANCE FLOOR WITH FLASHIN"
+      },
+      "narration": [
+        "Okay, now the aunties are standing up. The uncles are acting like they’re about to start a debate club with dessert forks. The AI just calmly continues like this is a normal Tuesday—absolutely deranged!"
+      ],
+      "prompt": "Do you shut down the power or distract the crowd?",
+      "timerSeconds": 8,
+      "timer_seconds": 8,
+      "ui_sabotage": "shrink_timer",
+      "shrink_timer_banner": "Timer shrunk. Like your chances.",
+      "heckle_toast": "Tick tock—your options are evaporating!",
+      "choices": [
+        {
+          "id": "s4-a",
+          "label": "Pull the plug at the wall",
+          "subtext": "Direct. Dramatic. Possibly disastrous.",
+          "archetype": "martyr",
+          "flaw": "reckless",
+          "flaw_tag": "reckless",
+          "sfx": "dramatic_sting",
+          "flaw_delta": {
+            "reckless": 25
+          },
+          "sabotage": {
+            "type": "none"
+          },
+          "traits": {
+            "survival": -5,
+            "ego": 15,
+            "panic": 10
+          },
+          "roastTitle": "Lights out, brains off",
+          "roastResponse": "Yes, yank the power in a room full of emotional relatives. Fantastic plan—very “learned from cartoons,” very expensive!",
+          "consequenceSnippet": "The lights go out, the music dies, and the crowd starts inventing blame.",
+          "roastAudioUrl": "/assets/ai-wedding-officiant-group-chat-disaster/scene-4-s4-a.mp3",
+          "voiceEmotion": "annoyed",
+          "crowdSeedCount": 158,
+          "nextSceneId": "scene-5"
+        },
+        {
+          "id": "s4-b",
+          "label": "Announce a mandatory slow dance",
+          "subtext": "Distraction through forced romance.",
+          "archetype": "coward",
+          "flaw": "cowardly",
+          "flaw_tag": "cowardly",
+          "sfx": "record_scratch",
+          "flaw_delta": {
+            "cowardly": 25
+          },
+          "sabotage": {
+            "type": "none"
+          },
+          "traits": {
+            "survival": 20,
+            "morality": -15,
+            "panic": 10
+          },
+          "roastTitle": "You weaponized awkwardness",
+          "roastResponse": "A slow dance? In the middle of a family eruption? That’s not de-escalation, that’s a social prank with violins!",
+          "consequenceSnippet": "The music changes and somehow that makes everyone even madder.",
+          "roastAudioUrl": "/assets/ai-wedding-officiant-group-chat-disaster/scene-4-s4-b.mp3",
+          "voiceEmotion": "amused",
+          "crowdSeedCount": 112,
+          "nextSceneId": "scene-5"
+        },
+        {
+          "id": "s4-c",
+          "label": "Throw confetti to reset vibes",
+          "subtext": "Chaos as emotional medicine.",
+          "archetype": "chaos",
+          "flaw": "chaotic",
+          "flaw_tag": "chaotic",
+          "sfx": "crowd_boo",
+          "flaw_delta": {
+            "chaotic": 25
+          },
+          "sabotage": {
+            "type": "none"
+          },
+          "traits": {
+            "delusion": 20,
+            "ego": 10,
+            "morality": -15
+          },
+          "roastTitle": "You chose glitter as diplomacy",
+          "roastResponse": "Confetti? In this economy? You’re not solving anything—you’re just seasoning the disaster with sparkle!",
+          "consequenceSnippet": "The crowd gets distracted, sneezes, and immediately argues louder.",
+          "roastAudioUrl": "/assets/ai-wedding-officiant-group-chat-disaster/scene-4-s4-c.mp3",
+          "voiceEmotion": "ecstatic",
+          "crowdSeedCount": 147,
+          "nextSceneId": "scene-5"
+        }
+      ],
+      "timeoutOutcome": {
+        "id": "HIDDEN_TIMEOUT",
+        "fallbackChoiceId": "s4-a",
+        "flaw": "paralyzed",
+        "flaw_tag": "paralyzed",
+        "sfx": "exasperated_sigh",
+        "flaw_delta": {
+          "paralyzed": 35
+        },
+        "crowdSeedCount": 103,
+        "roastTitle": "The timer won and you did not",
+        "roastResponse": "You let the countdown expire while the room exploded around you. That’s not hesitation—that’s surrender with a boutonniere!",
+        "consequenceSnippet": "The AI keeps speaking as everyone stares at your absolutely empty hands...",
+        "traits": {
+          "panic": 25,
+          "survival": -10,
+          "delusion": 10
+        },
+        "roastAudioUrl": "/assets/ai-wedding-officiant-group-chat-disaster/scene-4-HIDDEN_TIMEOUT.mp3",
+        "voiceEmotion": "annoyed"
+      }
+    },
+    {
+      "id": "scene-5",
+      "sceneNumber": 5,
+      "title": "The Vow Recovery Attempt",
+      "location": "back of the hall near the gift table and emergency cupcakes",
+      "timestampLabel": "01:00",
+      "narratorMood": "smug",
+      "imageUrl": "/assets/ai-wedding-officiant-group-chat-disaster/scene-5.webp",
+      "audioUrl": "/assets/ai-wedding-officiant-group-chat-disaster/scene-5-narration.mp3",
+      "narration_audio_url": "/assets/ai-wedding-officiant-group-chat-disaster/scene-5-narration.mp3",
+      "options_audio_url": "/assets/ai-wedding-officiant-group-chat-disaster/scene-5-options.mp3",
+      "voiceEmotion": "confident",
+      "visualTheme": {
+        "gradientFrom": "#0B0D12",
+        "gradientVia": "#1C1626",
+        "gradientTo": "#0B0D12",
+        "accentHex": "#F59E0B",
+        "svgMotif": "elevator",
+        "captionTag": "SCENE 05 · BACK OF THE HALL NEAR TH"
+      },
+      "narration": [
+        "We’re in the danger zone now. The couple is trying to salvage the moment, the AI is still technically officiating, and the cupcakes are looking like the only emotionally stable adults here. Oh, this is a mess-mess!"
+      ],
+      "prompt": "Do you let the couple improvise vows or read a backup script?",
+      "timerSeconds": 8,
+      "timer_seconds": 8,
+      "ui_sabotage": "none",
+      "heckle_toast": "Choose fast—the romance is on life support!",
+      "choices": [
+        {
+          "id": "s5-a",
+          "label": "Use the backup script",
+          "subtext": "Safe. Soulless. Kinda suspicious.",
+          "archetype": "coward",
+          "flaw": "cowardly",
+          "flaw_tag": "cowardly",
+          "sfx": "record_scratch",
+          "flaw_delta": {
+            "cowardly": 25
+          },
+          "sabotage": {
+            "type": "none"
+          },
+          "traits": {
+            "survival": 20,
+            "morality": -15,
+            "panic": 10
+          },
+          "roastTitle": "Wedding autopilot engaged",
+          "roastResponse": "A backup script? At this point? You are one typo away from becoming the world’s least romantic printer!",
+          "consequenceSnippet": "The script sounds fine... until the AI starts “correcting” it live.",
+          "roastAudioUrl": "/assets/ai-wedding-officiant-group-chat-disaster/scene-5-s5-a.mp3",
+          "voiceEmotion": "amused",
+          "crowdSeedCount": 115,
+          "nextSceneId": "scene-6"
+        },
+        {
+          "id": "s5-b",
+          "label": "Let them freestyle the vows",
+          "subtext": "Raw emotion. Maximum hazard.",
+          "archetype": "martyr",
+          "flaw": "reckless",
+          "flaw_tag": "reckless",
+          "sfx": "dramatic_sting",
+          "flaw_delta": {
+            "reckless": 25
+          },
+          "sabotage": {
+            "type": "none"
+          },
+          "traits": {
+            "survival": -5,
+            "ego": 15,
+            "panic": 10
+          },
+          "roastTitle": "Improvisation with no brakes",
+          "roastResponse": "Oh, you want unscripted vows while the room is already on fire socially? That’s how you end up with a confession and a lawsuit-adjacent vibe!",
+          "consequenceSnippet": "The improv gets too honest and the families react instantly...",
+          "roastAudioUrl": "/assets/ai-wedding-officiant-group-chat-disaster/scene-5-s5-b.mp3",
+          "voiceEmotion": "excited",
+          "crowdSeedCount": 167,
+          "nextSceneId": "scene-6"
+        },
+        {
+          "id": "s5-c",
+          "label": "Hand the mic to the maid of honor",
+          "subtext": "Delegate the disaster. Classic move.",
+          "archetype": "chaos",
+          "flaw": "chaotic",
+          "flaw_tag": "chaotic",
+          "sfx": "crowd_boo",
+          "flaw_delta": {
+            "chaotic": 25
+          },
+          "sabotage": {
+            "type": "none"
+          },
+          "traits": {
+            "delusion": 20,
+            "ego": 10,
+            "morality": -15
+          },
+          "roastTitle": "You outsourced the panic",
+          "roastResponse": "The maid of honor? During this? Incredible. You didn’t fix the situation—you promoted it!",
+          "consequenceSnippet": "She takes the mic and somehow creates an entirely new argument.",
+          "roastAudioUrl": "/assets/ai-wedding-officiant-group-chat-disaster/scene-5-s5-c.mp3",
+          "voiceEmotion": "ecstatic",
+          "crowdSeedCount": 139,
+          "nextSceneId": "scene-6"
+        }
+      ],
+      "timeoutOutcome": {
+        "id": "HIDDEN_TIMEOUT",
+        "fallbackChoiceId": "s5-a",
+        "flaw": "paralyzed",
+        "flaw_tag": "paralyzed",
+        "sfx": "exasperated_sigh",
+        "flaw_delta": {
+          "paralyzed": 35
+        },
+        "crowdSeedCount": 99,
+        "roastTitle": "You became part of the furniture",
+        "roastResponse": "Still nothing? Wow. The cupcakes have more initiative than you do, and they’re literally frosted!",
+        "consequenceSnippet": "The couple keeps improvising while you stand there like decorative regret...",
+        "traits": {
+          "panic": 25,
+          "survival": -10,
+          "delusion": 10
+        },
+        "roastAudioUrl": "/assets/ai-wedding-officiant-group-chat-disaster/scene-5-HIDDEN_TIMEOUT.mp3",
+        "voiceEmotion": "annoyed"
+      }
+    },
+    {
+      "id": "scene-6",
+      "sceneNumber": 6,
+      "title": "Finale: Who Gets the Last Word?",
+      "location": "grand exit doors under twinkle lights with the whole crowd gathered",
+      "timestampLabel": "01:15",
+      "narratorMood": "clinical",
+      "imageUrl": "/assets/ai-wedding-officiant-group-chat-disaster/scene-6.webp",
+      "audioUrl": "/assets/ai-wedding-officiant-group-chat-disaster/scene-6-narration.mp3",
+      "narration_audio_url": "/assets/ai-wedding-officiant-group-chat-disaster/scene-6-narration.mp3",
+      "options_audio_url": "/assets/ai-wedding-officiant-group-chat-disaster/scene-6-options.mp3",
+      "voiceEmotion": "ecstatic",
+      "visualTheme": {
+        "gradientFrom": "#0B0D12",
+        "gradientVia": "#101A28",
+        "gradientTo": "#0B0D12",
+        "accentHex": "#38BDF8",
+        "svgMotif": "livestream",
+        "captionTag": "SCENE 06 · GRAND EXIT DOORS UNDER T"
+      },
+      "narration": [
+        "Final act! The AI has one last line queued up, the families are at peak chaos, and the exit doors are basically vibrating with bad decisions. This is your last chance to turn a wedding into a memory instead of a legend!"
+      ],
+      "prompt": "Do you seize the mic, shut down the AI, or let it finish?",
+      "timerSeconds": 8,
+      "timer_seconds": 8,
+      "ui_sabotage": "dodge_button",
+      "heckle_toast": "One choice. Three disasters. Pick your flavor!",
+      "choices": [
+        {
+          "id": "s6-a",
+          "label": "Seize the mic and improvise",
+          "subtext": "If you’re going down, go loud.",
+          "archetype": "chaos",
+          "flaw": "chaotic",
+          "flaw_tag": "chaotic",
+          "sfx": "crowd_boo",
+          "flaw_delta": {
+            "chaotic": 25
+          },
+          "sabotage": {
+            "type": "none"
+          },
+          "traits": {
+            "delusion": 20,
+            "ego": 10,
+            "morality": -15
+          },
+          "roastTitle": "You picked finale improv",
+          "roastResponse": "You really looked at the disaster and said, “What if I became the main character?” Respectfully, that’s unhinged!",
+          "consequenceSnippet": "You make a speech so wild the room can’t tell if it’s heartfelt or a cry for help.",
+          "roastAudioUrl": "/assets/ai-wedding-officiant-group-chat-disaster/scene-6-s6-a.mp3",
+          "voiceEmotion": "ecstatic",
+          "crowdSeedCount": 171
+        },
+        {
+          "id": "s6-b",
+          "label": "Shut the AI down for good",
+          "subtext": "Clean ending. Dirty consequences.",
+          "archetype": "martyr",
+          "flaw": "reckless",
+          "flaw_tag": "reckless",
+          "sfx": "dramatic_sting",
+          "flaw_delta": {
+            "reckless": 25
+          },
+          "sabotage": {
+            "type": "none"
+          },
+          "traits": {
+            "survival": -5,
+            "ego": 15,
+            "panic": 10
+          },
+          "roastTitle": "Mercy? Never heard of her",
+          "roastResponse": "You want to kill the robot’s momentum right at the finish line? That’s brave, rude, and somehow still not the worst idea in the room!",
+          "consequenceSnippet": "The AI powers off mid-sentence and the crowd erupts into raw human chaos.",
+          "roastAudioUrl": "/assets/ai-wedding-officiant-group-chat-disaster/scene-6-s6-b.mp3",
+          "voiceEmotion": "confident",
+          "crowdSeedCount": 160
+        },
+        {
+          "id": "s6-c",
+          "label": "Let it finish the vow line",
+          "subtext": "Trust the process. Disaster enjoys that.",
+          "archetype": "coward",
+          "flaw": "cowardly",
+          "flaw_tag": "cowardly",
+          "sfx": "record_scratch",
+          "flaw_delta": {
+            "cowardly": 25
+          },
+          "sabotage": {
+            "type": "none"
+          },
+          "traits": {
+            "survival": 20,
+            "morality": -15,
+            "panic": 10
+          },
+          "roastTitle": "You let the bot have the last word",
+          "roastResponse": "At the final second, you chose surrender in a suit. Stunning. That robot just stole the emotional mic and your backbone with it!",
+          "consequenceSnippet": "The AI finishes the sentence and the entire hall reacts at once...",
+          "roastAudioUrl": "/assets/ai-wedding-officiant-group-chat-disaster/scene-6-s6-c.mp3",
+          "voiceEmotion": "amused",
+          "crowdSeedCount": 118
+        }
+      ],
+      "timeoutOutcome": {
+        "id": "HIDDEN_TIMEOUT",
+        "fallbackChoiceId": "s6-a",
+        "flaw": "paralyzed",
+        "flaw_tag": "paralyzed",
+        "sfx": "exasperated_sigh",
+        "flaw_delta": {
+          "paralyzed": 35
+        },
+        "crowdSeedCount": 107,
+        "roastTitle": "You timed out at the finish line",
+        "roastResponse": "No click. No plan. Just a statue in formalwear while the whole wedding detonated socially. Incredible work, champion!",
+        "consequenceSnippet": "The AI delivers the final line while you remain frozen in the blast radius of embarrassment...",
+        "traits": {
+          "panic": 25,
+          "survival": -10,
+          "delusion": 10
+        },
+        "roastAudioUrl": "/assets/ai-wedding-officiant-group-chat-disaster/scene-6-HIDDEN_TIMEOUT.mp3",
+        "voiceEmotion": "annoyed"
+      }
+    }
+  ],
+  "autopsyProfiles": {
+    "coward": {
+      "archetype": "coward",
+      "diagnosisCode": "CW-404",
+      "diagnosisTitle": "Conflict Avoidance Syndrome",
+      "subtitle": "You survived by becoming wallpaper with a pulse.",
+      "clinicalSummary": "The subject repeatedly chose politeness, deferral, and emotional buffering while the ceremony spiraled. This preserved temporary harmony and permanently damaged the vibe.",
+      "fatalFlaw": "Treating every crisis like it can be apologized away.",
+      "prescription": "One direct sentence, one boundary, zero whispering to the centerpieces.",
+      "roastQuote": "You didn’t save the wedding—you tiptoed around the fire and called it manners.",
+      "accentColor": "#7C9CFF"
+    },
+    "martyr": {
+      "archetype": "martyr",
+      "diagnosisCode": "RK-911",
+      "diagnosisTitle": "Impulsive Escalation Disorder",
+      "subtitle": "You solved a social problem by throwing it at a wall.",
+      "clinicalSummary": "The subject escalated every turning point with force, interruption, or dramatic overcorrection. Short-term control was achieved; long-term dignity was not.",
+      "fatalFlaw": "Confusing boldness with damage control.",
+      "prescription": "Pause, breathe, and stop touching live systems at weddings.",
+      "roastQuote": "You didn’t de-escalate the room—you gave the chaos a megaphone and a tux.",
+      "accentColor": "#FF7A59"
+    },
+    "chaos": {
+      "archetype": "chaos",
+      "diagnosisCode": "CH-1337",
+      "diagnosisTitle": "Unlicensed Improvisation Euphoria",
+      "subtitle": "You saw a problem and immediately made it weird.",
+      "clinicalSummary": "The subject responded to stress by adding new variables, new speakers, and new emotional hazards. The situation became more entertaining, less survivable, and impossible to summarize.",
+      "fatalFlaw": "Believing momentum is the same thing as progress.",
+      "prescription": "Do less. Preferably in a quieter room.",
+      "roastQuote": "You turned a wedding into an open-mic emergency and called it leadership.",
+      "accentColor": "#C45BFF"
+    },
+    "narcissist": {
+      "archetype": "narcissist",
+      "diagnosisCode": "CH-1337",
+      "diagnosisTitle": "Unlicensed Improvisation Euphoria",
+      "subtitle": "You saw a problem and immediately made it weird.",
+      "clinicalSummary": "The subject responded to stress by adding new variables, new speakers, and new emotional hazards. The situation became more entertaining, less survivable, and impossible to summarize.",
+      "fatalFlaw": "Believing momentum is the same thing as progress.",
+      "prescription": "Do less. Preferably in a quieter room.",
+      "roastQuote": "You turned a wedding into an open-mic emergency and called it leadership.",
+      "accentColor": "#C45BFF"
+    },
+    "schemer": {
+      "archetype": "schemer",
+      "diagnosisCode": "CW-404",
+      "diagnosisTitle": "Conflict Avoidance Syndrome",
+      "subtitle": "You survived by becoming wallpaper with a pulse.",
+      "clinicalSummary": "The subject repeatedly chose politeness, deferral, and emotional buffering while the ceremony spiraled. This preserved temporary harmony and permanently damaged the vibe.",
+      "fatalFlaw": "Treating every crisis like it can be apologized away.",
+      "prescription": "One direct sentence, one boundary, zero whispering to the centerpieces.",
+      "roastQuote": "You didn’t save the wedding—you tiptoed around the fire and called it manners.",
+      "accentColor": "#7C9CFF"
+    }
+  },
+  "flawDiagnoses": {
+    "cowardly": {
+      "flaw": "cowardly",
+      "diagnosisCode": "CW-404",
+      "diagnosisTitle": "Conflict Avoidance Syndrome",
+      "subtitle": "You survived by becoming wallpaper with a pulse.",
+      "clinicalSummary": "The subject repeatedly chose politeness, deferral, and emotional buffering while the ceremony spiraled. This preserved temporary harmony and permanently damaged the vibe.",
+      "fatalFlaw": "Treating every crisis like it can be apologized away.",
+      "prescription": "One direct sentence, one boundary, zero whispering to the centerpieces.",
+      "roastQuote": "You didn’t save the wedding—you tiptoed around the fire and called it manners.",
+      "accentColor": "#7C9CFF",
+      "ending_image_url": "/assets/ai-wedding-officiant-group-chat-disaster/ending-cowardly.webp",
+      "verdict_audio_url": "/assets/ai-wedding-officiant-group-chat-disaster/ending-cowardly.mp3"
+    },
+    "reckless": {
+      "flaw": "reckless",
+      "diagnosisCode": "RK-911",
+      "diagnosisTitle": "Impulsive Escalation Disorder",
+      "subtitle": "You solved a social problem by throwing it at a wall.",
+      "clinicalSummary": "The subject escalated every turning point with force, interruption, or dramatic overcorrection. Short-term control was achieved; long-term dignity was not.",
+      "fatalFlaw": "Confusing boldness with damage control.",
+      "prescription": "Pause, breathe, and stop touching live systems at weddings.",
+      "roastQuote": "You didn’t de-escalate the room—you gave the chaos a megaphone and a tux.",
+      "accentColor": "#FF7A59",
+      "ending_image_url": "/assets/ai-wedding-officiant-group-chat-disaster/ending-reckless.webp",
+      "verdict_audio_url": "/assets/ai-wedding-officiant-group-chat-disaster/ending-reckless.mp3"
+    },
+    "chaotic": {
+      "flaw": "chaotic",
+      "diagnosisCode": "CH-1337",
+      "diagnosisTitle": "Unlicensed Improvisation Euphoria",
+      "subtitle": "You saw a problem and immediately made it weird.",
+      "clinicalSummary": "The subject responded to stress by adding new variables, new speakers, and new emotional hazards. The situation became more entertaining, less survivable, and impossible to summarize.",
+      "fatalFlaw": "Believing momentum is the same thing as progress.",
+      "prescription": "Do less. Preferably in a quieter room.",
+      "roastQuote": "You turned a wedding into an open-mic emergency and called it leadership.",
+      "accentColor": "#C45BFF",
+      "ending_image_url": "/assets/ai-wedding-officiant-group-chat-disaster/ending-chaotic.webp",
+      "verdict_audio_url": "/assets/ai-wedding-officiant-group-chat-disaster/ending-chaotic.mp3"
+    },
+    "paralyzed": {
+      "flaw": "paralyzed",
+      "diagnosisCode": "PZ-000",
+      "diagnosisTitle": "Decision Freeze Collapse",
+      "subtitle": "Your brain opened ten tabs and none of them loaded.",
+      "clinicalSummary": "The subject repeatedly failed to act within the available window, allowing the AI and the crowd to define the outcome. Inaction became the loudest choice in the room.",
+      "fatalFlaw": "Waiting for certainty in a situation built from chaos.",
+      "prescription": "Click something. Anything. Preferably before the room turns into folklore.",
+      "roastQuote": "You didn’t miss the moment—you stood next to it while it left without you.",
+      "accentColor": "#8A8A8A",
+      "ending_image_url": "/assets/ai-wedding-officiant-group-chat-disaster/ending-paralyzed.webp",
+      "verdict_audio_url": "/assets/ai-wedding-officiant-group-chat-disaster/ending-paralyzed.mp3"
+    }
+  },
+  "endingImages": {
+    "cowardly": "/assets/ai-wedding-officiant-group-chat-disaster/ending-cowardly.webp",
+    "reckless": "/assets/ai-wedding-officiant-group-chat-disaster/ending-reckless.webp",
+    "chaotic": "/assets/ai-wedding-officiant-group-chat-disaster/ending-chaotic.webp",
+    "paralyzed": "/assets/ai-wedding-officiant-group-chat-disaster/ending-paralyzed.webp"
+  },
+  "source": "mock"
+}

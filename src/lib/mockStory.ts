@@ -11,6 +11,9 @@ import type {
   StoryScene,
 } from "@/types/story";
 import { HIDDEN_TIMEOUT_CHOICE_ID } from "@/types/story";
+import aiWeddingOfficiantData from "./stories/aiWeddingOfficiant.json";
+import notesAppPromotionReviewData from "./stories/notesAppPromotionReview.json";
+import voiceNoteGroupChatData from "./stories/voiceNoteGroupChat.json";
 
 export const INITIAL_FLAW_PROFILE: FlawProfile = {
   cowardly: 0,
@@ -35,6 +38,8 @@ export const FLAW_DIAGNOSES: Record<FlawKey, FlawDiagnosis> = {
     prescription: "Stand your ground during one mildly awkward Zoom call this week.",
     roastQuote: "At least your betrayal had crisp posture and decent lighting.",
     accentColor: "#10b981",
+    ending_image_url: "/assets/the-billionaires-panic-room/ending-cowardly.webp",
+    verdict_audio_url: "/assets/the-billionaires-panic-room/ending-cowardly.mp3",
   },
   reckless: {
     flaw: "reckless",
@@ -47,6 +52,8 @@ export const FLAW_DIAGNOSES: Record<FlawKey, FlawDiagnosis> = {
     prescription: "Read the warning label at least once before licking the battery.",
     roastQuote: "You treated a hostage crisis like an unreviewed Friday deploy.",
     accentColor: "#f59e0b",
+    ending_image_url: "/assets/the-billionaires-panic-room/ending-reckless.webp",
+    verdict_audio_url: "/assets/the-billionaires-panic-room/ending-reckless.mp3",
   },
   chaotic: {
     flaw: "chaotic",
@@ -59,6 +66,8 @@ export const FLAW_DIAGNOSES: Record<FlawKey, FlawDiagnosis> = {
     prescription: "Hand your phone to a trusted adult whenever a helicopter is visible.",
     roastQuote: "You left the bunker in worse shape than the global economy.",
     accentColor: "#f43f5e",
+    ending_image_url: "/assets/the-billionaires-panic-room/ending-chaotic.webp",
+    verdict_audio_url: "/assets/the-billionaires-panic-room/ending-chaotic.mp3",
   },
   paralyzed: {
     flaw: "paralyzed",
@@ -71,6 +80,8 @@ export const FLAW_DIAGNOSES: Record<FlawKey, FlawDiagnosis> = {
     prescription: "Practice flipping a coin without appealing the result twice.",
     roastQuote: "Your survival instincts are stuck on 'Checking for updates...'",
     accentColor: "#a855f7",
+    ending_image_url: "/assets/the-billionaires-panic-room/ending-paralyzed.webp",
+    verdict_audio_url: "/assets/the-billionaires-panic-room/ending-paralyzed.mp3",
   },
 };
 
@@ -92,7 +103,7 @@ export const MOCK_STORY: FoldbackStory = {
   narratorPersona: "The Forensic Cynic",
   narratorVoice: "en-US-Ava:DragonHDLatestNeural",
   contentWarning: "Contains mild existential dread, billionaire breathwork, and aggressive button dodging.",
-  coverImageUrl: null,
+  coverImageUrl: "/assets/the-billionaires-panic-room/scene-1.webp",
   entrySceneId: "scene-1",
   scenes: [
     {
@@ -102,9 +113,9 @@ export const MOCK_STORY: FoldbackStory = {
       location: "Sub-Basement B4 · Titanium Panic Lounge",
       timestampLabel: "02:47 AM · O₂ AT 38%",
       narratorMood: "smug",
-      imageUrl: null,
-      audioUrl: null,
-      narration_audio_url: null,
+      imageUrl: "/assets/the-billionaires-panic-room/scene-1.webp",
+      audioUrl: "/assets/the-billionaires-panic-room/scene-1-narration.mp3",
+      narration_audio_url: "/assets/the-billionaires-panic-room/scene-1-narration.mp3",
       visualTheme: {
         gradientFrom: "#18181b",
         gradientVia: "#271419",
@@ -148,6 +159,7 @@ export const MOCK_STORY: FoldbackStory = {
             "You heroically shoved past a billionaire to do basic HVAC maintenance. The scrubber coughed out dusty mint air—and Marcus immediately claimed your fix as 'his intuition.' Enjoy the equity you'll never vest.",
           consequenceSnippet:
             "The scrubber buys you six minutes—just enough time for Marcus to panic-open the maintenance hatch straight into the glass dumbwaiter shaft.",
+          roastAudioUrl: "/assets/the-billionaires-panic-room/s1-fix-scrubber.mp3",
           crowdSeedCount: 412,
           nextSceneId: "scene-2",
         },
@@ -175,6 +187,7 @@ export const MOCK_STORY: FoldbackStory = {
             "Oxygen was literally leaking from the ceiling and your brain went straight to 'paper trail.' You sent a crisp blame thread tagging @channel. Even the AI door lock briefly paused to respect the sociopathy.",
           consequenceSnippet:
             "HR's automated pager accidentally trips the sub-floor release bolt, dropping both of you straight into the glass dumbwaiter shaft.",
+          roastAudioUrl: "/assets/the-billionaires-panic-room/s1-blame-intern.mp3",
           crowdSeedCount: 289,
           nextSceneId: "scene-2",
         },
@@ -201,6 +214,7 @@ export const MOCK_STORY: FoldbackStory = {
             "You actually read a paragraph about cold plunges while actively suffocating. Marcus wept softly, handed you a branded water bottle with zero water, and forgot his thumbprint still opens the hatch.",
           consequenceSnippet:
             "Sobbing loudly, Marcus slams his elbow against the wall panel—dumping you both down into the glass dumbwaiter shaft.",
+          roastAudioUrl: "/assets/the-billionaires-panic-room/s1-read-memoir.mp3",
           crowdSeedCount: 164,
           nextSceneId: "scene-2",
         },
@@ -216,6 +230,7 @@ export const MOCK_STORY: FoldbackStory = {
           "You stared at three glowing buttons until your amygdala filed for PTO. The room auto-triggered its default billionaire protocol: blaming an intern via automated Slack ping and dumping you down the shaft.",
         consequenceSnippet:
           "Alarm klaxons scream as the trapdoor beneath your sneakers opens into the glass dumbwaiter shaft.",
+        roastAudioUrl: "/assets/the-billionaires-panic-room/scene-1-HIDDEN_TIMEOUT.mp3",
         traits: {
           panic: 30,
           survival: -15,
@@ -232,9 +247,9 @@ export const MOCK_STORY: FoldbackStory = {
       location: "Glass Dumbwaiter Shaft · Floor -2",
       timestampLabel: "02:51 AM · O₂ AT 21%",
       narratorMood: "manic",
-      imageUrl: null,
-      audioUrl: null,
-      narration_audio_url: null,
+      imageUrl: "/assets/the-billionaires-panic-room/scene-2.webp",
+      audioUrl: "/assets/the-billionaires-panic-room/scene-2-narration.mp3",
+      narration_audio_url: "/assets/the-billionaires-panic-room/scene-2-narration.mp3",
       visualTheme: {
         gradientFrom: "#0c1524",
         gradientVia: "#1d142c",
@@ -279,6 +294,7 @@ export const MOCK_STORY: FoldbackStory = {
             "You waited for a morality button to unfreeze just so you could split oxygen with a guy who bills his mom for Wi-Fi. Spoiler: he inhaled 85% of it while humming a TED Talk intro.",
           consequenceSnippet:
             "The cable finally snaps upward on counterweight—catapulting both of you right onto the flooded rooftop terrace.",
+          roastAudioUrl: "/assets/the-billionaires-panic-room/s2-share-air.mp3",
           crowdSeedCount: 238,
           nextSceneId: "scene-3",
         },
@@ -305,6 +321,7 @@ export const MOCK_STORY: FoldbackStory = {
             "You typed '1/7 Here's what almost dying taught me about B2B SaaS' while dangling over a concrete abyss. The thread hit 400k views in twelve seconds and summoned three news helicopters—none carrying paramedics.",
           consequenceSnippet:
             "Searchlights pierce the glass ceiling as rooftop rescuers yank the hatch wide open directly onto the press terrace.",
+          roastAudioUrl: "/assets/the-billionaires-panic-room/s2-livetweet.mp3",
           crowdSeedCount: 519,
           nextSceneId: "scene-3",
         },
@@ -331,6 +348,7 @@ export const MOCK_STORY: FoldbackStory = {
             "Didn't even blink. You launched yourself upward with the grace of a startled raccoon. Unfortunately, Marcus grabbed your ankle like a haunted spreadsheet and rode the roof hatch up with you.",
           consequenceSnippet:
             "The dumbwaiter blasts through the rooftop skylight, depositing both of you directly into a live helicopter spotlight.",
+          roastAudioUrl: "/assets/the-billionaires-panic-room/s2-cut-alone.mp3",
           crowdSeedCount: 344,
           nextSceneId: "scene-3",
         },
@@ -346,6 +364,7 @@ export const MOCK_STORY: FoldbackStory = {
           "You froze mid-panic while your thumb accidentally mashed 'GO LIVE' on your pocket screen. Half a million strangers watched you wheeze at a ceiling vent while Marcus pitched a meditation app.",
         consequenceSnippet:
           "The viral stream summons a swarm of news choppers that pry open the skylight onto the rooftop terrace.",
+        roastAudioUrl: "/assets/the-billionaires-panic-room/scene-2-HIDDEN_TIMEOUT.mp3",
         traits: {
           panic: 30,
           delusion: 15,
@@ -362,9 +381,9 @@ export const MOCK_STORY: FoldbackStory = {
       location: "Penthouse Helipad · 4.2M Live Viewers",
       timestampLabel: "02:56 AM · MARKETS OPEN IN 6H",
       narratorMood: "clinical",
-      imageUrl: null,
-      audioUrl: null,
-      narration_audio_url: null,
+      imageUrl: "/assets/the-billionaires-panic-room/scene-3.webp",
+      audioUrl: "/assets/the-billionaires-panic-room/scene-3-narration.mp3",
+      narration_audio_url: "/assets/the-billionaires-panic-room/scene-3-narration.mp3",
       visualTheme: {
         gradientFrom: "#1c1218",
         gradientVia: "#111827",
@@ -410,6 +429,7 @@ export const MOCK_STORY: FoldbackStory = {
             "You looked straight down the lens and exposed the thermostat, the intern email, and the counterfeit water bottle. Stocks crashed 18% before sunrise. You're unemployable in three states—and wildly popular in every group chat.",
           consequenceSnippet:
             "The helicopter pulls back as your mic drops onto the concrete. Your Psychological Autopsy is ready for filing.",
+          roastAudioUrl: "/assets/the-billionaires-panic-room/s3-truth.mp3",
           crowdSeedCount: 604,
           nextSceneId: null,
         },
@@ -437,6 +457,7 @@ export const MOCK_STORY: FoldbackStory = {
             "You whispered the words 'minting exclusive O₂ memories' into a live broadcast microphone. Somehow the token sold out in 90 seconds. The FBI and Forbes both sent you a friend request.",
           consequenceSnippet:
             "Confetti from nowhere explodes across the helipad. Your Psychological Autopsy is now being framed in shame.",
+          roastAudioUrl: "/assets/the-billionaires-panic-room/s3-nft.mp3",
           crowdSeedCount: 271,
           nextSceneId: null,
         },
@@ -463,6 +484,7 @@ export const MOCK_STORY: FoldbackStory = {
             "You praised the panic room's 'cozy acoustics,' hugged Marcus like a hostage golden retriever, and pocketed the napkin. At least your moral collapse comes with a phenomenal view of the ocean.",
           consequenceSnippet:
             "The cameras dim as a black SUV idles beside the exit gate. Your Psychological Autopsy is sealed for posterity.",
+          roastAudioUrl: "/assets/the-billionaires-panic-room/s3-hush-money.mp3",
           crowdSeedCount: 488,
           nextSceneId: null,
         },
@@ -478,6 +500,7 @@ export const MOCK_STORY: FoldbackStory = {
           "Four million viewers watched you open your mouth, blink twice, and emit a single dry cough. Marcus smoothly jumped in front of the lens, thanked you for 'your quiet sacrifice,' and handed you a gift card instead of cash.",
         consequenceSnippet:
           "The broadcast cuts to a car commercial. Your Psychological Autopsy has been dispatched to your therapist.",
+        roastAudioUrl: "/assets/the-billionaires-panic-room/scene-3-HIDDEN_TIMEOUT.mp3",
         traits: {
           panic: 25,
           ego: -15,
@@ -550,8 +573,31 @@ export const MOCK_STORY: FoldbackStory = {
       accentColor: "#10b981",
     },
   },
+  flawDiagnoses: FLAW_DIAGNOSES,
+  endingImages: {
+    cowardly: "/assets/the-billionaires-panic-room/ending-cowardly.webp",
+    reckless: "/assets/the-billionaires-panic-room/ending-reckless.webp",
+    chaotic: "/assets/the-billionaires-panic-room/ending-chaotic.webp",
+    paralyzed: "/assets/the-billionaires-panic-room/ending-paralyzed.webp",
+  },
   source: "mock",
 };
+
+export const AI_WEDDING_STORY: FoldbackStory =
+  aiWeddingOfficiantData as unknown as FoldbackStory;
+
+export const NOTES_APP_STORY: FoldbackStory =
+  notesAppPromotionReviewData as unknown as FoldbackStory;
+
+export const VOICE_NOTE_STORY: FoldbackStory =
+  voiceNoteGroupChatData as unknown as FoldbackStory;
+
+export const LOCAL_STORIES: FoldbackStory[] = [
+  MOCK_STORY,
+  AI_WEDDING_STORY,
+  NOTES_APP_STORY,
+  VOICE_NOTE_STORY,
+];
 
 export interface StoryLibraryCard {
   id: string;
@@ -565,6 +611,8 @@ export interface StoryLibraryCard {
   publishDate: string;
   accentHex: string;
   sceneCount: number;
+  coverImageUrl?: string | null;
+  voiceLabel?: string;
 }
 
 export const STORY_LIBRARY_CARDS: StoryLibraryCard[] = [
@@ -580,24 +628,57 @@ export const STORY_LIBRARY_CARDS: StoryLibraryCard[] = [
     publishDate: MOCK_STORY.publishDate,
     accentHex: "#f43f5e",
     sceneCount: MOCK_STORY.scenes.length,
+    coverImageUrl: MOCK_STORY.coverImageUrl,
   },
   {
-    id: "upcoming-2",
-    slug: "ai-wedding-officiant-gone-rogue",
+    id: AI_WEDDING_STORY.id,
+    slug: AI_WEDDING_STORY.slug,
     episodeNumber: 2,
-    title: "The AI Wedding Officiant",
-    tagline: "It read your ex's group chat during the vows. Now both families want blood.",
-    difficulty: "sharp",
-    estimatedSeconds: 150,
-    status: "upcoming",
-    publishDate: "2026-12-23",
+    title: AI_WEDDING_STORY.title,
+    tagline: AI_WEDDING_STORY.tagline,
+    difficulty: AI_WEDDING_STORY.difficulty,
+    estimatedSeconds: AI_WEDDING_STORY.estimatedSeconds,
+    status: "playable",
+    publishDate: AI_WEDDING_STORY.publishDate,
     accentHex: "#f59e0b",
-    sceneCount: 3,
+    sceneCount: AI_WEDDING_STORY.scenes.length,
+    coverImageUrl: AI_WEDDING_STORY.coverImageUrl,
+    voiceLabel: "New Voice",
+  },
+  {
+    id: NOTES_APP_STORY.id,
+    slug: NOTES_APP_STORY.slug,
+    episodeNumber: 3,
+    title: NOTES_APP_STORY.title,
+    tagline: NOTES_APP_STORY.tagline,
+    difficulty: NOTES_APP_STORY.difficulty,
+    estimatedSeconds: NOTES_APP_STORY.estimatedSeconds,
+    status: "playable",
+    publishDate: NOTES_APP_STORY.publishDate,
+    accentHex: "#e11d48",
+    sceneCount: NOTES_APP_STORY.scenes.length,
+    coverImageUrl: NOTES_APP_STORY.coverImageUrl,
+    voiceLabel: "16+ Sharp",
+  },
+  {
+    id: VOICE_NOTE_STORY.id,
+    slug: VOICE_NOTE_STORY.slug,
+    episodeNumber: 4,
+    title: VOICE_NOTE_STORY.title,
+    tagline: VOICE_NOTE_STORY.tagline,
+    difficulty: VOICE_NOTE_STORY.difficulty,
+    estimatedSeconds: VOICE_NOTE_STORY.estimatedSeconds,
+    status: "playable",
+    publishDate: VOICE_NOTE_STORY.publishDate,
+    accentHex: "#ef4444",
+    sceneCount: VOICE_NOTE_STORY.scenes.length,
+    coverImageUrl: VOICE_NOTE_STORY.coverImageUrl,
+    voiceLabel: "18+ Raw",
   },
   {
     id: "upcoming-3",
     slug: "budget-mars-colony-mutiny",
-    episodeNumber: 3,
+    episodeNumber: 5,
     title: "Budget Mars Colony Mutiny",
     tagline: "The coffee pods ran out on Sol 4 and the influencer declared himself Pope.",
     difficulty: "brutal",
@@ -610,10 +691,14 @@ export const STORY_LIBRARY_CARDS: StoryLibraryCard[] = [
 ];
 
 export function getStoryBySlug(slug: string): FoldbackStory | null {
-  if (slug === MOCK_STORY.slug || slug === "today") {
+  if (slug === "today") {
     return MOCK_STORY;
   }
-  return null;
+  return LOCAL_STORIES.find((story) => story.slug === slug) ?? null;
+}
+
+export function getStoryById(id: string): FoldbackStory | null {
+  return LOCAL_STORIES.find((story) => story.id === id) ?? null;
 }
 
 export function getSceneById(

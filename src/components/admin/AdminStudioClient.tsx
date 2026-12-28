@@ -41,30 +41,30 @@ function normalizeStatusBadge(status: string): { label: string; className: strin
   if (upper === "LIVE" || upper === "PUBLISHED") {
     return {
       label: "LIVE",
-      className: "border-emerald-500/40 bg-emerald-500/15 text-emerald-300",
+      className: "bg-[#4ADE80] text-[#111111]",
     };
   }
   if (upper === "ARCHIVED") {
     return {
       label: "ARCHIVED",
-      className: "border-zinc-700 bg-zinc-900 text-zinc-400",
+      className: "bg-[#E4E4E7] text-[#3F3F46]",
     };
   }
   return {
     label: "DRAFT",
-    className: "border-[#F59E0B]/40 bg-[#F59E0B]/15 text-[#F59E0B]",
+    className: "bg-[#FFD93D] text-[#111111]",
   };
 }
 
 function jobStatusBadge(status: string): string {
   const upper = status.toUpperCase();
   if (upper === "COMPLETED" || upper === "SUCCEEDED") {
-    return "border-emerald-500/40 bg-emerald-500/15 text-emerald-300";
+    return "bg-[#4ADE80] text-[#111111]";
   }
   if (upper === "FAILED") {
-    return "border-[#E11D48]/50 bg-[#E11D48]/15 text-rose-300";
+    return "bg-[#FF5C77] text-[#111111]";
   }
-  return "border-[#F59E0B]/40 bg-[#F59E0B]/15 text-[#F59E0B]";
+  return "bg-[#FFD93D] text-[#111111]";
 }
 
 export function AdminStudioClient({
@@ -254,29 +254,29 @@ export function AdminStudioClient({
   };
 
   return (
-    <div className="ambient-noir-bg min-h-screen bg-[#0B0D12]">
-      <header className="border-b border-zinc-800/70 bg-[#0B0D12]/85 backdrop-blur-md">
-        <div className="mx-auto flex max-w-6xl items-center justify-between gap-4 px-4 py-4 sm:px-6">
+    <div className="min-h-screen">
+      <header className="sticky top-0 z-30 border-b-[3px] border-[#111111] bg-[#FFFDF7]">
+        <div className="mx-auto flex max-w-6xl items-center justify-between gap-4 px-4 py-3.5 sm:px-6">
           <Link
             href="/"
-            className="inline-flex items-center gap-2 text-sm text-zinc-400 transition hover:text-white"
+            className="nb-btn-sm inline-flex items-center gap-1.5 rounded-full bg-white px-3.5 py-1.5 text-xs font-bold text-[#111111] hover:bg-[#FFD93D]"
           >
-            <ArrowLeft className="h-4 w-4" />
+            <ArrowLeft className="h-3.5 w-3.5" strokeWidth={2.5} />
             Back to Home
           </Link>
 
           <div className="flex items-center gap-2.5">
-            <span className="inline-flex items-center gap-1.5 rounded-full border border-[#F59E0B]/35 bg-[#F59E0B]/10 px-3 py-1 font-mono text-[10px] font-semibold uppercase tracking-[0.2em] text-[#F59E0B]">
-              <Flame className="h-3 w-3" />
-              Phase 2 Admin Studio
+            <span className="nb-pill inline-flex items-center gap-1.5 rounded-full bg-[#FFA62B] px-3 py-1 font-mono text-[10px] font-bold uppercase tracking-wider text-[#111111] sm:text-[11px]">
+              <Flame className="h-3 w-3" strokeWidth={2.5} />
+              Admin Studio
             </span>
             {authenticated && (
               <button
                 type="button"
                 onClick={handleLogout}
-                className="inline-flex items-center gap-1.5 rounded-lg border border-zinc-800 bg-zinc-950 px-3 py-1.5 text-xs font-medium text-zinc-300 transition hover:border-zinc-600 hover:text-white"
+                className="nb-btn-sm inline-flex items-center gap-1.5 rounded-full bg-white px-3.5 py-1.5 text-xs font-bold text-[#111111] hover:bg-[#FFE4EA]"
               >
-                <LogOut className="h-3.5 w-3.5" />
+                <LogOut className="h-3.5 w-3.5" strokeWidth={2.5} />
                 Lock
               </button>
             )}
@@ -286,24 +286,24 @@ export function AdminStudioClient({
 
       <main className="mx-auto max-w-6xl px-4 py-10 sm:px-6 sm:py-14">
         {!authenticated ? (
-          <section className="mx-auto max-w-md rounded-2xl border border-zinc-800 bg-[#11141C] p-6 shadow-2xl sm:p-8">
-            <div className="mb-5 flex items-center gap-3">
-              <span className="flex h-10 w-10 items-center justify-center rounded-xl border border-[#E11D48]/40 bg-[#E11D48]/10 text-[#E11D48]">
-                <Lock className="h-5 w-5" />
+          <section className="nb-card-lg mx-auto max-w-md rounded-3xl bg-white p-6 sm:p-8">
+            <div className="mb-6 flex items-center gap-3.5">
+              <span className="nb-pill flex h-12 w-12 items-center justify-center rounded-2xl bg-[#FFD93D] text-[#111111]">
+                <Lock className="h-5 w-5" strokeWidth={2.5} />
               </span>
               <div>
-                <h1 className="font-display text-xl font-bold text-white">
+                <h1 className="font-display text-2xl font-extrabold text-[#111111]">
                   Admin Studio Locked
                 </h1>
-                <p className="font-mono text-[11px] uppercase tracking-wider text-zinc-500">
+                <p className="font-mono text-[11px] font-bold uppercase tracking-wider text-[#525252]">
                   Protected by ADMIN_SECRET
                 </p>
               </div>
             </div>
 
             {!configured && (
-              <div className="mb-4 rounded-xl border border-[#F59E0B]/40 bg-[#F59E0B]/10 p-3 text-xs text-amber-200">
-                Set <code className="font-mono font-bold">ADMIN_SECRET</code> in your{" "}
+              <div className="nb-panel mb-5 rounded-2xl bg-[#FFF3B8] p-3.5 text-xs font-semibold text-[#111111]">
+                Set <code className="font-mono font-extrabold">ADMIN_SECRET</code> in your{" "}
                 <code className="font-mono">.env.local</code> file and restart the
                 Next.js server to unlock Admin Studio.
               </div>
@@ -313,7 +313,7 @@ export function AdminStudioClient({
               <div className="space-y-1.5">
                 <label
                   htmlFor="admin-password"
-                  className="block font-mono text-[11px] uppercase tracking-wider text-zinc-400"
+                  className="block font-mono text-xs font-bold uppercase tracking-wider text-[#111111]"
                 >
                   Admin Password
                 </label>
@@ -323,24 +323,26 @@ export function AdminStudioClient({
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
                   placeholder="Enter ADMIN_SECRET"
-                  className="w-full rounded-xl border border-zinc-800 bg-[#0B0D12] px-4 py-3 text-sm text-white placeholder-zinc-600 focus:border-[#E11D48] focus:outline-none focus:ring-2 focus:ring-[#E11D48]/30"
+                  className="nb-input w-full rounded-2xl px-4 py-3 text-sm font-medium placeholder-[#71717A]"
                   required
                 />
               </div>
 
               {authError && (
-                <p className="text-xs font-medium text-rose-400">{authError}</p>
+                <p className="nb-panel rounded-xl bg-[#FFE4EA] px-3 py-2 text-xs font-bold text-[#9F1239]">
+                  {authError}
+                </p>
               )}
 
               <button
                 type="submit"
                 disabled={authLoading || !configured}
-                className="flex w-full items-center justify-center gap-2 rounded-xl bg-[#E11D48] px-4 py-3 text-sm font-bold text-white shadow-[0_0_24px_rgba(225,29,72,0.35)] transition hover:bg-rose-500 disabled:cursor-not-allowed disabled:opacity-50"
+                className="nb-btn flex w-full items-center justify-center gap-2 rounded-2xl bg-[#FF5C77] px-4 py-3.5 text-sm font-extrabold text-[#111111] hover:bg-[#FF758F] disabled:cursor-not-allowed disabled:bg-[#E4E4E7] disabled:text-[#3F3F46] disabled:shadow-[2px_2px_0_#111111]"
               >
                 {authLoading ? (
                   <Loader2 className="h-4 w-4 animate-spin" />
                 ) : (
-                  <Lock className="h-4 w-4" />
+                  <Lock className="h-4 w-4" strokeWidth={2.5} />
                 )}
                 Unlock Studio
               </button>
@@ -349,12 +351,12 @@ export function AdminStudioClient({
         ) : (
           <div className="space-y-10">
             {/* Title */}
-            <div className="flex flex-wrap items-end justify-between gap-4">
+            <div className="flex flex-wrap items-end justify-between gap-4 border-b-[3px] border-[#111111] pb-5">
               <div>
-                <p className="font-mono text-xs uppercase tracking-[0.22em] text-zinc-500">
-                  Azure Story Factory · Supabase Control Room
+                <p className="font-mono text-xs font-bold uppercase tracking-[0.18em] text-[#525252]">
+                  Story Factory · Control Room
                 </p>
-                <h1 className="mt-1 font-display text-3xl font-bold tracking-tight text-white sm:text-4xl">
+                <h1 className="mt-1 font-display text-3xl font-extrabold tracking-tight text-[#111111] sm:text-4xl">
                   Admin Studio
                 </h1>
               </div>
@@ -362,86 +364,89 @@ export function AdminStudioClient({
               <button
                 type="button"
                 onClick={() => void fetchDashboard()}
-                className="inline-flex items-center gap-2 rounded-xl border border-zinc-800 bg-[#11141C] px-4 py-2 text-xs font-medium text-zinc-300 transition hover:border-zinc-600 hover:text-white"
+                className="nb-btn inline-flex items-center gap-2 rounded-2xl bg-white px-4 py-2.5 text-xs font-bold text-[#111111] hover:bg-[#FFD93D]"
               >
                 <RefreshCw
                   className={`h-3.5 w-3.5 ${loadingList ? "animate-spin" : ""}`}
+                  strokeWidth={2.5}
                 />
                 Refresh
               </button>
             </div>
 
             {/* Generate Story Form */}
-            <section className="rounded-2xl border border-zinc-800 bg-[#11141C] p-6 shadow-xl">
-              <div className="mb-4 flex items-center gap-2.5">
-                <Sparkles className="h-5 w-5 text-[#F59E0B]" />
+            <section className="nb-card-lg overflow-hidden rounded-3xl bg-white">
+              <div className="flex items-center gap-3 border-b-[3px] border-[#111111] bg-[#FFD93D] px-5 py-4 sm:px-6">
+                <span className="nb-pill flex h-9 w-9 items-center justify-center rounded-xl bg-white text-[#111111]">
+                  <Sparkles className="h-5 w-5" strokeWidth={2.5} />
+                </span>
                 <div>
-                  <h2 className="font-display text-lg font-bold text-white">
+                  <h2 className="font-display text-lg font-extrabold text-[#111111]">
                     Generate New Episode
                   </h2>
-                  <p className="text-xs text-zinc-400">
-                    Triggers <code className="font-mono text-zinc-300">POST /generate</code>{" "}
+                  <p className="text-xs font-semibold text-[#27272A]">
+                    Triggers <code className="font-mono font-bold">POST /generate</code>{" "}
                     on the Python Story Factory (6 scenes + 4 endings · 10 WebP · 34 MP3).
                   </p>
                 </div>
               </div>
 
-              <form onSubmit={handleGenerate} className="space-y-4">
+              <form onSubmit={handleGenerate} className="space-y-4 p-5 sm:p-6">
                 <div className="flex flex-col gap-3 sm:flex-row">
                   <input
                     type="text"
                     value={premise}
                     onChange={(e) => setPremise(e.target.value)}
                     placeholder='e.g. "Survive a haunted IKEA after closing"'
-                    className="flex-1 rounded-xl border border-zinc-800 bg-[#0B0D12] px-4 py-3 text-sm text-white placeholder-zinc-600 focus:border-[#E11D48] focus:outline-none focus:ring-2 focus:ring-[#E11D48]/30"
+                    className="nb-input flex-1 rounded-2xl px-4 py-3 text-sm font-medium placeholder-[#71717A]"
                   />
 
                   <button
                     type="submit"
                     disabled={generating}
-                    className="inline-flex items-center justify-center gap-2 rounded-xl bg-[#E11D48] px-6 py-3 text-sm font-bold text-white shadow-[0_0_24px_rgba(225,29,72,0.35)] transition hover:bg-rose-500 disabled:opacity-50"
+                    className="nb-btn inline-flex items-center justify-center gap-2 rounded-2xl bg-[#FF5C77] px-6 py-3 text-sm font-extrabold text-[#111111] hover:bg-[#FF758F] disabled:opacity-50"
                   >
                     {generating ? (
                       <Loader2 className="h-4 w-4 animate-spin" />
                     ) : (
-                      <Rocket className="h-4 w-4" />
+                      <Rocket className="h-4 w-4" strokeWidth={2.5} />
                     )}
                     Generate Draft
                   </button>
                 </div>
 
-                <label className="inline-flex cursor-pointer items-center gap-2 text-xs text-zinc-400">
+                <label className="inline-flex cursor-pointer items-center gap-2.5 text-xs font-bold text-[#27272A]">
                   <input
                     type="checkbox"
                     checked={dryRun}
                     onChange={(e) => setDryRun(e.target.checked)}
-                    className="h-4 w-4 rounded border-zinc-700 bg-zinc-900 accent-[#E11D48]"
+                    className="h-4 w-4 rounded border-2 border-[#111111] accent-[#FF5C77]"
                   />
                   Dry-run mode (placeholder WebP/MP3 — zero Azure billing)
                 </label>
 
                 {genError && (
-                  <div className="rounded-xl border border-[#E11D48]/40 bg-[#E11D48]/10 px-4 py-3 text-xs text-rose-200">
+                  <div className="nb-panel rounded-2xl bg-[#FFE4EA] px-4 py-3 text-xs font-bold text-[#9F1239]">
                     {genError}
                   </div>
                 )}
 
                 {activeJob && (
-                  <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-zinc-800 bg-[#0B0D12] px-4 py-3">
+                  <div className="nb-panel flex flex-wrap items-center justify-between gap-3 rounded-2xl bg-[#FFF6E9] px-4 py-3">
                     <div className="flex items-center gap-2.5 text-xs">
                       {activeJob.status.toUpperCase() === "COMPLETED" ? (
-                        <CheckCircle2 className="h-4 w-4 text-emerald-400" />
+                        <CheckCircle2 className="h-5 w-5 text-[#15803D]" strokeWidth={2.5} />
                       ) : activeJob.status.toUpperCase() === "FAILED" ? (
-                        <XCircle className="h-4 w-4 text-[#E11D48]" />
+                        <XCircle className="h-5 w-5 text-[#E11D48]" strokeWidth={2.5} />
                       ) : (
-                        <Loader2 className="h-4 w-4 animate-spin text-[#F59E0B]" />
+                        <Loader2 className="h-5 w-5 animate-spin text-[#B45309]" />
                       )}
                       <div>
-                        <p className="font-mono font-semibold text-zinc-200">
+                        <p className="font-mono font-extrabold text-[#111111]">
                           Job {activeJob.job_id.slice(0, 8)} ·{" "}
                           {activeJob.status.toUpperCase()}
                         </p>
-                        <p className="text-zinc-400">
+                        <p className="font-medium text-[#3F3F46]">
                           {activeJob.error_log || activeJob.stage}
                         </p>
                       </div>
@@ -450,10 +455,10 @@ export function AdminStudioClient({
                     {activeJob.slug && (
                       <Link
                         href={`/play/${activeJob.slug}?preview=true`}
-                        className="inline-flex items-center gap-1.5 rounded-lg border border-zinc-700 px-3 py-1.5 text-xs font-medium text-zinc-100 hover:border-zinc-500"
+                        className="nb-btn-sm inline-flex items-center gap-1.5 rounded-full bg-[#7CC4FF] px-3.5 py-1.5 text-xs font-bold text-[#111111]"
                       >
                         Preview Draft
-                        <ExternalLink className="h-3 w-3" />
+                        <ExternalLink className="h-3 w-3" strokeWidth={2.5} />
                       </Link>
                     )}
                   </div>
@@ -463,42 +468,42 @@ export function AdminStudioClient({
 
             {/* Stories Drafts & Library List */}
             <section className="space-y-4">
-              <div className="flex items-center justify-between border-b border-zinc-800/80 pb-3">
-                <h2 className="font-display text-xl font-bold text-white">
+              <div className="flex items-center justify-between border-b-[3px] border-[#111111] pb-3">
+                <h2 className="font-display text-2xl font-extrabold text-[#111111]">
                   Drafts & Story Library
                 </h2>
-                <span className="font-mono text-xs text-zinc-500">
+                <span className="nb-pill rounded-full bg-[#C4B5FD] px-3 py-0.5 font-mono text-xs font-bold text-[#111111]">
                   {stories.length} rows
                 </span>
               </div>
 
               {!supabaseConfigured && (
-                <div className="rounded-xl border border-[#F59E0B]/40 bg-[#F59E0B]/10 px-4 py-3 text-xs text-amber-200">
+                <div className="nb-panel rounded-2xl bg-[#FFF3B8] px-4 py-3 text-xs font-semibold text-[#111111]">
                   Supabase credentials are not configured yet. Add{" "}
-                  <code className="font-mono">NEXT_PUBLIC_SUPABASE_URL</code> and{" "}
-                  <code className="font-mono">SUPABASE_SERVICE_ROLE_KEY</code> in{" "}
-                  <code className="font-mono">.env.local</code>, then apply{" "}
-                  <code className="font-mono">001_initial_schema.sql</code> and{" "}
-                  <code className="font-mono">002_storage_bucket.sql</code>.
+                  <code className="font-mono font-bold">NEXT_PUBLIC_SUPABASE_URL</code> and{" "}
+                  <code className="font-mono font-bold">SUPABASE_SERVICE_ROLE_KEY</code> in{" "}
+                  <code className="font-mono font-bold">.env.local</code>, then apply{" "}
+                  <code className="font-mono font-bold">001_initial_schema.sql</code> and{" "}
+                  <code className="font-mono font-bold">002_storage_bucket.sql</code>.
                 </div>
               )}
 
               {listError && (
-                <div className="rounded-xl border border-[#E11D48]/40 bg-[#E11D48]/10 px-4 py-3 text-xs text-rose-200">
+                <div className="nb-panel rounded-2xl bg-[#FFE4EA] px-4 py-3 text-xs font-bold text-[#9F1239]">
                   {listError}
                 </div>
               )}
 
               {stories.length === 0 ? (
-                <div className="rounded-2xl border border-zinc-800/70 bg-[#11141C]/60 p-8 text-center text-sm text-zinc-400">
+                <div className="nb-card-sm rounded-3xl bg-white p-8 text-center text-sm font-medium text-[#3F3F46]">
                   No stories in Supabase yet. Run{" "}
-                  <code className="rounded bg-zinc-900 px-1.5 py-0.5 font-mono text-xs text-zinc-200">
+                  <code className="rounded-lg border-[1.5px] border-[#111111] bg-[#FFF3B8] px-2 py-0.5 font-mono text-xs font-bold text-[#111111]">
                     python factory/pipeline.py --premise &quot;Survive a haunted IKEA&quot;
                   </code>{" "}
                   or use the Generate form above.
                 </div>
               ) : (
-                <div className="grid gap-3">
+                <div className="grid gap-4">
                   {stories.map((story) => {
                     const badge = normalizeStatusBadge(story.status);
                     const isLive = badge.label === "LIVE";
@@ -507,17 +512,17 @@ export function AdminStudioClient({
                     return (
                       <div
                         key={story.id}
-                        className="flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-zinc-800 bg-[#11141C] p-4"
+                        className="nb-card-sm flex flex-wrap items-center justify-between gap-4 rounded-3xl bg-white p-4 sm:p-5"
                       >
                         <div className="flex min-w-0 items-center gap-4">
                           {story.thumbnail_url ? (
                             <img
                               src={story.thumbnail_url}
                               alt={story.title}
-                              className="h-14 w-24 shrink-0 rounded-lg border border-zinc-800 object-cover"
+                              className="h-14 w-24 shrink-0 rounded-2xl border-[2.5px] border-[#111111] object-cover"
                             />
                           ) : (
-                            <div className="flex h-14 w-24 shrink-0 items-center justify-center rounded-lg border border-zinc-800 bg-[#0B0D12] font-mono text-[10px] text-zinc-600">
+                            <div className="flex h-14 w-24 shrink-0 items-center justify-center rounded-2xl border-[2.5px] border-[#111111] bg-[#FFF6E9] font-mono text-[10px] font-bold text-[#525252]">
                               NO ART
                             </div>
                           )}
@@ -525,31 +530,31 @@ export function AdminStudioClient({
                           <div className="min-w-0 space-y-1">
                             <div className="flex flex-wrap items-center gap-2">
                               <span
-                                className={`rounded-full border px-2 py-0.5 font-mono text-[10px] font-semibold uppercase ${badge.className}`}
+                                className={`nb-pill rounded-full px-2.5 py-0.5 font-mono text-[10px] font-bold uppercase ${badge.className}`}
                               >
                                 {badge.label}
                               </span>
-                              <span className="truncate font-display text-base font-bold text-white">
+                              <span className="truncate font-display text-lg font-extrabold text-[#111111]">
                                 {story.title}
                               </span>
                             </div>
-                            <p className="truncate text-xs text-zinc-400">
+                            <p className="truncate text-xs font-medium text-[#3F3F46]">
                               {story.premise}
                             </p>
-                            <p className="font-mono text-[10px] text-zinc-500">
+                            <p className="font-mono text-[11px] font-bold text-[#525252]">
                               /{story.slug} · {story.play_count} plays
                               {story.publish_date ? ` · ${story.publish_date}` : ""}
                             </p>
                           </div>
                         </div>
 
-                        <div className="flex flex-wrap items-center gap-2">
+                        <div className="flex flex-wrap items-center gap-2.5">
                           <Link
                             href={`/play/${story.slug}?preview=true`}
-                            className="inline-flex items-center gap-1.5 rounded-lg border border-zinc-700 bg-zinc-900 px-3 py-1.5 text-xs font-medium text-zinc-200 transition hover:border-zinc-500 hover:text-white"
+                            className="nb-btn-sm inline-flex items-center gap-1.5 rounded-full bg-white px-3.5 py-1.5 text-xs font-bold text-[#111111] hover:bg-[#7CC4FF]"
                           >
                             Preview
-                            <ExternalLink className="h-3 w-3" />
+                            <ExternalLink className="h-3 w-3" strokeWidth={2.5} />
                           </Link>
 
                           {!isLive && (
@@ -557,12 +562,12 @@ export function AdminStudioClient({
                               type="button"
                               disabled={busy}
                               onClick={() => void handlePublish(story.id)}
-                              className="inline-flex items-center gap-1.5 rounded-lg bg-emerald-500 px-3.5 py-1.5 text-xs font-bold text-zinc-950 transition hover:bg-emerald-400 disabled:opacity-50"
+                              className="nb-btn-sm inline-flex items-center gap-1.5 rounded-full bg-[#4ADE80] px-4 py-1.5 text-xs font-extrabold text-[#111111] disabled:opacity-50"
                             >
                               {busy ? (
                                 <Loader2 className="h-3 w-3 animate-spin" />
                               ) : (
-                                <Rocket className="h-3 w-3" />
+                                <Rocket className="h-3 w-3" strokeWidth={2.5} />
                               )}
                               Publish Today
                             </button>
@@ -573,10 +578,11 @@ export function AdminStudioClient({
                               type="button"
                               disabled={busy}
                               onClick={() => void handleArchive(story.id)}
-                              className="inline-flex items-center gap-1 rounded-lg border border-zinc-800 px-2.5 py-1.5 text-xs text-zinc-400 transition hover:border-zinc-600 hover:text-zinc-200 disabled:opacity-50"
+                              className="nb-btn-sm inline-flex items-center justify-center rounded-full bg-[#FFF6E9] p-2 text-[#111111] hover:bg-[#FFE4EA] disabled:opacity-50"
                               title="Archive story"
+                              aria-label="Archive story"
                             >
-                              <Archive className="h-3.5 w-3.5" />
+                              <Archive className="h-3.5 w-3.5" strokeWidth={2.5} />
                             </button>
                           )}
                         </div>
@@ -589,38 +595,40 @@ export function AdminStudioClient({
 
             {/* Recent Generation Jobs */}
             <section className="space-y-4">
-              <div className="flex items-center gap-2 border-b border-zinc-800/80 pb-3">
-                <Terminal className="h-4 w-4 text-zinc-400" />
-                <h2 className="font-display text-xl font-bold text-white">
+              <div className="flex items-center gap-2 border-b-[3px] border-[#111111] pb-3">
+                <Terminal className="h-5 w-5 text-[#111111]" strokeWidth={2.5} />
+                <h2 className="font-display text-2xl font-extrabold text-[#111111]">
                   Recent Factory Jobs
                 </h2>
               </div>
 
               {jobs.length === 0 ? (
-                <p className="text-xs text-zinc-500">No generation jobs logged yet.</p>
+                <p className="text-sm font-medium text-[#525252]">
+                  No generation jobs logged yet.
+                </p>
               ) : (
-                <div className="space-y-2">
+                <div className="space-y-2.5">
                   {jobs.map((job) => (
                     <div
                       key={job.id}
-                      className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-zinc-800/80 bg-[#11141C] px-4 py-3 text-xs"
+                      className="nb-panel flex flex-wrap items-center justify-between gap-3 rounded-2xl bg-white px-4 py-3.5 text-xs"
                     >
                       <div className="min-w-0">
-                        <p className="truncate font-medium text-zinc-100">
+                        <p className="truncate font-bold text-[#111111]">
                           {job.seed_prompt}
                         </p>
                         {job.error_log && (
-                          <p className="truncate font-mono text-[11px] text-rose-400">
+                          <p className="truncate font-mono text-[11px] font-semibold text-[#B91C1C]">
                             {job.error_log}
                           </p>
                         )}
                       </div>
-                      <div className="flex items-center gap-2.5 font-mono">
-                        <span className="text-zinc-400">
+                      <div className="flex items-center gap-2.5 font-mono font-bold">
+                        <span className="text-[#525252]">
                           ${Number(job.cost_usd || 0).toFixed(4)}
                         </span>
                         <span
-                          className={`rounded-full border px-2 py-0.5 text-[10px] font-semibold uppercase ${jobStatusBadge(
+                          className={`nb-pill rounded-full px-2.5 py-0.5 text-[10px] uppercase ${jobStatusBadge(
                             job.status
                           )}`}
                         >

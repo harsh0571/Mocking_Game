@@ -1,24 +1,31 @@
 import type { Metadata } from "next";
-import { Inter, JetBrains_Mono, Space_Grotesk } from "next/font/google";
+import {
+  Bricolage_Grotesque,
+  JetBrains_Mono,
+  Plus_Jakarta_Sans,
+} from "next/font/google";
 import "./globals.css";
 
-const inter = Inter({
+const bricolageGrotesque = Bricolage_Grotesque({
   subsets: ["latin"],
-  variable: "--font-inter",
+  weight: ["500", "600", "700", "800"],
+  variable: "--font-bricolage",
 });
 
-const spaceGrotesk = Space_Grotesk({
+const plusJakartaSans = Plus_Jakarta_Sans({
   subsets: ["latin"],
-  variable: "--font-space-grotesk",
+  weight: ["400", "500", "600", "700", "800"],
+  variable: "--font-jakarta",
 });
 
 const jetbrainsMono = JetBrains_Mono({
   subsets: ["latin"],
+  weight: ["500", "600", "700"],
   variable: "--font-jetbrains-mono",
 });
 
 export const metadata: Metadata = {
-  title: "AUTOPSY // Daily Interactive Roast Story Game",
+  title: "AUTOPSY — Daily Roast Story Game",
   description:
     "One cynical story a day. Eight seconds to panic. Sabotaged choices, brutal narrator roasts, and a shareable Psychological Autopsy.",
 };
@@ -31,9 +38,9 @@ export default function RootLayout({
   return (
     <html
       lang="en"
-      className={`${inter.variable} ${spaceGrotesk.variable} ${jetbrainsMono.variable}`}
+      className={`${plusJakartaSans.variable} ${bricolageGrotesque.variable} ${jetbrainsMono.variable}`}
     >
-      <body className="min-h-screen bg-[#0B0D12] text-zinc-100 antialiased selection:bg-[#E11D48]/35 selection:text-rose-100">
+      <body className="nb-canvas min-h-screen overflow-x-clip text-[#111111] antialiased selection:bg-[#FFD93D] selection:text-[#111111]">
         {children}
       </body>
     </html>

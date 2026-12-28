@@ -20,6 +20,31 @@ SabotageType = Literal[
 PlayerArchetype = Literal["coward", "narcissist", "chaos", "martyr", "schemer"]
 StoryDifficulty = Literal["mild", "sharp", "brutal"]
 NarratorMood = Literal["smug", "alarmed", "disappointed", "manic", "clinical"]
+DragonHDEmotion = Literal[
+    "angry",
+    "frustrated",
+    "shouting",
+    "disbelief",
+    "sarcastic",
+    "amused",
+    "annoyed",
+    "anxious",
+    "calm",
+    "confident",
+    "curious",
+    "defeated",
+    "ecstatic",
+    "excited",
+    "friendly",
+    "sad",
+    "whispering",
+    "urgent",
+    "smug",
+    "alarmed",
+    "disappointed",
+    "manic",
+    "clinical",
+]
 SvgMotif = Literal["vault", "elevator", "livestream"]
 StoryStatus = Literal["DRAFT", "LIVE", "ARCHIVED"]
 
@@ -46,6 +71,10 @@ class CompiledChoice(BaseModel):
     sfx: SfxKey
     roast_title: str = Field(max_length=60)
     roast_text: str = Field(description="Sharp 1-2 sentence spoken roast")
+    voice_emotion: Optional[DragonHDEmotion] = Field(
+        default=None,
+        description="Optional Dragon HD emotion style for delivering this roast",
+    )
     consequence_snippet: str = Field(description="Foldback bridge into the next scene")
     crowd_seed_count: int = Field(ge=40, le=900)
 
@@ -62,6 +91,10 @@ class CompiledTimeoutOutcome(BaseModel):
     roast_text: str = Field(
         description="Deadpan 1-2 sentence roast mocking their inability to click in time"
     )
+    voice_emotion: Optional[DragonHDEmotion] = Field(
+        default="annoyed",
+        description="Optional Dragon HD emotion style for delivering the timeout roast",
+    )
     consequence_snippet: str
     crowd_seed_count: int = Field(ge=60, le=320)
 
@@ -77,6 +110,10 @@ class CompiledScene(BaseModel):
     location: str = Field(max_length=80)
     timestamp_label: str = Field(max_length=48)
     narrator_mood: NarratorMood
+    voice_emotion: Optional[DragonHDEmotion] = Field(
+        default=None,
+        description="Optional Dragon HD emotion style for the scene narration",
+    )
     narration_text: str = Field(
         description="2-3 punchy dark-comedy sentences read aloud by the narrator"
     )
@@ -112,6 +149,10 @@ class CompiledEndingCard(BaseModel):
     fatal_flaw: str
     prescription: str
     roast_quote: str
+    voice_emotion: Optional[DragonHDEmotion] = Field(
+        default="confident",
+        description="Optional Dragon HD emotion style for the ending verdict",
+    )
     accent_color: str
     image_prompt: str = Field(
         description="Concrete visual description for ending card artwork (no text/UI)"
@@ -192,6 +233,7 @@ class HydratedChoice(BaseModel):
     roastResponse: str
     consequenceSnippet: str
     roastAudioUrl: Optional[str] = None
+    voiceEmotion: Optional[str] = None
     crowdSeedCount: int
     nextSceneId: Optional[str] = None
 
@@ -209,6 +251,7 @@ class HydratedTimeoutOutcome(BaseModel):
     consequenceSnippet: str
     traits: dict[str, int]
     roastAudioUrl: Optional[str] = None
+    voiceEmotion: Optional[str] = None
 
 
 class HydratedScene(BaseModel):
@@ -221,6 +264,8 @@ class HydratedScene(BaseModel):
     imageUrl: Optional[str] = None
     audioUrl: Optional[str] = None
     narration_audio_url: Optional[str] = None
+    options_audio_url: Optional[str] = None
+    voiceEmotion: Optional[str] = None
     visualTheme: SceneVisualTheme
     narration: list[str]
     prompt: str
@@ -291,7 +336,7 @@ class GenerateJobRequest(BaseModel):
     job_id: Optional[str] = None
     dry_run: bool = False
     skip_upload: bool = False
-    image_concurrency: int = Field(default=3, ge=1, le=6)
+    image_concurrency: int = Field(default=1, ge=1, le=6)
     audio_concurrency: int = Field(default=6, ge=1, le=12)
 
 

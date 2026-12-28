@@ -1,0 +1,934 @@
+{
+  "id": "bbe12b32-ab38-45b0-8ed0-0a31d997e75f",
+  "slug": "screen-share-self-own-promotion-review",
+  "episodeNumber": 3,
+  "title": "The Notes App That Ended Your Promotion",
+  "tagline": "Your private rankings are now a company-wide exhibit.",
+  "synopsis": "You accidentally screen-shared your private Notes app ranking your coworkers and your CEO's bad ideas during your live promotion review — and HR already hit Record.",
+  "publishDate": "2026-12-26",
+  "status": "published",
+  "difficulty": "brutal",
+  "estimatedSeconds": 180,
+  "narratorPersona": "A deadpan late-night roast host with therapist-grade precision. Calm, surgical, and merciless about hypocrisy, cowardice, and status games.",
+  "narratorVoice": "en-US-Andrew:DragonHDOmniLatestNeural",
+  "contentWarning": "16+ adult satire with sharp language, corporate humiliation, betrayal, and ruthless social fallout. No graphic violence, no self-harm, no hate speech.",
+  "coverImageUrl": "/assets/screen-share-self-own-promotion-review/scene-1.webp",
+  "entrySceneId": "scene-1",
+  "scenes": [
+    {
+      "id": "scene-1",
+      "sceneNumber": 1,
+      "title": "The Docking Cable of Doom",
+      "location": "glass conference room, top floor",
+      "timestampLabel": "10:02 a.m.",
+      "narratorMood": "clinical",
+      "imageUrl": "/assets/screen-share-self-own-promotion-review/scene-1.webp",
+      "audioUrl": "/assets/screen-share-self-own-promotion-review/scene-1-narration.mp3",
+      "narration_audio_url": "/assets/screen-share-self-own-promotion-review/scene-1-narration.mp3",
+      "options_audio_url": "/assets/screen-share-self-own-promotion-review/scene-1-options.mp3",
+      "voiceEmotion": "curious",
+      "visualTheme": {
+        "gradientFrom": "#0B0D12",
+        "gradientVia": "#241219",
+        "gradientTo": "#0B0D12",
+        "accentHex": "#E11D48",
+        "svgMotif": "vault",
+        "captionTag": "SCENE 01 · GLASS CONFERENCE ROOM, T"
+      },
+      "narration": [
+        "You connect your laptop to the room display and call it professionalism. The screen obeys, because technology enjoys watching confident people drown in public. Then your Notes app opens, and your coworkers learn they were never colleagues to you. They were a spreadsheet with feelings."
+      ],
+      "prompt": "Do you minimize the window, apologize, or blame the projector?",
+      "timerSeconds": 8,
+      "timer_seconds": 8,
+      "ui_sabotage": "none",
+      "heckle_toast": "Your private diary just got promoted to evidence.",
+      "choices": [
+        {
+          "id": "s1-a",
+          "label": "Apologize and call it a formatting error",
+          "subtext": "Try to make contempt sound like a typo.",
+          "archetype": "coward",
+          "flaw": "cowardly",
+          "flaw_tag": "cowardly",
+          "sfx": "exasperated_sigh",
+          "flaw_delta": {
+            "cowardly": 25
+          },
+          "sabotage": {
+            "type": "none"
+          },
+          "traits": {
+            "survival": 20,
+            "morality": -15,
+            "panic": 10
+          },
+          "roastTitle": "The Typo Defense",
+          "roastResponse": "You want mercy for a mistake that had opinions. That is not accountability. That is a man begging a fire alarm to identify as a candle.",
+          "consequenceSnippet": "HR asks you to explain the document before the room asks for copies.",
+          "roastAudioUrl": "/assets/screen-share-self-own-promotion-review/scene-1-s1-a.mp3",
+          "voiceEmotion": "annoyed",
+          "crowdSeedCount": 216,
+          "nextSceneId": "scene-2"
+        },
+        {
+          "id": "s1-b",
+          "label": "Blame the projector and keep talking",
+          "subtext": "Attack the hardware. It can’t defend itself.",
+          "archetype": "martyr",
+          "flaw": "reckless",
+          "flaw_tag": "reckless",
+          "sfx": "dramatic_sting",
+          "flaw_delta": {
+            "reckless": 25
+          },
+          "sabotage": {
+            "type": "none"
+          },
+          "traits": {
+            "survival": -5,
+            "ego": 15,
+            "panic": 10
+          },
+          "roastTitle": "Projector Scapegoat",
+          "roastResponse": "You are trying to pin your personality on a cable. The room can smell the panic, and it smells like a man who would sue gravity if he could.",
+          "consequenceSnippet": "The display refreshes and exposes the full list instead of saving you.",
+          "roastAudioUrl": "/assets/screen-share-self-own-promotion-review/scene-1-s1-b.mp3",
+          "voiceEmotion": "confident",
+          "crowdSeedCount": 242,
+          "nextSceneId": "scene-2"
+        },
+        {
+          "id": "s1-c",
+          "label": "Laugh and say it was an internal audit",
+          "subtext": "Rename humiliation and hope nobody reads.",
+          "archetype": "chaos",
+          "flaw": "chaotic",
+          "flaw_tag": "chaotic",
+          "sfx": "crowd_boo",
+          "flaw_delta": {
+            "chaotic": 25
+          },
+          "sabotage": {
+            "type": "none"
+          },
+          "traits": {
+            "delusion": 20,
+            "ego": 10,
+            "morality": -15
+          },
+          "roastTitle": "Admin Theater",
+          "roastResponse": "You are improvising dignity with the same energy a raccoon uses to open a trash bin. Nobody believes you invented a corporate audit in a meeting that already has your notes tab open.",
+          "consequenceSnippet": "Someone in the back starts reading the bullets out loud.",
+          "roastAudioUrl": "/assets/screen-share-self-own-promotion-review/scene-1-s1-c.mp3",
+          "voiceEmotion": "amused",
+          "crowdSeedCount": 188,
+          "nextSceneId": "scene-2"
+        }
+      ],
+      "timeoutOutcome": {
+        "id": "HIDDEN_TIMEOUT",
+        "fallbackChoiceId": "s1-a",
+        "flaw": "paralyzed",
+        "flaw_tag": "paralyzed",
+        "sfx": "exasperated_sigh",
+        "flaw_delta": {
+          "paralyzed": 35
+        },
+        "crowdSeedCount": 203,
+        "roastTitle": "Frozen Cursor Syndrome",
+        "roastResponse": "You did not choose silence. Silence chose you and filed the paperwork. The room watches you buffer like a cheap streaming app with a panic disorder.",
+        "consequenceSnippet": "The Notes app stays on screen long enough to become a team-building exercise.",
+        "traits": {
+          "panic": 25,
+          "survival": -10,
+          "delusion": 10
+        },
+        "roastAudioUrl": "/assets/screen-share-self-own-promotion-review/scene-1-HIDDEN_TIMEOUT.mp3",
+        "voiceEmotion": "defeated"
+      }
+    },
+    {
+      "id": "scene-2",
+      "sceneNumber": 2,
+      "title": "The Rankings Are Read Aloud",
+      "location": "same conference room, now hostile",
+      "timestampLabel": "10:03 a.m.",
+      "narratorMood": "alarmed",
+      "imageUrl": "/assets/screen-share-self-own-promotion-review/scene-2.webp",
+      "audioUrl": "/assets/screen-share-self-own-promotion-review/scene-2-narration.mp3",
+      "narration_audio_url": "/assets/screen-share-self-own-promotion-review/scene-2-narration.mp3",
+      "options_audio_url": "/assets/screen-share-self-own-promotion-review/scene-2-options.mp3",
+      "voiceEmotion": "anxious",
+      "visualTheme": {
+        "gradientFrom": "#0B0D12",
+        "gradientVia": "#1C1626",
+        "gradientTo": "#0B0D12",
+        "accentHex": "#F59E0B",
+        "svgMotif": "elevator",
+        "captionTag": "SCENE 02 · SAME CONFERENCE ROOM, NO"
+      },
+      "narration": [
+        "Your coworker has found the list. You ranked people by usefulness, charisma, and how replaceable they looked under fluorescent lighting. HR is already recording, which means your legacy now has a witness and a timestamp."
+      ],
+      "prompt": "Do you snatch the laptop, deny the list, or call it private reflection?",
+      "timerSeconds": 8,
+      "timer_seconds": 8,
+      "ui_sabotage": "dodge_button",
+      "heckle_toast": "HR loves a clean transcript and a dirty conscience.",
+      "choices": [
+        {
+          "id": "s2-a",
+          "label": "Snatch the laptop and close it",
+          "subtext": "Physical panic. The oldest management style.",
+          "archetype": "coward",
+          "flaw": "cowardly",
+          "flaw_tag": "cowardly",
+          "sfx": "record_scratch",
+          "flaw_delta": {
+            "cowardly": 25
+          },
+          "sabotage": {
+            "type": "none"
+          },
+          "traits": {
+            "survival": 20,
+            "morality": -15,
+            "panic": 10
+          },
+          "roastTitle": "Laptop Wrestling",
+          "roastResponse": "You think closing the lid closes the issue. That is adorable. You are trying to trap a confession in a shell like a frightened crab with a performance review.",
+          "consequenceSnippet": "The HDMI disconnects, but the room has already heard enough.",
+          "roastAudioUrl": "/assets/screen-share-self-own-promotion-review/scene-2-s2-a.mp3",
+          "voiceEmotion": "annoyed",
+          "crowdSeedCount": 234,
+          "nextSceneId": "scene-3"
+        },
+        {
+          "id": "s2-b",
+          "label": "Deny the list is real",
+          "subtext": "Lie directly into a live recording.",
+          "archetype": "martyr",
+          "flaw": "reckless",
+          "flaw_tag": "reckless",
+          "sfx": "dramatic_sting",
+          "flaw_delta": {
+            "reckless": 25
+          },
+          "sabotage": {
+            "type": "none"
+          },
+          "traits": {
+            "survival": -5,
+            "ego": 15,
+            "panic": 10
+          },
+          "roastTitle": "Alternate Reality Management",
+          "roastResponse": "You are standing inside the evidence and calling it fiction. That takes a rare kind of confidence. The kind usually found in people who get escorted out before lunch.",
+          "consequenceSnippet": "A teammate opens the file history and your denial expires instantly.",
+          "roastAudioUrl": "/assets/screen-share-self-own-promotion-review/scene-2-s2-b.mp3",
+          "voiceEmotion": "urgent",
+          "crowdSeedCount": 267,
+          "nextSceneId": "scene-3"
+        },
+        {
+          "id": "s2-c",
+          "label": "Call it private reflection and keep calm",
+          "subtext": "Therapy-speak as a smoke grenade.",
+          "archetype": "chaos",
+          "flaw": "chaotic",
+          "flaw_tag": "chaotic",
+          "sfx": "crowd_boo",
+          "flaw_delta": {
+            "chaotic": 25
+          },
+          "sabotage": {
+            "type": "none"
+          },
+          "traits": {
+            "delusion": 20,
+            "ego": 10,
+            "morality": -15
+          },
+          "roastTitle": "Wellness Language, Rotting Core",
+          "roastResponse": "You are dressing contempt in mindfulness language and hoping it grows a conscience. It won’t. You sound like a fraud who discovered adjectives and mistook them for ethics.",
+          "consequenceSnippet": "The CEO asks which part of 'replaceable' was reflective.",
+          "roastAudioUrl": "/assets/screen-share-self-own-promotion-review/scene-2-s2-c.mp3",
+          "voiceEmotion": "amused",
+          "crowdSeedCount": 199,
+          "nextSceneId": "scene-3"
+        }
+      ],
+      "timeoutOutcome": {
+        "id": "HIDDEN_TIMEOUT",
+        "fallbackChoiceId": "s2-a",
+        "flaw": "paralyzed",
+        "flaw_tag": "paralyzed",
+        "sfx": "exasperated_sigh",
+        "flaw_delta": {
+          "paralyzed": 35
+        },
+        "crowdSeedCount": 211,
+        "roastTitle": "The Stare-Down Strategy",
+        "roastResponse": "You froze so hard the room started organizing around your absence. That is not composure. That is a man being slowly converted into office furniture.",
+        "consequenceSnippet": "HR notes your silence as a non-response and keeps recording.",
+        "traits": {
+          "panic": 25,
+          "survival": -10,
+          "delusion": 10
+        },
+        "roastAudioUrl": "/assets/screen-share-self-own-promotion-review/scene-2-HIDDEN_TIMEOUT.mp3",
+        "voiceEmotion": "defeated"
+      }
+    },
+    {
+      "id": "scene-3",
+      "sceneNumber": 3,
+      "title": "The CEO's Bad Ideas, Now Public",
+      "location": "boardroom overflow, phones out",
+      "timestampLabel": "10:05 a.m.",
+      "narratorMood": "disappointed",
+      "imageUrl": "/assets/screen-share-self-own-promotion-review/scene-3.webp",
+      "audioUrl": "/assets/screen-share-self-own-promotion-review/scene-3-narration.mp3",
+      "narration_audio_url": "/assets/screen-share-self-own-promotion-review/scene-3-narration.mp3",
+      "options_audio_url": "/assets/screen-share-self-own-promotion-review/scene-3-options.mp3",
+      "voiceEmotion": "confident",
+      "visualTheme": {
+        "gradientFrom": "#0B0D12",
+        "gradientVia": "#101A28",
+        "gradientTo": "#0B0D12",
+        "accentHex": "#38BDF8",
+        "svgMotif": "livestream",
+        "captionTag": "SCENE 03 · BOARDROOM OVERFLOW, PHON"
+      },
+      "narration": [
+        "Someone scrolls to the section titled 'CEO Ideas I Would Not Trust Near Electricity.' You once thought that line was private, sharp, maybe even clever. Now it is public enough to qualify as a shareholder concern."
+      ],
+      "prompt": "Do you grovel, double down, or throw the Notes app under the bus?",
+      "timerSeconds": 8,
+      "timer_seconds": 8,
+      "ui_sabotage": "shrink_timer",
+      "shrink_timer_banner": "SECONDS ARE SHRINKING FASTER THAN YOUR CAREER.",
+      "heckle_toast": "Your opinion had a password. The password was stupidity.",
+      "choices": [
+        {
+          "id": "s3-a",
+          "label": "Grovel and praise the CEO",
+          "subtext": "A last-minute tribute to your own survival.",
+          "archetype": "coward",
+          "flaw": "cowardly",
+          "flaw_tag": "cowardly",
+          "sfx": "exasperated_sigh",
+          "flaw_delta": {
+            "cowardly": 25
+          },
+          "sabotage": {
+            "type": "none"
+          },
+          "traits": {
+            "survival": 20,
+            "morality": -15,
+            "panic": 10
+          },
+          "roastTitle": "Emergency Worship",
+          "roastResponse": "You are trying to retcon contempt into admiration because the ceiling suddenly got expensive. That is not loyalty. That is a man licking the boot he tripped over.",
+          "consequenceSnippet": "The CEO smiles like someone who just found leverage in your mouth.",
+          "roastAudioUrl": "/assets/screen-share-self-own-promotion-review/scene-3-s3-a.mp3",
+          "voiceEmotion": "annoyed",
+          "crowdSeedCount": 221,
+          "nextSceneId": "scene-4"
+        },
+        {
+          "id": "s3-b",
+          "label": "Double down on every ranking",
+          "subtext": "Die on the hill you built from notes.",
+          "archetype": "martyr",
+          "flaw": "reckless",
+          "flaw_tag": "reckless",
+          "sfx": "dramatic_sting",
+          "flaw_delta": {
+            "reckless": 25
+          },
+          "sabotage": {
+            "type": "none"
+          },
+          "traits": {
+            "survival": -5,
+            "ego": 15,
+            "panic": 10
+          },
+          "roastTitle": "Professional Suicide Note",
+          "roastResponse": "You have mistaken bluntness for courage and a group chat for a moral compass. The room is watching a man choose unemployment with the confidence of a keynote speaker.",
+          "consequenceSnippet": "The CEO asks HR to preserve the recording for legal review.",
+          "roastAudioUrl": "/assets/screen-share-self-own-promotion-review/scene-3-s3-b.mp3",
+          "voiceEmotion": "urgent",
+          "crowdSeedCount": 259,
+          "nextSceneId": "scene-4"
+        },
+        {
+          "id": "s3-c",
+          "label": "Blame the Notes app and your fingerprint",
+          "subtext": "Share the guilt with software.",
+          "archetype": "chaos",
+          "flaw": "chaotic",
+          "flaw_tag": "chaotic",
+          "sfx": "record_scratch",
+          "flaw_delta": {
+            "chaotic": 25
+          },
+          "sabotage": {
+            "type": "none"
+          },
+          "traits": {
+            "delusion": 20,
+            "ego": 10,
+            "morality": -15
+          },
+          "roastTitle": "Digital Possession Ritual",
+          "roastResponse": "You are acting like an app developed the judgment to rank your peers. That is a stunning defense. It makes you sound less like a professional and more like a man arguing with a mirror.",
+          "consequenceSnippet": "IT points out the file was edited five times by your hand.",
+          "roastAudioUrl": "/assets/screen-share-self-own-promotion-review/scene-3-s3-c.mp3",
+          "voiceEmotion": "amused",
+          "crowdSeedCount": 194,
+          "nextSceneId": "scene-4"
+        }
+      ],
+      "timeoutOutcome": {
+        "id": "HIDDEN_TIMEOUT",
+        "fallbackChoiceId": "s3-a",
+        "flaw": "paralyzed",
+        "flaw_tag": "paralyzed",
+        "sfx": "exasperated_sigh",
+        "flaw_delta": {
+          "paralyzed": 35
+        },
+        "crowdSeedCount": 208,
+        "roastTitle": "Statue in a Suit",
+        "roastResponse": "You are still deciding whether to breathe, and the meeting is not waiting for your inner journey. Your silence is doing more damage than your notes ever could.",
+        "consequenceSnippet": "The room fills the silence with its own conclusions.",
+        "traits": {
+          "panic": 25,
+          "survival": -10,
+          "delusion": 10
+        },
+        "roastAudioUrl": "/assets/screen-share-self-own-promotion-review/scene-3-HIDDEN_TIMEOUT.mp3",
+        "voiceEmotion": "defeated"
+      }
+    },
+    {
+      "id": "scene-4",
+      "sceneNumber": 4,
+      "title": "HR Hits Record",
+      "location": "HR office, tiny and overlit",
+      "timestampLabel": "10:07 a.m.",
+      "narratorMood": "clinical",
+      "imageUrl": "/assets/screen-share-self-own-promotion-review/scene-4.webp",
+      "audioUrl": "/assets/screen-share-self-own-promotion-review/scene-4-narration.mp3",
+      "narration_audio_url": "/assets/screen-share-self-own-promotion-review/scene-4-narration.mp3",
+      "options_audio_url": "/assets/screen-share-self-own-promotion-review/scene-4-options.mp3",
+      "voiceEmotion": "whispering",
+      "visualTheme": {
+        "gradientFrom": "#0B0D12",
+        "gradientVia": "#241219",
+        "gradientTo": "#0B0D12",
+        "accentHex": "#E11D48",
+        "svgMotif": "vault",
+        "captionTag": "SCENE 04 · HR OFFICE, TINY AND OVER"
+      },
+      "narration": [
+        "HR sits you down in a room designed to make grown adults feel like unpaid interns. The red recording light is on, patient and merciless. They ask whether you understand the impact of your comments, which is corporate for 'Do you still have a career.'"
+      ],
+      "prompt": "Do you call it a bad joke, a venting session, or an honest assessment?",
+      "timerSeconds": 8,
+      "timer_seconds": 8,
+      "ui_sabotage": "none",
+      "heckle_toast": "Your performance review now has an audience and a transcript.",
+      "choices": [
+        {
+          "id": "s4-a",
+          "label": "Call it a bad joke",
+          "subtext": "Comedy as a legal strategy.",
+          "archetype": "coward",
+          "flaw": "cowardly",
+          "flaw_tag": "cowardly",
+          "sfx": "exasperated_sigh",
+          "flaw_delta": {
+            "cowardly": 25
+          },
+          "sabotage": {
+            "type": "none"
+          },
+          "traits": {
+            "survival": 20,
+            "morality": -15,
+            "panic": 10
+          },
+          "roastTitle": "The Humor Shield",
+          "roastResponse": "You are trying to hide beneath the oldest coward’s blanket in the office. If it was a joke, it had a punchline. What you wrote had a hierarchy.",
+          "consequenceSnippet": "HR asks you to explain why the joke had a ranking system.",
+          "roastAudioUrl": "/assets/screen-share-self-own-promotion-review/scene-4-s4-a.mp3",
+          "voiceEmotion": "annoyed",
+          "crowdSeedCount": 217,
+          "nextSceneId": "scene-5"
+        },
+        {
+          "id": "s4-b",
+          "label": "Say you were just venting",
+          "subtext": "Stress, but make it everyone else’s problem.",
+          "archetype": "martyr",
+          "flaw": "reckless",
+          "flaw_tag": "reckless",
+          "sfx": "dramatic_sting",
+          "flaw_delta": {
+            "reckless": 25
+          },
+          "sabotage": {
+            "type": "none"
+          },
+          "traits": {
+            "survival": -5,
+            "ego": 15,
+            "panic": 10
+          },
+          "roastTitle": "Venting With Collateral Damage",
+          "roastResponse": "You are calling it pressure release because 'I meant it' sounds worse in writing. That is not coping. That is a gasoline apology in a room with carpet.",
+          "consequenceSnippet": "HR flags the recording and asks for names, dates, and motives.",
+          "roastAudioUrl": "/assets/screen-share-self-own-promotion-review/scene-4-s4-b.mp3",
+          "voiceEmotion": "urgent",
+          "crowdSeedCount": 246,
+          "nextSceneId": "scene-5"
+        },
+        {
+          "id": "s4-c",
+          "label": "Insist it was honest feedback",
+          "subtext": "Truth, but only the kind that flatters you.",
+          "archetype": "chaos",
+          "flaw": "chaotic",
+          "flaw_tag": "chaotic",
+          "sfx": "crowd_boo",
+          "flaw_delta": {
+            "chaotic": 25
+          },
+          "sabotage": {
+            "type": "none"
+          },
+          "traits": {
+            "delusion": 20,
+            "ego": 10,
+            "morality": -15
+          },
+          "roastTitle": "Honesty With Bad Manners",
+          "roastResponse": "You want credit for honesty after dressing contempt in manager language. You did not offer feedback. You performed a tiny, bitter monarchy with bullet points.",
+          "consequenceSnippet": "HR writes down 'self-awareness inconsistent with evidence.'",
+          "roastAudioUrl": "/assets/screen-share-self-own-promotion-review/scene-4-s4-c.mp3",
+          "voiceEmotion": "amused",
+          "crowdSeedCount": 201,
+          "nextSceneId": "scene-5"
+        }
+      ],
+      "timeoutOutcome": {
+        "id": "HIDDEN_TIMEOUT",
+        "fallbackChoiceId": "s4-a",
+        "flaw": "paralyzed",
+        "flaw_tag": "paralyzed",
+        "sfx": "exasperated_sigh",
+        "flaw_delta": {
+          "paralyzed": 35
+        },
+        "crowdSeedCount": 214,
+        "roastTitle": "Mute Button Personality",
+        "roastResponse": "You are waiting for a safer version of the truth to appear. It won’t. The room is recording the exact shape of your panic, and it looks expensive.",
+        "consequenceSnippet": "HR moves on because your silence is already an answer.",
+        "traits": {
+          "panic": 25,
+          "survival": -10,
+          "delusion": 10
+        },
+        "roastAudioUrl": "/assets/screen-share-self-own-promotion-review/scene-4-HIDDEN_TIMEOUT.mp3",
+        "voiceEmotion": "defeated"
+      }
+    },
+    {
+      "id": "scene-5",
+      "sceneNumber": 5,
+      "title": "The Promotion Review Collapses",
+      "location": "same room, now a tribunal",
+      "timestampLabel": "10:10 a.m.",
+      "narratorMood": "alarmed",
+      "imageUrl": "/assets/screen-share-self-own-promotion-review/scene-5.webp",
+      "audioUrl": "/assets/screen-share-self-own-promotion-review/scene-5-narration.mp3",
+      "narration_audio_url": "/assets/screen-share-self-own-promotion-review/scene-5-narration.mp3",
+      "options_audio_url": "/assets/screen-share-self-own-promotion-review/scene-5-options.mp3",
+      "voiceEmotion": "annoyed",
+      "visualTheme": {
+        "gradientFrom": "#0B0D12",
+        "gradientVia": "#1C1626",
+        "gradientTo": "#0B0D12",
+        "accentHex": "#F59E0B",
+        "svgMotif": "elevator",
+        "captionTag": "SCENE 05 · SAME ROOM, NOW A TRIBUNA"
+      },
+      "narration": [
+        "The promotion review has become a live autopsy of your judgment. Every answer makes you look either fake, cruel, or too stupid to be trusted with a calendar invite. The only thing left to negotiate is how publicly you want to lose."
+      ],
+      "prompt": "Do you ask for forgiveness, ask for a second chance, or ask to end the meeting?",
+      "timerSeconds": 8,
+      "timer_seconds": 8,
+      "ui_sabotage": "fake_edit",
+      "fake_edit_label": "Choice B: ask to 'circle back later'",
+      "heckle_toast": "Your future is now a panel discussion.",
+      "choices": [
+        {
+          "id": "s5-a",
+          "label": "Ask for forgiveness right now",
+          "subtext": "Emergency repentance, no receipt.",
+          "archetype": "coward",
+          "flaw": "cowardly",
+          "flaw_tag": "cowardly",
+          "sfx": "exasperated_sigh",
+          "flaw_delta": {
+            "cowardly": 25
+          },
+          "sabotage": {
+            "type": "none"
+          },
+          "traits": {
+            "survival": 20,
+            "morality": -15,
+            "panic": 10
+          },
+          "roastTitle": "Crisis Prayer",
+          "roastResponse": "You are begging for absolution like the room is a priest and not a witness list. That is not humility. That is a résumé in tears.",
+          "consequenceSnippet": "The CEO says forgiveness is not the issue. Trust is.",
+          "roastAudioUrl": "/assets/screen-share-self-own-promotion-review/scene-5-s5-a.mp3",
+          "voiceEmotion": "annoyed",
+          "crowdSeedCount": 228,
+          "nextSceneId": "scene-6"
+        },
+        {
+          "id": "s5-b",
+          "label": "Ask for a second chance",
+          "subtext": "One more swing at the same wall.",
+          "archetype": "martyr",
+          "flaw": "reckless",
+          "flaw_tag": "reckless",
+          "sfx": "dramatic_sting",
+          "flaw_delta": {
+            "reckless": 25
+          },
+          "sabotage": {
+            "type": "none"
+          },
+          "traits": {
+            "survival": -5,
+            "ego": 15,
+            "panic": 10
+          },
+          "roastTitle": "Repeat Offender Energy",
+          "roastResponse": "You keep asking for another shot as if this meeting is a raffle. It is not. You already used your one free pass to turn your career into a cautionary memo.",
+          "consequenceSnippet": "HR says they will 'take it under advisement,' which is corporate for no.",
+          "roastAudioUrl": "/assets/screen-share-self-own-promotion-review/scene-5-s5-b.mp3",
+          "voiceEmotion": "urgent",
+          "crowdSeedCount": 253,
+          "nextSceneId": "scene-6"
+        },
+        {
+          "id": "s5-c",
+          "label": "Ask to end the meeting",
+          "subtext": "Escape dressed as efficiency.",
+          "archetype": "chaos",
+          "flaw": "chaotic",
+          "flaw_tag": "chaotic",
+          "sfx": "record_scratch",
+          "flaw_delta": {
+            "chaotic": 25
+          },
+          "sabotage": {
+            "type": "none"
+          },
+          "traits": {
+            "delusion": 20,
+            "ego": 10,
+            "morality": -15
+          },
+          "roastTitle": "Exit Interview Before The Exit",
+          "roastResponse": "You want to flee the room and call it decisive leadership. That is adorable. You are not ending the meeting. You are trying to outrun your own sentence.",
+          "consequenceSnippet": "Nobody lets you leave until the recording is complete.",
+          "roastAudioUrl": "/assets/screen-share-self-own-promotion-review/scene-5-s5-c.mp3",
+          "voiceEmotion": "amused",
+          "crowdSeedCount": 197,
+          "nextSceneId": "scene-6"
+        }
+      ],
+      "timeoutOutcome": {
+        "id": "HIDDEN_TIMEOUT",
+        "fallbackChoiceId": "s5-a",
+        "flaw": "paralyzed",
+        "flaw_tag": "paralyzed",
+        "sfx": "exasperated_sigh",
+        "flaw_delta": {
+          "paralyzed": 35
+        },
+        "crowdSeedCount": 219,
+        "roastTitle": "Career Loading Screen",
+        "roastResponse": "You have entered the sacred state of doing nothing and calling it strategy. The room sees a person so afraid of consequences he has become one.",
+        "consequenceSnippet": "Silence becomes the final thing HR records.",
+        "traits": {
+          "panic": 25,
+          "survival": -10,
+          "delusion": 10
+        },
+        "roastAudioUrl": "/assets/screen-share-self-own-promotion-review/scene-5-HIDDEN_TIMEOUT.mp3",
+        "voiceEmotion": "defeated"
+      }
+    },
+    {
+      "id": "scene-6",
+      "sceneNumber": 6,
+      "title": "The Final Verdict",
+      "location": "elevator lobby outside HR",
+      "timestampLabel": "10:14 a.m.",
+      "narratorMood": "disappointed",
+      "imageUrl": "/assets/screen-share-self-own-promotion-review/scene-6.webp",
+      "audioUrl": "/assets/screen-share-self-own-promotion-review/scene-6-narration.mp3",
+      "narration_audio_url": "/assets/screen-share-self-own-promotion-review/scene-6-narration.mp3",
+      "options_audio_url": "/assets/screen-share-self-own-promotion-review/scene-6-options.mp3",
+      "voiceEmotion": "defeated",
+      "visualTheme": {
+        "gradientFrom": "#0B0D12",
+        "gradientVia": "#101A28",
+        "gradientTo": "#0B0D12",
+        "accentHex": "#38BDF8",
+        "svgMotif": "livestream",
+        "captionTag": "SCENE 06 · ELEVATOR LOBBY OUTSIDE H"
+      },
+      "narration": [
+        "The meeting ends the way these things always do. Not with dignity. With a hallway, a badge that no longer feels important, and people avoiding eye contact like it costs extra. Your private notes have become company folklore, which is just gossip with a spreadsheet and a pension plan."
+      ],
+      "prompt": "Do you resign, request to transfer, or beg for containment?",
+      "timerSeconds": 8,
+      "timer_seconds": 8,
+      "ui_sabotage": "none",
+      "heckle_toast": "You wanted influence. You got a cautionary tale.",
+      "choices": [
+        {
+          "id": "s6-a",
+          "label": "Resign before they fire you",
+          "subtext": "A voluntary exit from the wreckage.",
+          "archetype": "coward",
+          "flaw": "cowardly",
+          "flaw_tag": "cowardly",
+          "sfx": "exasperated_sigh",
+          "flaw_delta": {
+            "cowardly": 25
+          },
+          "sabotage": {
+            "type": "none"
+          },
+          "traits": {
+            "survival": 20,
+            "morality": -15,
+            "panic": 10
+          },
+          "roastTitle": "Preemptive Surrender",
+          "roastResponse": "You are calling it dignity because the word 'fired' bruises your ego. This is not a noble exit. It is a man stepping off the stage before the tomatoes start flying.",
+          "consequenceSnippet": "You leave with a box, a settlement draft, and a story nobody will let die.",
+          "roastAudioUrl": "/assets/screen-share-self-own-promotion-review/scene-6-s6-a.mp3",
+          "voiceEmotion": "annoyed",
+          "crowdSeedCount": 231
+        },
+        {
+          "id": "s6-b",
+          "label": "Demand a transfer to another team",
+          "subtext": "Run sideways and call it growth.",
+          "archetype": "martyr",
+          "flaw": "reckless",
+          "flaw_tag": "reckless",
+          "sfx": "dramatic_sting",
+          "flaw_delta": {
+            "reckless": 25
+          },
+          "sabotage": {
+            "type": "none"
+          },
+          "traits": {
+            "survival": -5,
+            "ego": 15,
+            "panic": 10
+          },
+          "roastTitle": "Relocation Fantasy",
+          "roastResponse": "You think a new team will erase the smell of this one. It won’t. You are not changing departments. You are dragging your reputation into a fresh room and calling it reinvention.",
+          "consequenceSnippet": "Leadership agrees to 'explore options' and immediately stops trusting you.",
+          "roastAudioUrl": "/assets/screen-share-self-own-promotion-review/scene-6-s6-b.mp3",
+          "voiceEmotion": "urgent",
+          "crowdSeedCount": 248
+        },
+        {
+          "id": "s6-c",
+          "label": "Beg for containment and NDAs",
+          "subtext": "Hide the damage behind paperwork.",
+          "archetype": "chaos",
+          "flaw": "chaotic",
+          "flaw_tag": "chaotic",
+          "sfx": "crowd_boo",
+          "flaw_delta": {
+            "chaotic": 25
+          },
+          "sabotage": {
+            "type": "none"
+          },
+          "traits": {
+            "delusion": 20,
+            "ego": 10,
+            "morality": -15
+          },
+          "roastTitle": "Paper Bag Damage Control",
+          "roastResponse": "You want to bury the mess under NDAs and legal fog like shame is a janitorial service. That is not recovery. That is a frightened middle manager trying to mop up a crime scene with a memo.",
+          "consequenceSnippet": "HR says the record is already preserved and the lobby is not a courtroom.",
+          "roastAudioUrl": "/assets/screen-share-self-own-promotion-review/scene-6-s6-c.mp3",
+          "voiceEmotion": "amused",
+          "crowdSeedCount": 205
+        }
+      ],
+      "timeoutOutcome": {
+        "id": "HIDDEN_TIMEOUT",
+        "fallbackChoiceId": "s6-a",
+        "flaw": "paralyzed",
+        "flaw_tag": "paralyzed",
+        "sfx": "exasperated_sigh",
+        "flaw_delta": {
+          "paralyzed": 35
+        },
+        "crowdSeedCount": 222,
+        "roastTitle": "Null Career Outcome",
+        "roastResponse": "You have run out of moves and are now waiting for someone else to decide your personality. That is not humility. That is a vacancy notice in human form.",
+        "consequenceSnippet": "The elevator arrives. You still do not move.",
+        "traits": {
+          "panic": 25,
+          "survival": -10,
+          "delusion": 10
+        },
+        "roastAudioUrl": "/assets/screen-share-self-own-promotion-review/scene-6-HIDDEN_TIMEOUT.mp3",
+        "voiceEmotion": "defeated"
+      }
+    }
+  ],
+  "autopsyProfiles": {
+    "coward": {
+      "archetype": "coward",
+      "diagnosisCode": "DX-CW-041",
+      "diagnosisTitle": "Apology With a Pulse Rate",
+      "subtitle": "You survived by shrinking until nobody could see the knife.",
+      "clinicalSummary": "The subject responds to exposure with appeasement, denial, and decorative remorse. Under pressure, integrity collapses into whatever phrasing keeps the room from looking directly at them.",
+      "fatalFlaw": "Fear of consequences overrides truth, ownership, and basic spine.",
+      "prescription": "Stop negotiating with reality. Say the hard thing once, without garnish, and accept that consequences are not a misunderstanding.",
+      "roastQuote": "You mistook surrender for strategy and called it maturity.",
+      "accentColor": "#8b5cf6"
+    },
+    "martyr": {
+      "archetype": "martyr",
+      "diagnosisCode": "DX-RK-118",
+      "diagnosisTitle": "Confidence of a Falling Shelf",
+      "subtitle": "You kept talking until the room started backing away.",
+      "clinicalSummary": "The subject treats escalation as proof of character. In practice, they convert embarrassment into a public incident and then act surprised when the building evacuates emotionally.",
+      "fatalFlaw": "Impulsive defiance mistakes damage for strength.",
+      "prescription": "Pause before defending yourself. If your first instinct is to double down, the truth is you need fewer speeches and more shame.",
+      "roastQuote": "You did not stand on business. You set the business on fire and called it leadership.",
+      "accentColor": "#ef4444"
+    },
+    "chaos": {
+      "archetype": "chaos",
+      "diagnosisCode": "DX-CH-072",
+      "diagnosisTitle": "Performance Art in a Suit",
+      "subtitle": "You turned accountability into improv and called it agility.",
+      "clinicalSummary": "The subject defaults to improvisation when precision is required. They blur truth, joke through consequence, and keep changing the story until the only stable fact is their unreliability.",
+      "fatalFlaw": "Self-preservation through absurdity destroys trust faster than honesty ever could.",
+      "prescription": "Pick one true sentence and live inside it. Stop decorating panic with language and pretending that makes it insight.",
+      "roastQuote": "You are not mysterious. You are just professionally impossible.",
+      "accentColor": "#f59e0b"
+    },
+    "narcissist": {
+      "archetype": "narcissist",
+      "diagnosisCode": "DX-CH-072",
+      "diagnosisTitle": "Performance Art in a Suit",
+      "subtitle": "You turned accountability into improv and called it agility.",
+      "clinicalSummary": "The subject defaults to improvisation when precision is required. They blur truth, joke through consequence, and keep changing the story until the only stable fact is their unreliability.",
+      "fatalFlaw": "Self-preservation through absurdity destroys trust faster than honesty ever could.",
+      "prescription": "Pick one true sentence and live inside it. Stop decorating panic with language and pretending that makes it insight.",
+      "roastQuote": "You are not mysterious. You are just professionally impossible.",
+      "accentColor": "#f59e0b"
+    },
+    "schemer": {
+      "archetype": "schemer",
+      "diagnosisCode": "DX-CW-041",
+      "diagnosisTitle": "Apology With a Pulse Rate",
+      "subtitle": "You survived by shrinking until nobody could see the knife.",
+      "clinicalSummary": "The subject responds to exposure with appeasement, denial, and decorative remorse. Under pressure, integrity collapses into whatever phrasing keeps the room from looking directly at them.",
+      "fatalFlaw": "Fear of consequences overrides truth, ownership, and basic spine.",
+      "prescription": "Stop negotiating with reality. Say the hard thing once, without garnish, and accept that consequences are not a misunderstanding.",
+      "roastQuote": "You mistook surrender for strategy and called it maturity.",
+      "accentColor": "#8b5cf6"
+    }
+  },
+  "flawDiagnoses": {
+    "cowardly": {
+      "flaw": "cowardly",
+      "diagnosisCode": "DX-CW-041",
+      "diagnosisTitle": "Apology With a Pulse Rate",
+      "subtitle": "You survived by shrinking until nobody could see the knife.",
+      "clinicalSummary": "The subject responds to exposure with appeasement, denial, and decorative remorse. Under pressure, integrity collapses into whatever phrasing keeps the room from looking directly at them.",
+      "fatalFlaw": "Fear of consequences overrides truth, ownership, and basic spine.",
+      "prescription": "Stop negotiating with reality. Say the hard thing once, without garnish, and accept that consequences are not a misunderstanding.",
+      "roastQuote": "You mistook surrender for strategy and called it maturity.",
+      "accentColor": "#8b5cf6",
+      "ending_image_url": "/assets/screen-share-self-own-promotion-review/ending-cowardly.webp",
+      "verdict_audio_url": "/assets/screen-share-self-own-promotion-review/ending-cowardly.mp3"
+    },
+    "reckless": {
+      "flaw": "reckless",
+      "diagnosisCode": "DX-RK-118",
+      "diagnosisTitle": "Confidence of a Falling Shelf",
+      "subtitle": "You kept talking until the room started backing away.",
+      "clinicalSummary": "The subject treats escalation as proof of character. In practice, they convert embarrassment into a public incident and then act surprised when the building evacuates emotionally.",
+      "fatalFlaw": "Impulsive defiance mistakes damage for strength.",
+      "prescription": "Pause before defending yourself. If your first instinct is to double down, the truth is you need fewer speeches and more shame.",
+      "roastQuote": "You did not stand on business. You set the business on fire and called it leadership.",
+      "accentColor": "#ef4444",
+      "ending_image_url": "/assets/screen-share-self-own-promotion-review/ending-reckless.webp",
+      "verdict_audio_url": "/assets/screen-share-self-own-promotion-review/ending-reckless.mp3"
+    },
+    "chaotic": {
+      "flaw": "chaotic",
+      "diagnosisCode": "DX-CH-072",
+      "diagnosisTitle": "Performance Art in a Suit",
+      "subtitle": "You turned accountability into improv and called it agility.",
+      "clinicalSummary": "The subject defaults to improvisation when precision is required. They blur truth, joke through consequence, and keep changing the story until the only stable fact is their unreliability.",
+      "fatalFlaw": "Self-preservation through absurdity destroys trust faster than honesty ever could.",
+      "prescription": "Pick one true sentence and live inside it. Stop decorating panic with language and pretending that makes it insight.",
+      "roastQuote": "You are not mysterious. You are just professionally impossible.",
+      "accentColor": "#f59e0b",
+      "ending_image_url": "/assets/screen-share-self-own-promotion-review/ending-chaotic.webp",
+      "verdict_audio_url": "/assets/screen-share-self-own-promotion-review/ending-chaotic.mp3"
+    },
+    "paralyzed": {
+      "flaw": "paralyzed",
+      "diagnosisCode": "DX-PR-000",
+      "diagnosisTitle": "Human Loading Screen",
+      "subtitle": "You froze so hard the room learned your silence by heart.",
+      "clinicalSummary": "The subject experiences threat as total system failure. Faced with immediate consequence, they stop acting, stop choosing, and allow everyone else to write the ending for them.",
+      "fatalFlaw": "Inaction becomes a default identity instead of a temporary state.",
+      "prescription": "Move first, think second. Even a bad decision is more survivable than becoming a monument to hesitation.",
+      "roastQuote": "You were not caught off guard. You were caught unguarded.",
+      "accentColor": "#64748b",
+      "ending_image_url": "/assets/screen-share-self-own-promotion-review/ending-paralyzed.webp",
+      "verdict_audio_url": "/assets/screen-share-self-own-promotion-review/ending-paralyzed.mp3"
+    }
+  },
+  "endingImages": {
+    "cowardly": "/assets/screen-share-self-own-promotion-review/ending-cowardly.webp",
+    "reckless": "/assets/screen-share-self-own-promotion-review/ending-reckless.webp",
+    "chaotic": "/assets/screen-share-self-own-promotion-review/ending-chaotic.webp",
+    "paralyzed": "/assets/screen-share-self-own-promotion-review/ending-paralyzed.webp"
+  },
+  "source": "mock"
+}

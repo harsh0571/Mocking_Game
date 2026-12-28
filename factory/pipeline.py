@@ -103,6 +103,7 @@ def hydrate_manifest(
                     roastResponse=choice.roast_text,
                     consequenceSnippet=choice.consequence_snippet,
                     roastAudioUrl=audio_urls.get(f"{scene.id}-{choice.id}"),
+                    voiceEmotion=choice.voice_emotion,
                     crowdSeedCount=choice.crowd_seed_count,
                     nextSceneId=next_id,
                 )
@@ -122,6 +123,7 @@ def hydrate_manifest(
             consequenceSnippet=timeout.consequence_snippet,
             traits=FLAW_TO_TRAITS["paralyzed"],
             roastAudioUrl=audio_urls.get(f"{scene.id}-HIDDEN_TIMEOUT"),
+            voiceEmotion=timeout.voice_emotion,
         )
 
         hydrated_scenes.append(
@@ -135,6 +137,8 @@ def hydrate_manifest(
                 imageUrl=image_urls.get(scene.id),
                 audioUrl=narration_url,
                 narration_audio_url=narration_url,
+                options_audio_url=audio_urls.get(f"{scene.id}-options"),
+                voiceEmotion=scene.voice_emotion or scene.narrator_mood,
                 visualTheme=SceneVisualTheme(
                     gradientFrom=g_from,
                     gradientVia=g_via,
@@ -233,7 +237,7 @@ async def run_pipeline(
     job_id: Optional[str] = None,
     dry_run: bool = False,
     skip_upload: bool = False,
-    image_concurrency: int = 3,
+    image_concurrency: int = 1,
     audio_concurrency: int = 6,
     on_progress: Optional[ProgressCallback] = None,
 ) -> dict[str, object]:
@@ -257,7 +261,7 @@ async def run_pipeline(
         )
         total_cost += compile_cost
 
-        notify("[2/4] Synthesizing 10 WebP images (1280x768) & 34 Dragon HD MP3 clips (64kbps)...")
+        notify("[2/4] Synthesizing 10 WebP images (1280x768) & 40 Dragon HD MP3 clips (64kbps)...")
         media = await generate_all_media(
             bundle,
             cfg,
@@ -363,7 +367,7 @@ def parse_args() -> argparse.Namespace:
         action="store_true",
         help="Save assets + manifest.json under factory/output/<slug>/ instead of Supabase.",
     )
-    parser.add_argument("--image-concurrency", type=int, default=3)
+    parser.add_argument("--image-concurrency", type=int, default=1)
     parser.add_argument("--audio-concurrency", type=int, default=6)
     return parser.parse_args()
 

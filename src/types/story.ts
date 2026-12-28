@@ -107,6 +107,8 @@ export interface StoryChoice {
   consequenceSnippet: string;
   /** Optional Phase 2 Dragon HD voice clip URL for the roast response */
   roastAudioUrl?: string | null;
+  /** Optional Dragon HD emotion style applied when speaking this roast */
+  voiceEmotion?: string | null;
   /** Seed count used when Supabase has no live rows yet */
   crowdSeedCount: number;
   /** Foldback pointer — next scene ID or null if this scene ends the run */
@@ -124,6 +126,7 @@ export interface TimeoutOutcome {
   consequenceSnippet: string;
   traits: Partial<PsychologicalTraits>;
   roastAudioUrl?: string | null;
+  voiceEmotion?: string | null;
 }
 
 export interface FlawDiagnosis {
@@ -165,6 +168,10 @@ export interface StoryScene {
   audioUrl?: string | null;
   /** Canonical Phase 2 narration audio URL (plays during NARRATING) */
   narration_audio_url?: string | null;
+  /** Canonical Phase 2 options read-aloud audio URL (plays at start of DECIDING before timer) */
+  options_audio_url?: string | null;
+  /** Optional Dragon HD emotion style applied when speaking this scene */
+  voiceEmotion?: string | null;
   visualTheme: SceneVisualTheme;
   narration: string[];
   prompt: string;

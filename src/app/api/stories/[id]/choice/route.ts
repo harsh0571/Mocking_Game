@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import {
   computeCrowdBreakdown,
   getSceneById,
+  getStoryById,
   MOCK_STORY,
 } from "@/lib/mockStory";
 import { getSupabaseAdminClient } from "@/lib/supabase";
@@ -71,9 +72,10 @@ export async function POST(
   }
 
   const adminClient = getSupabaseAdminClient();
+  const localStory = getStoryById(storyId);
 
-  // Attempt live Supabase persistence when configured with a valid story UUID
-  if (adminClient && isUuid(storyId) && storyId !== MOCK_STORY.id) {
+  // Attempt live Supabase persistence when configured with a non-local story UUID
+  if (adminClient && isUuid(storyId) && !localStory) {
     try {
       const { data: storyRow, error: storyErr } = await adminClient
         .from("stories")
@@ -142,8 +144,9 @@ export async function POST(
     }
   }
 
-  // Mock fallback mode (Phase 1 zero-API-cost local play)
-  const mockScene = getSceneById(MOCK_STORY, sceneId);
+  // Mock fallback mode (local asset-backed stories with zero-API-cost play)
+  const mockStory = localStory ?? MOCK_STORY;
+  const mockScene = getSceneById(mockStory, sceneId);
   if (!mockScene) {
     return NextResponse.json(
       { error: "Unknown sceneId for mock story." },
@@ -161,19 +164,19 @@ export async function POST(
     );
   }
 
-  const clickedKey = getMockKey(MOCK_STORY.id, sceneId, choiceId);
+  const clickedKey = getMockKey(mockStory.id, sceneId, choiceId);
   mockVoteRegistry.set(clickedKey, (mockVoteRegistry.get(clickedKey) ?? 0) + 1);
 
   const overrides: Record<string, number> = {};
   for (const choice of mockScene.choices) {
-    const key = getMockKey(MOCK_STORY.id, sceneId, choice.id);
+    const key = getMockKey(mockStory.id, sceneId, choice.id);
     overrides[choice.id] =
       choice.crowdSeedCount + (mockVoteRegistry.get(key) ?? 0);
   }
 
   if (choiceId === HIDDEN_TIMEOUT_CHOICE_ID || timedOut) {
     const timeoutKey = getMockKey(
-      MOCK_STORY.id,
+      mockStory.id,
       sceneId,
       HIDDEN_TIMEOUT_CHOICE_ID
     );
@@ -190,7 +193,7 @@ export async function POST(
   );
 
   const response: ChoiceApiResponse = {
-    storyId: storyId || MOCK_STORY.id,
+    storyId: storyId || mockStory.id,
     sceneId,
     selectedChoiceId: choiceId,
     timedOut,

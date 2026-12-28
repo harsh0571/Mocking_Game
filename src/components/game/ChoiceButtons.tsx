@@ -21,6 +21,7 @@ interface ChoiceButtonsProps {
 }
 
 const CHOICE_LETTERS = ["A", "B", "C"] as const;
+const LETTER_COLORS = ["bg-[#FFD93D]", "bg-[#7CC4FF]", "bg-[#C4B5FD]"] as const;
 
 export function ChoiceButtons({
   sceneId,
@@ -78,9 +79,10 @@ export function ChoiceButtons({
   };
 
   return (
-    <div className="space-y-2 sm:space-y-3" role="group" aria-label="Story choices">
+    <div className="space-y-2.5" role="group" aria-label="Story choices">
       {choices.map((choice, idx) => {
         const letter = CHOICE_LETTERS[idx] ?? String(idx + 1);
+        const defaultLetterBg = LETTER_COLORS[idx] ?? "bg-[#FFD93D]";
         const isChoiceA = idx === 0;
         const isChoiceB = idx === 1;
 
@@ -108,102 +110,105 @@ export function ChoiceButtons({
         const isTremble = choice.sabotage.type === "tremble";
         const isBaitGlitch = choice.sabotage.type === "bait-glitch";
 
-        const borderClass = isFakeEdited
-          ? "border-rose-500/80 bg-rose-950/35 fake-edit-flash"
+        const surfaceClass = isFakeEdited
+          ? "bg-[#FFE0E6] fake-edit-flash"
           : isBaitGlitch
-            ? "border-emerald-500/45 bg-emerald-950/20 hover:border-emerald-400 hover:bg-emerald-950/35"
-            : isPanic
-              ? "border-rose-500/40 bg-zinc-950/90 hover:border-rose-400 hover:bg-zinc-900"
-              : "border-zinc-800 bg-zinc-950/85 hover:border-zinc-500 hover:bg-zinc-900/90";
+            ? "bg-[#DCFCE7] hover:bg-[#BBF7D0]"
+            : isGuiltSwapped
+              ? "bg-[#FFE4EA]"
+              : isPanic
+                ? "bg-white hover:bg-[#FFE0E6]"
+                : "bg-white hover:bg-[#FFF6D6]";
+
+        const badgeClass = isFakeEdited || isPanic
+          ? "bg-[#FF5C77]"
+          : isBaitGlitch
+            ? "bg-[#4ADE80]"
+            : defaultLetterBg;
 
         return (
-          <div key={choice.id} className="relative">
+          <div
+            key={choice.id}
+            className="relative transition-transform duration-300 ease-out"
+            style={{
+              transform: isDodged
+                ? "translate(28px, -6px)"
+                : "translate(0px, 0px)",
+            }}
+          >
             <button
               type="button"
               disabled={disabled}
               onClick={() => onSelect(choice)}
               onMouseEnter={() => handleMouseEnter(choice, idx)}
               onMouseLeave={() => setHoveredId(null)}
-              style={{
-                transform: isDodged
-                  ? "translate(32px, -8px)"
-                  : "translate(0px, 0px)",
-              }}
-              className={`group relative flex w-full items-start justify-between gap-3 rounded-xl border px-3 py-2.5 text-left transition-all duration-300 ease-out focus:outline-none focus:ring-2 focus:ring-[#E11D48]/60 disabled:cursor-not-allowed disabled:opacity-50 sm:gap-4 sm:p-4 ${borderClass} ${
+              className={`nb-btn group relative flex w-full items-start justify-between gap-3 rounded-2xl px-3.5 py-2.5 text-left focus:outline-none focus:ring-4 focus:ring-[#FFD93D] disabled:cursor-not-allowed disabled:opacity-50 sm:gap-4 sm:px-4 sm:py-3 ${surfaceClass} ${
                 isTremble ? "choice-tremble" : ""
               } ${isBaitGlitch ? "choice-bait-glitch" : ""}`}
             >
-              <div className="flex items-start gap-2.5 sm:gap-3.5">
+              <div className="flex items-start gap-3 sm:gap-3.5">
                 <span
-                  className={`mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-lg border font-mono text-[11px] font-bold transition-colors sm:h-7 sm:w-7 sm:text-xs ${
-                    isFakeEdited
-                      ? "border-[#E11D48] bg-[#E11D48]/25 text-rose-200"
-                      : isPanic
-                        ? "border-[#E11D48]/60 bg-[#E11D48]/15 text-rose-300"
-                        : "border-zinc-700 bg-zinc-900 text-zinc-200 group-hover:border-zinc-400 group-hover:text-white"
-                  }`}
+                  className={`nb-pill mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-xl font-mono text-xs font-extrabold text-[#111111] transition-transform duration-200 group-hover:scale-105 group-hover:-rotate-3 sm:h-8 sm:w-8 sm:text-sm ${badgeClass}`}
                 >
                   {letter}
                 </span>
 
-                <div className="space-y-0.5 sm:space-y-1">
+                <div className="space-y-1">
                   {isFakeEdited && (
-                    <p className="text-[11px] text-zinc-500 line-through decoration-[#E11D48]/80 sm:text-xs">
+                    <p className="text-xs font-semibold text-[#525252] line-through decoration-[#FF5C77] decoration-2">
                       {choice.label}
                     </p>
                   )}
 
-                  <div className="flex flex-wrap items-center gap-1.5 sm:gap-2">
+                  <div className="flex flex-wrap items-center gap-2">
                     <span
-                      className={`text-[13px] font-semibold leading-snug sm:text-base ${
-                        isFakeEdited
-                          ? "text-rose-200"
-                          : isGuiltSwapped
-                            ? "text-rose-300 line-through decoration-[#E11D48]/60"
-                            : "text-zinc-100"
+                      className={`text-sm font-extrabold leading-snug text-[#111111] sm:text-base ${
+                        isGuiltSwapped
+                          ? "line-through decoration-[#FF5C77] decoration-2"
+                          : ""
                       }`}
                     >
                       {displayLabel}
                     </span>
 
                     {isFakeEdited && (
-                      <span className="inline-flex items-center gap-1 rounded-full border border-rose-500/50 bg-rose-500/20 px-2 py-0.5 font-mono text-[10px] font-semibold uppercase tracking-wider text-rose-200">
-                        <PenLine className="h-2.5 w-2.5" />
+                      <span className="nb-pill inline-flex items-center gap-1 rounded-full bg-[#FFD93D] px-2.5 py-0.5 font-mono text-[10px] font-bold uppercase tracking-wider text-[#111111]">
+                        <PenLine className="h-2.5 w-2.5" strokeWidth={2.5} />
                         Edited live
                       </span>
                     )}
 
                     {!isFakeEdited && isDodged && (
-                      <span className="inline-flex items-center gap-1 rounded-full border border-amber-500/40 bg-amber-500/10 px-2 py-0.5 font-mono text-[10px] uppercase tracking-wider text-amber-300">
-                        <AlertCircle className="h-2.5 w-2.5" />
+                      <span className="nb-pill inline-flex items-center gap-1 rounded-full bg-[#FFA62B] px-2.5 py-0.5 font-mono text-[10px] font-bold uppercase tracking-wider text-[#111111]">
+                        <AlertCircle className="h-2.5 w-2.5" strokeWidth={2.5} />
                         Dodged
                       </span>
                     )}
 
                     {!isFakeEdited && !isDodged && isBaitGlitch && (
-                      <span className="inline-flex items-center gap-1 rounded-full border border-emerald-500/35 bg-emerald-500/10 px-2 py-0.5 font-mono text-[10px] uppercase tracking-wider text-emerald-300">
-                        <Sparkles className="h-2.5 w-2.5" />
+                      <span className="nb-pill inline-flex items-center gap-1 rounded-full bg-[#4ADE80] px-2.5 py-0.5 font-mono text-[10px] font-bold uppercase tracking-wider text-[#111111]">
+                        <Sparkles className="h-2.5 w-2.5" strokeWidth={2.5} />
                         Looks safe
                       </span>
                     )}
                   </div>
 
-                  <p className="line-clamp-1 text-[11px] leading-snug text-zinc-400 sm:line-clamp-none sm:text-sm sm:leading-relaxed">
+                  <p className="line-clamp-2 text-xs font-medium leading-snug text-[#3F3F46] sm:line-clamp-none sm:text-sm sm:leading-relaxed">
                     {isFakeEdited
                       ? "The narrator rewrote your button mid-panic. Own it."
                       : choice.subtext}
                   </p>
 
                   {isChoiceA && dodgeNoteVisible && isDodged && (
-                    <p className="pt-0.5 font-mono text-[11px] font-medium text-amber-300">
+                    <p className="pt-0.5 font-mono text-[11px] font-bold text-[#B45309]">
                       ↳ Nice reflex. Still gotta earn that button.
                     </p>
                   )}
                 </div>
               </div>
 
-              <div className="flex shrink-0 items-center self-center text-zinc-500 transition-transform group-hover:translate-x-0.5 group-hover:text-zinc-200">
-                <MousePointerClick className="h-4 w-4" />
+              <div className="hidden shrink-0 items-center self-center rounded-xl border-[2px] border-[#111111] bg-[#FFF6E9] p-1.5 text-[#111111] transition-transform duration-200 group-hover:translate-x-0.5 group-hover:bg-[#FFD93D] sm:flex">
+                <MousePointerClick className="h-4 w-4" strokeWidth={2.5} />
               </div>
             </button>
           </div>
