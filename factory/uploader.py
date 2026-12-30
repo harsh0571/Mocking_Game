@@ -126,10 +126,38 @@ class SupabaseUploader:
         )
         return image_urls, audio_urls
 
+    def get_story_id_by_slug(self, slug: str) -> Optional[str]:
+        """Return existing story UUID for slug so re-generations preserve FK integrity."""
+        try:
+            res = (
+                self.client.table("stories")
+                .select("id")
+                .eq("slug", slug)
+                .maybe_single()
+                .execute()
+            )
+            if res.data and res.data.get("id"):
+                return str(res.data["id"])
+        except Exception as exc:
+            logger.warning("Could not check existing story slug %s: %s", slug, exc)
+        return None
+
+    def get_next_episode_number(self) -> int:
+        """Best-effort next episode number based on existing rows in public.stories."""
+        try:
+            res = self.client.table("stories").select("id", count="exact").execute()
+            return int(res.count or 0) + 1
+        except Exception:
+            return 1
+
     def insert_draft_story(self, manifest: FoldbackStoryManifest) -> str:
-        """Insert or update row in public.stories with status = 'DRAFT'."""
+        """Insert or update row in public.stories with status = 'DRAFT' safely preserving id."""
+        existing_id = self.get_story_id_by_slug(manifest.slug)
+        resolved_id = existing_id or manifest.id
+        manifest.id = resolved_id
+
         row = {
-            "id": manifest.id,
+            "id": resolved_id,
             "slug": manifest.slug,
             "title": manifest.title,
             "premise": manifest.synopsis,
@@ -139,13 +167,19 @@ class SupabaseUploader:
             "publish_date": None,
         }
 
-        res = _with_retry(
-            f"upsert story {manifest.slug}",
-            lambda: self.client.table("stories").upsert(row, on_conflict="slug").execute(),
-        )
+        if existing_id:
+            res = _with_retry(
+                f"update story {manifest.slug}",
+                lambda: self.client.table("stories").update(row).eq("id", existing_id).execute(),
+            )
+        else:
+            res = _with_retry(
+                f"upsert story {manifest.slug}",
+                lambda: self.client.table("stories").upsert(row, on_conflict="slug").execute(),
+            )
         rows = res.data or []
-        story_id = rows[0]["id"] if rows else manifest.id
-        logger.info("Inserted DRAFT story '%s' (id=%s).", manifest.slug, story_id)
+        story_id = rows[0]["id"] if rows else resolved_id
+        logger.info("Saved DRAFT story '%s' (id=%s).", manifest.slug, story_id)
         return story_id
 
     def create_job(self, seed_prompt: str, job_id: Optional[str] = None) -> str:

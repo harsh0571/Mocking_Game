@@ -1,22 +1,41 @@
 import Link from "next/link";
 import {
   ArrowRight,
-  Clock,
   Flame,
   Lock,
   Play,
   Skull,
-  Sparkles,
   Wrench,
 } from "lucide-react";
+import { ShamePassport } from "@/components/game/ShamePassport";
+import { getLocalFactoryLibraryCards } from "@/lib/localFactoryStories";
 import { STORY_LIBRARY_CARDS, VOICE_NOTE_STORY } from "@/lib/mockStory";
+
+export const dynamic = "force-dynamic";
 
 const UPCOMING_TINTS = [
   { bg: "bg-[#FFF1B8]", badge: "bg-[#FFA62B]" },
   { bg: "bg-[#DDF0FF]", badge: "bg-[#7CC4FF]" },
 ];
 
-export default function HomePage() {
+export default async function HomePage({
+  searchParams,
+}: {
+  searchParams: Promise<{ admin?: string }>;
+}) {
+  const { admin } = await searchParams;
+  const showAdminButton =
+    process.env.NODE_ENV === "development" || admin === "1";
+
+  const localDraftCards = getLocalFactoryLibraryCards();
+  const playableCards = STORY_LIBRARY_CARDS.filter((c) => c.status === "playable");
+  const upcomingCards = STORY_LIBRARY_CARDS.filter((c) => c.status !== "playable").map(
+    (card, i) => ({
+      ...card,
+      episodeNumber: 5 + localDraftCards.length + i,
+    })
+  );
+  const allLibraryCards = [...playableCards, ...localDraftCards, ...upcomingCards];
   return (
     <div className="min-h-screen">
       {/* Top Navigation */}
@@ -37,17 +56,20 @@ export default function HomePage() {
           </Link>
 
           <nav className="flex items-center gap-2.5 sm:gap-3">
+            <ShamePassport />
             <span className="nb-pill hidden items-center gap-1.5 rounded-full bg-[#4ADE80] px-3 py-1 font-mono text-[11px] font-bold uppercase tracking-wider text-[#111111] sm:inline-flex">
               <span className="h-2 w-2 rounded-full bg-[#111111] animate-pulse" />
               New Episode Daily
             </span>
-            <Link
-              href="/admin"
-              className="nb-btn-sm inline-flex items-center gap-1.5 rounded-full bg-white px-3.5 py-2 text-xs font-bold text-[#111111] hover:bg-[#FFD93D]"
-            >
-              <Wrench className="h-3.5 w-3.5" strokeWidth={2.5} />
-              Admin Studio
-            </Link>
+            {showAdminButton && (
+              <Link
+                href="/admin"
+                className="nb-btn-sm inline-flex items-center gap-1.5 rounded-full bg-white px-3.5 py-2 text-xs font-bold text-[#111111] hover:bg-[#FFD93D]"
+              >
+                <Wrench className="h-3.5 w-3.5" strokeWidth={2.5} />
+                Admin Studio
+              </Link>
+            )}
           </nav>
         </div>
       </header>
@@ -92,21 +114,6 @@ export default function HomePage() {
                 Browse Library
                 <ArrowRight className="h-4 w-4" strokeWidth={2.5} />
               </a>
-            </div>
-
-            <div className="flex flex-wrap gap-2.5 pt-2">
-              <span className="nb-pill inline-flex items-center gap-1.5 rounded-full bg-[#FFD93D] px-3.5 py-1.5 text-xs font-bold text-[#111111]">
-                <Clock className="h-3.5 w-3.5" strokeWidth={2.5} />
-                8s Panic Timer
-              </span>
-              <span className="nb-pill inline-flex items-center gap-1.5 rounded-full bg-[#C4B5FD] px-3.5 py-1.5 text-xs font-bold text-[#111111]">
-                <Sparkles className="h-3.5 w-3.5" strokeWidth={2.5} />
-                Sabotaged Choices
-              </span>
-              <span className="nb-pill inline-flex items-center gap-1.5 rounded-full bg-[#7CC4FF] px-3.5 py-1.5 text-xs font-bold text-[#111111]">
-                <Skull className="h-3.5 w-3.5" strokeWidth={2.5} />
-                Autopsy Report
-              </span>
             </div>
           </div>
 
@@ -178,12 +185,12 @@ export default function HomePage() {
               </h2>
             </div>
             <span className="nb-pill rounded-full bg-[#C4B5FD] px-3.5 py-1 font-mono text-xs font-bold text-[#111111]">
-              {STORY_LIBRARY_CARDS.length} Episodes
+              {allLibraryCards.length} Episodes
             </span>
           </div>
 
           <div className="grid gap-6 md:grid-cols-3">
-            {STORY_LIBRARY_CARDS.map((card, index) => {
+            {allLibraryCards.map((card, index) => {
               const isPlayable = card.status === "playable";
 
               if (isPlayable) {
@@ -198,7 +205,12 @@ export default function HomePage() {
                         <span className="nb-pill rounded-full bg-[#4ADE80] px-3 py-1 font-mono text-[11px] font-bold uppercase text-[#111111]">
                           EP.{card.episodeNumber.toString().padStart(2, "0")} · Live
                         </span>
-                        <div className="flex items-center gap-1.5">
+                        <div className="flex flex-wrap items-center justify-end gap-1.5">
+                          {card.personaLabel ? (
+                            <span className="rounded-full border-[1.5px] border-[#111111] bg-[#C4B5FD] px-2 py-0.5 font-mono text-[10px] font-bold uppercase text-[#111111]">
+                              {card.personaLabel}
+                            </span>
+                          ) : null}
                           {card.voiceLabel ? (
                             <span className="rounded-full border-[1.5px] border-[#111111] bg-[#FFD93D] px-2.5 py-0.5 font-mono text-[10px] font-bold uppercase text-[#111111]">
                               {card.voiceLabel}

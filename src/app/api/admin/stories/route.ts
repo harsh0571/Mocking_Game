@@ -22,7 +22,9 @@ export async function GET() {
   const [storiesRes, jobsRes] = await Promise.all([
     admin
       .from("stories")
-      .select("id, slug, title, premise, thumbnail_url, status, publish_date, play_count, created_at")
+      .select(
+        "id, slug, title, premise, thumbnail_url, status, publish_date, play_count, created_at, story_manifest"
+      )
       .order("created_at", { ascending: false })
       .limit(50),
     admin
@@ -32,9 +34,25 @@ export async function GET() {
       .limit(25),
   ]);
 
+  const stories = ((storiesRes.data ?? []) as Array<StoryRow>).map((row) => ({
+    id: row.id,
+    slug: row.slug,
+    title: row.title,
+    premise: row.premise,
+    thumbnail_url: row.thumbnail_url,
+    status: row.status,
+    publish_date: row.publish_date,
+    play_count: row.play_count,
+    created_at: row.created_at,
+    brutality_tier: row.story_manifest?.brutality_tier ?? null,
+    voiceLabel: row.story_manifest?.voiceLabel ?? null,
+    narrator_persona_id: row.story_manifest?.narrator_persona_id ?? null,
+    personaLabel: row.story_manifest?.personaLabel ?? null,
+  }));
+
   return NextResponse.json({
     supabaseConfigured: true,
-    stories: (storiesRes.data ?? []) as Array<Omit<StoryRow, "story_manifest">>,
+    stories,
     jobs: (jobsRes.data ?? []) as GenerationJobRow[],
     error: storiesRes.error?.message || jobsRes.error?.message || null,
   });

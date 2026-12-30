@@ -4,6 +4,7 @@
  */
 
 export type GamePhase =
+  | "INTRO"
   | "NARRATING"
   | "DECIDING"
   | "ROASTING"
@@ -25,7 +26,24 @@ export type SceneSabotageType =
   | "none"
   | "dodge_button"
   | "shrink_timer"
-  | "fake_edit";
+  | "fake_edit"
+  | "button_swap"
+  | "fake_confirm";
+
+export type UiSabotage = SceneSabotageType;
+
+export type NarratorPersona =
+  | "GTA_UNHINGED"
+  | "LAMAR_PILEON"
+  | "VEEP_CYNICAL"
+  | "GLADOS_DEADPAN";
+
+export type VocalDelivery =
+  | "COLD_DEADPAN"
+  | "LOUD_FAST_RANT"
+  | "EXHAUSTED_SIGH"
+  | "MOCKING_UPBEAT"
+  | "WHISPER_THREAT";
 
 export type SabotageType =
   | "none"
@@ -59,6 +77,8 @@ export type StoryStatusValue =
   | "archived";
 
 export type StoryDifficulty = "mild" | "sharp" | "brutal";
+
+export type BrutalityTier = "16_SHARP" | "18_RAW";
 
 export type NarratorMood =
   | "smug"
@@ -103,6 +123,10 @@ export interface StoryChoice {
   /** Snappy cynical roast delivered immediately after picking this choice */
   roastTitle: string;
   roastResponse: string;
+  /** Optional 2-beat roast fields from Master Upgrade compiler */
+  roast_setup?: string;
+  roast_punchline?: string;
+  vocal_delivery?: VocalDelivery;
   /** Foldback narrative bridge leading cleanly into the next scene */
   consequenceSnippet: string;
   /** Optional Phase 2 Dragon HD voice clip URL for the roast response */
@@ -123,6 +147,9 @@ export interface TimeoutOutcome {
   crowdSeedCount: number;
   roastTitle: string;
   roastResponse: string;
+  roast_setup?: string;
+  roast_punchline?: string;
+  vocal_delivery?: VocalDelivery;
   consequenceSnippet: string;
   traits: Partial<PsychologicalTraits>;
   roastAudioUrl?: string | null;
@@ -209,6 +236,18 @@ export interface FoldbackStory {
   title: string;
   tagline: string;
   synopsis: string;
+  /** Optional 3-4 sentence spoken context briefing shown BEFORE Scene 1 */
+  intro_context?: string | null;
+  /** Optional Dragon HD audio clip reading the pre-episode context briefing */
+  intro_audio_url?: string | null;
+  /** Roast brutality preset used to generate this story */
+  brutality_tier?: BrutalityTier | null;
+  /** Display badge label shown on story cards (e.g. "18+ RAW" / "16+ SHARP") */
+  voiceLabel?: string | null;
+  /** Canonical narrator persona ID (e.g. "GTA_UNHINGED") */
+  narrator_persona_id?: NarratorPersona | null;
+  /** Compact persona pill badge shown on story cards (e.g. "GTA UNHINGED") */
+  personaLabel?: string | null;
   publishDate: string;
   status: StoryStatusValue;
   difficulty: StoryDifficulty;

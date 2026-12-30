@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { MOCK_STORY } from "@/lib/mockStory";
+import { VOICE_NOTE_STORY } from "@/lib/mockStory";
 import { supabase } from "@/lib/supabase";
 import type {
   FoldbackStory,
@@ -28,9 +28,9 @@ function mapRowToStory(row: StoryRow): FoldbackStory {
 export async function GET() {
   if (!supabase) {
     const payload: TodayStoryApiResponse = {
-      story: MOCK_STORY,
+      story: VOICE_NOTE_STORY,
       source: "mock",
-      fallbackReason: "Supabase credentials are not configured; serving Phase 1 mock story.",
+      fallbackReason: "Supabase credentials are not configured; serving featured launch episode.",
     };
     return NextResponse.json(payload, { status: 200 });
   }
@@ -73,7 +73,7 @@ export async function GET() {
     }
 
     const payload: TodayStoryApiResponse = {
-      story: MOCK_STORY,
+      story: VOICE_NOTE_STORY,
       source: "mock",
       fallbackReason:
         todayError?.message ||
@@ -85,7 +85,7 @@ export async function GET() {
     const message =
       err instanceof Error ? err.message : "Unexpected database error";
     const payload: TodayStoryApiResponse = {
-      story: MOCK_STORY,
+      story: VOICE_NOTE_STORY,
       source: "mock",
       fallbackReason: `Fallback triggered: ${message}`,
     };

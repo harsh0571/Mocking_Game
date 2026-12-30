@@ -13,7 +13,7 @@ export async function GET(
   }
 
   const { id } = await context.params;
-  const factoryUrl = (process.env.FACTORY_URL || "http://localhost:8000").replace(
+  const factoryUrl = (process.env.FACTORY_URL || "http://127.0.0.1:8000").replace(
     /\/+$/,
     ""
   );
@@ -26,6 +26,7 @@ export async function GET(
     const res = await fetch(`${factoryUrl}/jobs/${encodeURIComponent(id)}`, {
       headers,
       cache: "no-store",
+      signal: AbortSignal.timeout(10000),
     });
     if (res.ok) {
       return NextResponse.json(await res.json());

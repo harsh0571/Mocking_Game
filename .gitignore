@@ -28,6 +28,7 @@ yarn-error.log*
 .env.development.local
 .env.test.local
 .env.production.local
+factory/.env
 
 # TypeScript
 *.tsbuildinfo
@@ -37,4 +38,5 @@ next-env.d.ts
 factory/.venv/
 factory/__pycache__/
 factory/output/
+factory/tmp_audio/
 *.pyc

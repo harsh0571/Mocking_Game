@@ -2,11 +2,43 @@
 
 from __future__ import annotations
 
-from typing import Literal, Optional
-from pydantic import BaseModel, ConfigDict, Field, field_validator
+from typing import Annotated, Literal, Optional
+from pydantic import BaseModel, BeforeValidator, ConfigDict, Field, field_validator
+
+
+def _truncate_str(max_len: int):
+    """Clamp overlong LLM strings cleanly instead of aborting the whole story compile."""
+    def _coerce(v: object) -> object:
+        if isinstance(v, str):
+            s = v.strip()
+            return s[:max_len] if len(s) > max_len else s
+        return v
+    return BeforeValidator(_coerce)
 
 FlawKey = Literal["cowardly", "reckless", "chaotic", "paralyzed"]
-SceneSabotageType = Literal["none", "dodge_button", "shrink_timer", "fake_edit"]
+BrutalityTier = Literal["16_SHARP", "18_RAW"]
+NarratorPersona = Literal[
+    "GTA_UNHINGED",    # Trevor / Street Chaos: explosive, zero-filter profanity + sudden calm
+    "LAMAR_PILEON",    # Rapid-fire street roast: relentless, hyper-specific social pile-ons
+    "VEEP_CYNICAL",    # Michael De Santa / Succession: exhausted, venomous disappointment
+    "GLADOS_DEADPAN",  # Cold-blooded clinical humiliation of IQ and panic speed
+]
+VocalDelivery = Literal[
+    "COLD_DEADPAN",    # Slow, low, quiet disappointment (cowardly/pathetic picks)
+    "LOUD_FAST_RANT",  # Fast, loud, explosive disbelief (reckless/chaotic picks)
+    "EXHAUSTED_SIGH",  # Drained, slow, completely done (ideal for HIDDEN_TIMEOUT)
+    "MOCKING_UPBEAT",  # Fake-cheerful high pitch dropping into a cold punchline
+    "WHISPER_THREAT",  # Quiet, intense, unsettling read
+]
+SceneSabotageType = Literal[
+    "none",
+    "dodge_button",
+    "shrink_timer",
+    "fake_edit",
+    "button_swap",
+    "fake_confirm",
+]
+UiSabotage = SceneSabotageType
 SfxKey = Literal["record_scratch", "exasperated_sigh", "crowd_boo", "dramatic_sting"]
 SabotageType = Literal[
     "none",
@@ -65,12 +97,27 @@ class CompiledChoice(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
     id: str = Field(description="Unique option id such as s1-a, s1-b, s1-c")
-    label: str = Field(max_length=55, description="Short punchy button text (max 55 chars)")
-    subtext: str = Field(max_length=110, description="Short cynical flavor text")
+    label: Annotated[str, _truncate_str(55)] = Field(description="Short punchy button text (max 55 chars)")
+    subtext: Annotated[str, _truncate_str(110)] = Field(description="Short cynical flavor text")
     flaw_tag: FlawKey
     sfx: SfxKey
-    roast_title: str = Field(max_length=60)
-    roast_text: str = Field(description="Sharp 1-2 sentence spoken roast")
+    roast_title: Annotated[str, _truncate_str(60)]
+    vocal_delivery: VocalDelivery = Field(
+        default="COLD_DEADPAN",
+        description="Dynamic SSML vocal style for the 2-beat roast delivery.",
+    )
+    roast_setup: str = Field(
+        default="",
+        description="Beat 1: 1 short, deceptively calm sentence calling out the exact choice clicked.",
+    )
+    roast_punchline: str = Field(
+        default="",
+        description="Beat 2: 1 sharp, lethal sentence where the vocal shift hits.",
+    )
+    roast_text: str = Field(
+        default="",
+        description="Combined 2-beat spoken roast (roast_setup + roast_punchline) for subtitle compatibility.",
+    )
     voice_emotion: Optional[DragonHDEmotion] = Field(
         default=None,
         description="Optional Dragon HD emotion style for delivering this roast",
@@ -87,9 +134,22 @@ class CompiledTimeoutOutcome(BaseModel):
     id: Literal["HIDDEN_TIMEOUT"] = "HIDDEN_TIMEOUT"
     flaw_tag: Literal["paralyzed"] = "paralyzed"
     sfx: Literal["exasperated_sigh"] = "exasperated_sigh"
-    roast_title: str = Field(max_length=70)
+    roast_title: Annotated[str, _truncate_str(70)]
+    vocal_delivery: VocalDelivery = Field(
+        default="EXHAUSTED_SIGH",
+        description="Default to EXHAUSTED_SIGH or LOUD_FAST_RANT for HIDDEN_TIMEOUT.",
+    )
+    roast_setup: str = Field(
+        default="",
+        description="Beat 1: Short deadpan callout mocking their frozen brain.",
+    )
+    roast_punchline: str = Field(
+        default="",
+        description="Beat 2: Lethal snap tearing apart their total lack of survival instincts.",
+    )
     roast_text: str = Field(
-        description="Deadpan 1-2 sentence roast mocking their inability to click in time"
+        default="",
+        description="Combined 2-beat timeout roast (roast_setup + roast_punchline).",
     )
     voice_emotion: Optional[DragonHDEmotion] = Field(
         default="annoyed",
@@ -106,9 +166,9 @@ class CompiledScene(BaseModel):
 
     id: str = Field(description="scene-1 through scene-6")
     scene_number: int = Field(ge=1, le=6)
-    title: str = Field(max_length=64)
-    location: str = Field(max_length=80)
-    timestamp_label: str = Field(max_length=48)
+    title: Annotated[str, _truncate_str(64)]
+    location: Annotated[str, _truncate_str(80)]
+    timestamp_label: Annotated[str, _truncate_str(48)]
     narrator_mood: NarratorMood
     voice_emotion: Optional[DragonHDEmotion] = Field(
         default=None,
@@ -120,7 +180,7 @@ class CompiledScene(BaseModel):
     image_prompt: str = Field(
         description="Concrete visual description for FLUX.2-flex (no text/letters/UI)"
     )
-    prompt: str = Field(max_length=110, description="Urgent decision question")
+    prompt: Annotated[str, _truncate_str(110)] = Field(description="Urgent decision question")
     timer_seconds: int = Field(default=8, ge=4, le=12)
     ui_sabotage: SceneSabotageType = "none"
     fake_edit_label: Optional[str] = Field(
@@ -131,7 +191,7 @@ class CompiledScene(BaseModel):
         default=None,
         description="Sarcastic narrator banner when ui_sabotage == 'shrink_timer'",
     )
-    heckle_toast: str = Field(max_length=80)
+    heckle_toast: Annotated[str, _truncate_str(80)]
     choices: list[CompiledChoice] = Field(min_length=3, max_length=3)
     timeout_outcome: CompiledTimeoutOutcome
 
@@ -143,8 +203,8 @@ class CompiledEndingCard(BaseModel):
 
     flaw_tag: FlawKey
     diagnosis_code: str
-    diagnosis_title: str = Field(max_length=64)
-    subtitle: str = Field(max_length=120)
+    diagnosis_title: Annotated[str, _truncate_str(64)]
+    subtitle: Annotated[str, _truncate_str(120)]
     clinical_summary: str
     fatal_flaw: str
     prescription: str
@@ -165,9 +225,23 @@ class CompiledStoryBundle(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
     slug: str = Field(description="Lowercase hyphenated URL slug")
-    title: str = Field(max_length=80)
-    tagline: str = Field(max_length=140)
-    premise: str = Field(max_length=320)
+    title: Annotated[str, _truncate_str(80)]
+    tagline: Annotated[str, _truncate_str(140)]
+    premise: Annotated[str, _truncate_str(320)]
+    intro_context: Optional[str] = Field(
+        default=None,
+        description=(
+            "One crisp punchy setup line (max 15 words) merged inline at the top of Scene 1."
+        ),
+    )
+    brutality_tier: Optional[BrutalityTier] = Field(
+        default=None,
+        description="Effective brutality preset used to compile this story (16_SHARP or 18_RAW).",
+    )
+    narrator_persona_id: Optional[NarratorPersona] = Field(
+        default=None,
+        description="Canonical NarratorPersona key used to compile this story.",
+    )
     difficulty: StoryDifficulty = "brutal"
     estimated_seconds: int = Field(default=240, ge=90, le=600)
     narrator_persona: str = "The Forensic Cynic"
@@ -178,14 +252,8 @@ class CompiledStoryBundle(BaseModel):
     @field_validator("scenes")
     @classmethod
     def validate_scenes(cls, scenes: list[CompiledScene]) -> list[CompiledScene]:
-        numbers = [s.scene_number for s in scenes]
-        if numbers != [1, 2, 3, 4, 5, 6]:
-            raise ValueError(f"Expected scene_number [1..6], got {numbers}")
-        sabotaged = sum(1 for s in scenes if s.ui_sabotage != "none")
-        if sabotaged < 2:
-            raise ValueError(
-                f"At least 2 scenes must use ui_sabotage; got {sabotaged}."
-            )
+        if len(scenes) != 6:
+            raise ValueError(f"Expected exactly 6 scenes, got {len(scenes)}")
         return scenes
 
     @field_validator("endings")
@@ -231,6 +299,9 @@ class HydratedChoice(BaseModel):
     traits: dict[str, int]
     roastTitle: str
     roastResponse: str
+    roast_setup: Optional[str] = None
+    roast_punchline: Optional[str] = None
+    vocal_delivery: Optional[VocalDelivery] = None
     consequenceSnippet: str
     roastAudioUrl: Optional[str] = None
     voiceEmotion: Optional[str] = None
@@ -248,6 +319,9 @@ class HydratedTimeoutOutcome(BaseModel):
     crowdSeedCount: int
     roastTitle: str
     roastResponse: str
+    roast_setup: Optional[str] = None
+    roast_punchline: Optional[str] = None
+    vocal_delivery: Optional[VocalDelivery] = None
     consequenceSnippet: str
     traits: dict[str, int]
     roastAudioUrl: Optional[str] = None
@@ -312,6 +386,12 @@ class FoldbackStoryManifest(BaseModel):
     title: str
     tagline: str
     synopsis: str
+    intro_context: Optional[str] = None
+    intro_audio_url: Optional[str] = None
+    brutality_tier: Optional[BrutalityTier] = None
+    voiceLabel: Optional[str] = None
+    narrator_persona_id: Optional[NarratorPersona] = None
+    personaLabel: Optional[str] = None
     publishDate: str
     status: StoryStatus = "DRAFT"
     difficulty: StoryDifficulty
@@ -333,11 +413,13 @@ class FoldbackStoryManifest(BaseModel):
 # ---------------------------------------------------------------------------
 class GenerateJobRequest(BaseModel):
     premise: str = Field(min_length=5, max_length=280)
+    brutality_tier: BrutalityTier = "18_RAW"
+    persona: NarratorPersona = "GTA_UNHINGED"
     job_id: Optional[str] = None
     dry_run: bool = False
     skip_upload: bool = False
     image_concurrency: int = Field(default=1, ge=1, le=6)
-    audio_concurrency: int = Field(default=6, ge=1, le=12)
+    audio_concurrency: int = Field(default=3, ge=1, le=12)
 
 
 class GenerateJobResponse(BaseModel):
@@ -353,5 +435,9 @@ class JobStatusResponse(BaseModel):
     stage: str
     story_id: Optional[str] = None
     slug: Optional[str] = None
+    brutality_tier: Optional[BrutalityTier] = None
+    persona: Optional[NarratorPersona] = None
+    saved_to: Optional[Literal["supabase", "local"]] = None
+    local_dir: Optional[str] = None
     cost_usd: float = 0.0
     error_log: Optional[str] = None

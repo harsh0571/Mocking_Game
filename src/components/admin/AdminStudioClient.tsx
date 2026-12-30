@@ -17,14 +17,35 @@ import {
   Terminal,
   XCircle,
 } from "lucide-react";
-import type { GenerationJobRow, StoryRow } from "@/types/story";
+import type {
+  BrutalityTier,
+  GenerationJobRow,
+  NarratorPersona,
+  StoryRow,
+} from "@/types/story";
 
 interface AdminStudioClientProps {
   initialConfigured: boolean;
   initialAuthenticated: boolean;
 }
 
-type AdminStoryItem = Omit<StoryRow, "story_manifest">;
+const PERSONA_OPTIONS: Array<{
+  id: NarratorPersona;
+  label: string;
+  badge: string;
+}> = [
+  { id: "GTA_UNHINGED", label: "GTA Unhinged", badge: "GTA UNHINGED" },
+  { id: "LAMAR_PILEON", label: "Lamar Pile-On", badge: "LAMAR PILE-ON" },
+  { id: "VEEP_CYNICAL", label: "Veep Cynical", badge: "VEEP CYNICAL" },
+  { id: "GLADOS_DEADPAN", label: "GLaDOS Deadpan", badge: "GLADOS DEADPAN" },
+];
+
+type AdminStoryItem = Omit<StoryRow, "story_manifest"> & {
+  brutality_tier?: BrutalityTier | null;
+  voiceLabel?: string | null;
+  narrator_persona_id?: NarratorPersona | null;
+  personaLabel?: string | null;
+};
 
 interface ActiveJobStatus {
   job_id: string;
@@ -32,6 +53,10 @@ interface ActiveJobStatus {
   stage: string;
   story_id?: string | null;
   slug?: string | null;
+  brutality_tier?: BrutalityTier | null;
+  persona?: NarratorPersona | null;
+  saved_to?: "supabase" | "local" | null;
+  local_dir?: string | null;
   cost_usd?: number;
   error_log?: string | null;
 }
@@ -84,6 +109,8 @@ export function AdminStudioClient({
   const [loadingList, setLoadingList] = useState(false);
 
   const [premise, setPremise] = useState("");
+  const [brutalityTier, setBrutalityTier] = useState<BrutalityTier>("18_RAW");
+  const [persona, setPersona] = useState<NarratorPersona>("GTA_UNHINGED");
   const [dryRun, setDryRun] = useState(true);
   const [generating, setGenerating] = useState(false);
   const [genError, setGenError] = useState<string | null>(null);
@@ -122,7 +149,7 @@ export function AdminStudioClient({
     }
   }, [authenticated, fetchDashboard]);
 
-  // Poll active generation job status every 2.5s until terminal state
+  // Poll active generation job status every 2.5s until terminal state (stop cleanly after repeated errors)
   useEffect(() => {
     if (!activeJob) return;
     const upper = activeJob.status.toUpperCase();
@@ -130,12 +157,38 @@ export function AdminStudioClient({
       return;
     }
 
+    let consecutiveErrors = 0;
     const timer = window.setInterval(async () => {
       try {
         const res = await fetch(`/api/admin/jobs/${activeJob.job_id}`, {
           cache: "no-store",
         });
-        if (!res.ok) return;
+        if (res.status === 401) {
+          setAuthenticated(false);
+          setGenerating(false);
+          return;
+        }
+        if (!res.ok) {
+          consecutiveErrors += 1;
+          if (consecutiveErrors >= 5) {
+            setGenerating(false);
+            setActiveJob((prev) =>
+              prev
+                ? {
+                    ...prev,
+                    status: "FAILED",
+                    stage: "Lost connection to job status",
+                    error_log:
+                      "Story Factory stopped reporting this job (HTTP " +
+                      res.status +
+                      "). It may have restarted — check your terminal logs.",
+                  }
+                : null
+            );
+          }
+          return;
+        }
+        consecutiveErrors = 0;
         const next = (await res.json()) as ActiveJobStatus;
         setActiveJob(next);
         const nextUpper = next.status.toUpperCase();
@@ -144,7 +197,21 @@ export function AdminStudioClient({
           void fetchDashboard();
         }
       } catch {
-        // Retry on next tick
+        consecutiveErrors += 1;
+        if (consecutiveErrors >= 5) {
+          setGenerating(false);
+          setActiveJob((prev) =>
+            prev
+              ? {
+                  ...prev,
+                  status: "FAILED",
+                  stage: "Polling failed",
+                  error_log:
+                    "Could not reach /api/admin/jobs after multiple retries. Check if Next.js and Story Factory are running.",
+                }
+              : null
+          );
+        }
       }
     }, 2500);
 
@@ -195,7 +262,12 @@ export function AdminStudioClient({
       const res = await fetch("/api/admin/generate", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ premise: premise.trim(), dry_run: dryRun }),
+        body: JSON.stringify({
+          premise: premise.trim(),
+          brutality_tier: brutalityTier,
+          persona,
+          dry_run: dryRun,
+        }),
       });
       const data = (await res.json().catch(() => ({}))) as {
         job_id?: string;
@@ -397,7 +469,7 @@ export function AdminStudioClient({
                     type="text"
                     value={premise}
                     onChange={(e) => setPremise(e.target.value)}
-                    placeholder='e.g. "Survive a haunted IKEA after closing"'
+                    placeholder='e.g. "Sent a spicy screenshot to the family group chat"'
                     className="nb-input flex-1 rounded-2xl px-4 py-3 text-sm font-medium placeholder-[#71717A]"
                   />
 
@@ -415,15 +487,70 @@ export function AdminStudioClient({
                   </button>
                 </div>
 
-                <label className="inline-flex cursor-pointer items-center gap-2.5 text-xs font-bold text-[#27272A]">
-                  <input
-                    type="checkbox"
-                    checked={dryRun}
-                    onChange={(e) => setDryRun(e.target.checked)}
-                    className="h-4 w-4 rounded border-2 border-[#111111] accent-[#FF5C77]"
-                  />
-                  Dry-run mode (placeholder WebP/MP3 — zero Azure billing)
-                </label>
+                <div className="flex flex-wrap items-center justify-between gap-3">
+                  <div
+                    className="flex flex-wrap items-center gap-2"
+                    role="group"
+                    aria-label="Roast brutality tier"
+                  >
+                    <span className="font-mono text-[11px] font-bold uppercase tracking-wider text-[#525252]">
+                      Roast Tier:
+                    </span>
+                    <button
+                      type="button"
+                      onClick={() => setBrutalityTier("16_SHARP")}
+                      className={`nb-pill rounded-full px-3.5 py-1.5 font-mono text-xs font-extrabold uppercase transition ${
+                        brutalityTier === "16_SHARP"
+                          ? "bg-[#FFD93D] text-[#111111]"
+                          : "bg-white text-[#525252] hover:bg-[#FFF6E9]"
+                      }`}
+                    >
+                      16+ SHARP
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setBrutalityTier("18_RAW")}
+                      className={`nb-pill rounded-full px-3.5 py-1.5 font-mono text-xs font-extrabold uppercase transition ${
+                        brutalityTier === "18_RAW"
+                          ? "bg-[#FF5C77] text-[#111111]"
+                          : "bg-white text-[#525252] hover:bg-[#FFE4EA]"
+                      }`}
+                    >
+                      18+ RAW
+                    </button>
+                  </div>
+
+                  <div className="flex flex-wrap items-center gap-2">
+                    <label
+                      htmlFor="narrator-persona"
+                      className="font-mono text-[11px] font-bold uppercase tracking-wider text-[#525252]"
+                    >
+                      Persona:
+                    </label>
+                    <select
+                      id="narrator-persona"
+                      value={persona}
+                      onChange={(e) => setPersona(e.target.value as NarratorPersona)}
+                      className="nb-input rounded-full px-3.5 py-1.5 font-mono text-xs font-extrabold text-[#111111]"
+                    >
+                      {PERSONA_OPTIONS.map((opt) => (
+                        <option key={opt.id} value={opt.id}>
+                          {opt.label}
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+
+                  <label className="inline-flex cursor-pointer items-center gap-2.5 text-xs font-bold text-[#27272A]">
+                    <input
+                      type="checkbox"
+                      checked={dryRun}
+                      onChange={(e) => setDryRun(e.target.checked)}
+                      className="h-4 w-4 rounded border-2 border-[#111111] accent-[#FF5C77]"
+                    />
+                    Dry-run mode (placeholder WebP/MP3 — zero Azure billing)
+                  </label>
+                </div>
 
                 {genError && (
                   <div className="nb-panel rounded-2xl bg-[#FFE4EA] px-4 py-3 text-xs font-bold text-[#9F1239]">
@@ -434,7 +561,8 @@ export function AdminStudioClient({
                 {activeJob && (
                   <div className="nb-panel flex flex-wrap items-center justify-between gap-3 rounded-2xl bg-[#FFF6E9] px-4 py-3">
                     <div className="flex items-center gap-2.5 text-xs">
-                      {activeJob.status.toUpperCase() === "COMPLETED" ? (
+                      {activeJob.status.toUpperCase() === "COMPLETED" ||
+                      activeJob.status.toUpperCase() === "SUCCEEDED" ? (
                         <CheckCircle2 className="h-5 w-5 text-[#15803D]" strokeWidth={2.5} />
                       ) : activeJob.status.toUpperCase() === "FAILED" ? (
                         <XCircle className="h-5 w-5 text-[#E11D48]" strokeWidth={2.5} />
@@ -452,15 +580,42 @@ export function AdminStudioClient({
                       </div>
                     </div>
 
-                    {activeJob.slug && (
-                      <Link
-                        href={`/play/${activeJob.slug}?preview=true`}
-                        className="nb-btn-sm inline-flex items-center gap-1.5 rounded-full bg-[#7CC4FF] px-3.5 py-1.5 text-xs font-bold text-[#111111]"
-                      >
-                        Preview Draft
-                        <ExternalLink className="h-3 w-3" strokeWidth={2.5} />
-                      </Link>
-                    )}
+                    {activeJob.slug &&
+                    (activeJob.status.toUpperCase() === "COMPLETED" ||
+                      activeJob.status.toUpperCase() === "SUCCEEDED") ? (
+                      <div className="flex flex-wrap items-center gap-2">
+                        {activeJob.brutality_tier && (
+                          <span
+                            className={`nb-pill rounded-full px-2.5 py-1 font-mono text-[10px] font-bold uppercase text-[#111111] ${
+                              activeJob.brutality_tier === "18_RAW"
+                                ? "bg-[#FF5C77]"
+                                : "bg-[#FFD93D]"
+                            }`}
+                          >
+                            {activeJob.brutality_tier === "18_RAW"
+                              ? "18+ RAW"
+                              : "16+ SHARP"}
+                          </span>
+                        )}
+                        {activeJob.persona && (
+                          <span className="nb-pill rounded-full bg-[#C4B5FD] px-2.5 py-1 font-mono text-[10px] font-bold uppercase text-[#111111]">
+                            {activeJob.persona.replace("_", " ")}
+                          </span>
+                        )}
+                        {activeJob.saved_to === "local" && (
+                          <span className="nb-pill rounded-full bg-[#FFD93D] px-2.5 py-1 font-mono text-[10px] font-bold uppercase text-[#111111]">
+                            Local Draft
+                          </span>
+                        )}
+                        <Link
+                          href={`/play/${activeJob.slug}?preview=true`}
+                          className="nb-btn-sm inline-flex items-center gap-1.5 rounded-full bg-[#7CC4FF] px-3.5 py-1.5 text-xs font-bold text-[#111111]"
+                        >
+                          Play Draft
+                          <ExternalLink className="h-3 w-3" strokeWidth={2.5} />
+                        </Link>
+                      </div>
+                    ) : null}
                   </div>
                 )}
               </form>
@@ -498,7 +653,7 @@ export function AdminStudioClient({
                 <div className="nb-card-sm rounded-3xl bg-white p-8 text-center text-sm font-medium text-[#3F3F46]">
                   No stories in Supabase yet. Run{" "}
                   <code className="rounded-lg border-[1.5px] border-[#111111] bg-[#FFF3B8] px-2 py-0.5 font-mono text-xs font-bold text-[#111111]">
-                    python factory/pipeline.py --premise &quot;Survive a haunted IKEA&quot;
+                    python factory/pipeline.py --premise &quot;Sent a spicy screenshot to the family group chat&quot;
                   </code>{" "}
                   or use the Generate form above.
                 </div>
@@ -534,6 +689,26 @@ export function AdminStudioClient({
                               >
                                 {badge.label}
                               </span>
+                              {(story.voiceLabel || story.brutality_tier) && (
+                                <span
+                                  className={`rounded-full border-[1.5px] border-[#111111] px-2.5 py-0.5 font-mono text-[10px] font-bold uppercase text-[#111111] ${
+                                    story.brutality_tier === "18_RAW"
+                                      ? "bg-[#FF5C77]"
+                                      : "bg-[#FFD93D]"
+                                  }`}
+                                >
+                                  {story.voiceLabel ??
+                                    (story.brutality_tier === "18_RAW"
+                                      ? "18+ RAW"
+                                      : "16+ SHARP")}
+                                </span>
+                              )}
+                              {(story.personaLabel || story.narrator_persona_id) && (
+                                <span className="rounded-full border-[1.5px] border-[#111111] bg-[#C4B5FD] px-2.5 py-0.5 font-mono text-[10px] font-bold uppercase text-[#111111]">
+                                  {story.personaLabel ??
+                                    story.narrator_persona_id?.replace("_", " ")}
+                                </span>
+                              )}
                               <span className="truncate font-display text-lg font-extrabold text-[#111111]">
                                 {story.title}
                               </span>

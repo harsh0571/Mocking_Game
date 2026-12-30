@@ -1,5 +1,6 @@
 import { notFound } from "next/navigation";
 import { GameStage } from "@/components/game/GameStage";
+import { getLocalFactoryStoryBySlug } from "@/lib/localFactoryStories";
 import { getStoryBySlug, MOCK_STORY } from "@/lib/mockStory";
 import { getSupabaseAdminClient, supabase } from "@/lib/supabase";
 import type { FoldbackStory, StoryRow } from "@/types/story";
@@ -72,7 +73,7 @@ async function loadStory(
   if (slug === "today") {
     return MOCK_STORY;
   }
-  return getStoryBySlug(slug);
+  return getStoryBySlug(slug) ?? getLocalFactoryStoryBySlug(slug);
 }
 
 export default async function PlayStoryPage({

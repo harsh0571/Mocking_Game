@@ -116,7 +116,7 @@ COST_TTS_PER_1M_CHARS = 30.00      # Estimated Azure Dragon HD TTS USD / 1M char
 
 EXPECTED_SCENE_COUNT = 6
 EXPECTED_IMAGE_COUNT = 10   # 1 cover + 6 scene frames + 3 archetype ending frames
-EXPECTED_AUDIO_COUNT = 40   # 6*(1 narration + 1 options + 3 roasts + 1 timeout) + 4 autopsy verdicts
+EXPECTED_AUDIO_COUNT = 41   # 1 intro + 6*(1 narration + 1 options + 3 roasts + 1 timeout) + 4 autopsy verdicts
 
 
 def _clean_env(name: str, default: str = "") -> str:

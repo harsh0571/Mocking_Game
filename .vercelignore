@@ -1,0 +1,8 @@
+# Exclude offline Python Story Factory & local artifacts from Vercel builds
+factory/
+supabase/
+.env
+.env.local
+.env.*.local
+*.tsbuildinfo
+*.log

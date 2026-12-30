@@ -46,6 +46,11 @@ class AudioTask:
     text: str
     mood: str = "smug"
     emotion: str = "amused"
+    is_roast: bool = False
+    is_timeout: bool = False
+    roast_setup: str = ""
+    roast_punchline: str = ""
+    vocal_delivery: str = "COLD_DEADPAN"
 
 
 @dataclass
@@ -97,8 +102,20 @@ def _build_options_script(prompt: str, choices: list) -> str:
 
 
 def build_audio_tasks(bundle: CompiledStoryBundle) -> list[AudioTask]:
-    """Exactly 40 clips: 6 narrations + 6 options reads + 24 choice/timeout roasts + 4 endings."""
+    """Up to 41 clips: 1 intro + 6 narrations + 6 options reads + 24 choice/timeout roasts + 4 endings."""
     tasks: list[AudioTask] = []
+
+    intro_text = (bundle.intro_context or bundle.premise or "").strip()
+    if intro_text:
+        tasks.append(
+            AudioTask(
+                key="intro",
+                filename="intro.mp3",
+                text=intro_text,
+                mood="smug",
+                emotion="sarcastic",
+            )
+        )
 
     for scene in bundle.scenes:
         narration_emotion = scene.voice_emotion or scene.narrator_mood
@@ -124,23 +141,47 @@ def build_audio_tasks(bundle: CompiledStoryBundle) -> list[AudioTask]:
             roast_emotion = choice.voice_emotion or FLAW_ROAST_EMOTION.get(
                 choice.flaw_tag, "amused"
             )
+            setup = (getattr(choice, "roast_setup", "") or "").strip()
+            punchline = (getattr(choice, "roast_punchline", "") or "").strip()
+            full_text = (
+                f"{setup} {punchline}".strip()
+                if (setup and punchline)
+                else choice.roast_text
+            )
             tasks.append(
                 AudioTask(
                     key=f"{scene.id}-{choice.id}",
                     filename=f"{scene.id}-{choice.id}.mp3",
-                    text=choice.roast_text,
+                    text=full_text,
                     mood=roast_emotion,
                     emotion=roast_emotion,
+                    is_roast=True,
+                    roast_setup=setup,
+                    roast_punchline=punchline,
+                    vocal_delivery=getattr(choice, "vocal_delivery", "COLD_DEADPAN") or "COLD_DEADPAN",
                 )
             )
-        timeout_emotion = scene.timeout_outcome.voice_emotion or "annoyed"
+        t_out = scene.timeout_outcome
+        timeout_emotion = t_out.voice_emotion or "disappointed"
+        t_setup = (getattr(t_out, "roast_setup", "") or "").strip()
+        t_punchline = (getattr(t_out, "roast_punchline", "") or "").strip()
+        t_full_text = (
+            f"{t_setup} {t_punchline}".strip()
+            if (t_setup and t_punchline)
+            else t_out.roast_text
+        )
         tasks.append(
             AudioTask(
                 key=f"{scene.id}-HIDDEN_TIMEOUT",
                 filename=f"{scene.id}-HIDDEN_TIMEOUT.mp3",
-                text=scene.timeout_outcome.roast_text,
+                text=t_full_text,
                 mood="disappointed",
                 emotion=timeout_emotion,
+                is_roast=True,
+                is_timeout=True,
+                roast_setup=t_setup,
+                roast_punchline=t_punchline,
+                vocal_delivery=getattr(t_out, "vocal_delivery", "EXHAUSTED_SIGH") or "EXHAUSTED_SIGH",
             )
         )
 
@@ -279,6 +320,8 @@ async def _generate_single_image(
             payload["size"] = f"{IMAGE_WIDTH}x{IMAGE_HEIGHT}"
 
         current_prompt = task.prompt
+        used_sanitized_prompt = False
+        used_safe_fallback = False
         last_err: Exception | None = None
         for attempt in range(1, max_retries + 1):
             retry_wait: float | None = None
@@ -298,9 +341,22 @@ async def _generate_single_image(
                     detail = resp.text.strip().replace("\n", " ")[:360]
                     is_moderation = any(
                         tok in detail.lower()
-                        for tok in ("moderat", "safety", "content", "filter", "policy")
+                        for tok in (
+                            "moderat",
+                            "safety",
+                            "content",
+                            "filter",
+                            "policy",
+                            "blocked",
+                            "guideline",
+                            "nsfw",
+                            "responsible",
+                            "inappropriate",
+                            "violat",
+                        )
                     )
-                    if is_moderation and attempt == 1:
+                    if is_moderation and not used_sanitized_prompt:
+                        used_sanitized_prompt = True
                         current_prompt = _sanitize_image_prompt(task.prompt, task.key)
                         logger.warning(
                             "Image %s triggered FLUX safety filter (%s); retrying with sanitized prompt.",
@@ -309,7 +365,8 @@ async def _generate_single_image(
                         )
                         await asyncio.sleep(1.5)
                         continue
-                    if is_moderation and attempt == 2:
+                    if is_moderation and not used_safe_fallback:
+                        used_safe_fallback = True
                         current_prompt = (
                             f"{VISUAL_STYLE_PREFIX}"
                             f"Wide shot of a funny cartoon adventure moment ({task.key}), "
@@ -383,10 +440,15 @@ def _build_ssml(
     emotion: str | None = None,
     *,
     allow_express_as: bool | None = None,
+    is_roast: bool = False,
+    is_timeout: bool = False,
 ) -> str:
-    """Build expressive Azure Speech Dragon HD SSML with emotions, temperature & comedic pauses."""
+    """Build expressive Azure Speech Dragon HD SSML with comedic pauses & exhausted timeout rate."""
     style_key = (emotion or mood or "smug").lower()
     rate, pitch = MOOD_PROSODY.get(style_key) or MOOD_PROSODY.get(mood, ("+0%", "-2%"))
+    if is_timeout:
+        # Exhausted, deadpan narrator slowing down for players who froze at 0.0s
+        rate = "-5%"
     style, style_degree, temperature = MOOD_DRAGON_HD_STYLE.get(
         style_key,
         MOOD_DRAGON_HD_STYLE.get(mood, ("amused", "1.2", "0.78")),
@@ -394,12 +456,15 @@ def _build_ssml(
 
     parts = [p.strip() for p in re.split(r"(?<=[.!?])\s+", text.strip()) if p.strip()]
     escaped_parts = [saxutils.escape(p) for p in parts]
-    # Punchy, heated angry-friend rant pacing
+    # Comedic timing: deadpan 300ms pause right before every roast punchline
     if style_key == "urgent":
         spoken_body = ' <break time="100ms"/> '.join(escaped_parts)
     elif len(escaped_parts) >= 2:
-        setup = ' <break time="120ms"/> '.join(escaped_parts[:-1])
-        spoken_body = f'{setup} <break time="180ms"/> {escaped_parts[-1]}'
+        punch_break = "300ms" if (is_roast or is_timeout) else "180ms"
+        setup = ' <break time="140ms"/> '.join(escaped_parts[:-1])
+        spoken_body = f'{setup} <break time="{punch_break}"/> {escaped_parts[-1]}'
+    elif is_roast or is_timeout:
+        spoken_body = f'<break time="300ms"/> {escaped_parts[0] if escaped_parts else ""}'
     else:
         spoken_body = escaped_parts[0] if escaped_parts else ""
 
@@ -425,6 +490,146 @@ def _build_ssml(
     )
 
 
+# Dynamic 2-Beat Roast Delivery Matrix (pitch strictly clamped within -10%..+10% for Dragon HD Omni)
+_DELIVERY_PROFILES: dict[str, dict[str, str]] = {
+    "COLD_DEADPAN": {
+        "lead_break": "",
+        "setup_rate": "-4%",
+        "setup_pitch": "-2%",
+        "setup_vol": "medium",
+        "mid_break": "350ms",
+        "punch_rate": "-12%",
+        "punch_pitch": "-8%",
+        "punch_vol": "soft",
+        "style": "sarcastic",
+        "degree": "1.3",
+        "temperature": "0.62",
+    },
+    "LOUD_FAST_RANT": {
+        "lead_break": "",
+        "setup_rate": "0%",
+        "setup_pitch": "0%",
+        "setup_vol": "medium",
+        "mid_break": "180ms",
+        "punch_rate": "+14%",
+        "punch_pitch": "+6%",
+        "punch_vol": "x-loud",
+        "style": "angry",
+        "degree": "1.6",
+        "temperature": "0.9",
+    },
+    "EXHAUSTED_SIGH": {
+        "lead_break": "400ms",
+        "setup_rate": "-14%",
+        "setup_pitch": "-6%",
+        "setup_vol": "medium",
+        "mid_break": "350ms",
+        "punch_rate": "-18%",
+        "punch_pitch": "-10%",
+        "punch_vol": "soft",
+        "style": "disappointed",
+        "degree": "1.4",
+        "temperature": "0.6",
+    },
+    "MOCKING_UPBEAT": {
+        "lead_break": "",
+        "setup_rate": "+6%",
+        "setup_pitch": "+10%",
+        "setup_vol": "loud",
+        "mid_break": "300ms",
+        "punch_rate": "-8%",
+        "punch_pitch": "-6%",
+        "punch_vol": "medium",
+        "style": "amused",
+        "degree": "1.5",
+        "temperature": "0.86",
+    },
+    "WHISPER_THREAT": {
+        "lead_break": "",
+        "setup_rate": "-8%",
+        "setup_pitch": "-4%",
+        "setup_vol": "soft",
+        "mid_break": "320ms",
+        "punch_rate": "-12%",
+        "punch_pitch": "-6%",
+        "punch_vol": "x-soft",
+        "style": "whispering",
+        "degree": "1.4",
+        "temperature": "0.65",
+    },
+}
+
+
+def build_roast_ssml(
+    setup: str,
+    punchline: str,
+    delivery: str,
+    voice_name: str,
+    *,
+    allow_express_as: bool | None = None,
+) -> str:
+    """Build dynamic 2-beat Azure Speech SSML for Dragon HD Omni with XML safety & pitch guardrails."""
+    key = (delivery or "COLD_DEADPAN").upper().strip()
+    profile = _DELIVERY_PROFILES.get(key, _DELIVERY_PROFILES["COLD_DEADPAN"])
+
+    esc_setup = saxutils.escape(setup.strip())
+    esc_punch = saxutils.escape(punchline.strip())
+
+    lead = f'<break time="{profile["lead_break"]}"/> ' if profile["lead_break"] else ""
+    if esc_setup and esc_punch:
+        body = (
+            f'{lead}'
+            f'<prosody rate="{profile["setup_rate"]}" pitch="{profile["setup_pitch"]}" volume="{profile["setup_vol"]}">'
+            f"{esc_setup}"
+            f"</prosody> "
+            f'<break time="{profile["mid_break"]}"/> '
+            f'<prosody rate="{profile["punch_rate"]}" pitch="{profile["punch_pitch"]}" volume="{profile["punch_vol"]}">'
+            f"{esc_punch}"
+            f"</prosody>"
+        )
+    else:
+        only_text = esc_punch or esc_setup
+        body = (
+            f'{lead}<break time="{profile["mid_break"]}"/> '
+            f'<prosody rate="{profile["punch_rate"]}" pitch="{profile["punch_pitch"]}" volume="{profile["punch_vol"]}">'
+            f"{only_text}"
+            f"</prosody>"
+        )
+
+    use_express_as = (
+        _voice_supports_express_as(voice_name)
+        if allow_express_as is None
+        else allow_express_as
+    )
+    is_dragon_hd = "dragonhd" in voice_name.lower()
+    voice_params = (
+        f' parameters="temperature={profile["temperature"]}"' if is_dragon_hd else ""
+    )
+
+    inner = body
+    if use_express_as:
+        inner = (
+            f'<mstts:express-as style="{saxutils.escape(profile["style"])}" '
+            f'styledegree="{profile["degree"]}">'
+            f"{body}</mstts:express-as>"
+        )
+
+    return (
+        f'<speak version="1.0" xmlns="http://www.w3.org/2001/10/synthesis" '
+        f'xmlns:mstts="https://www.w3.org/2001/mstts" xml:lang="en-US">'
+        f'<voice name="{saxutils.escape(voice_name)}"{voice_params}>'
+        f"{inner}"
+        f"</voice></speak>"
+    )
+
+
+def _split_roast_beats(text: str) -> tuple[str, str]:
+    parts = [p.strip() for p in re.split(r"(?<=[.!?])\s+", text.strip()) if p.strip()]
+    if len(parts) >= 2:
+        return (" ".join(parts[:-1]), parts[-1])
+    return (text.strip(), "")
+
+
 def _synthesize_speech_sync(task: AudioTask, config: FactoryConfig) -> bytes:
     """Azure Speech SDK using subscription + endpoint ONLY (no region parameter)."""
     import azure.cognitiveservices.speech as speechsdk
@@ -443,41 +648,91 @@ def _synthesize_speech_sync(task: AudioTask, config: FactoryConfig) -> bytes:
         audio_config=None,
     )
     use_express = _voice_supports_express_as(config.azure_speech_voice)
-    ssml = _build_ssml(
-        task.text,
-        config.azure_speech_voice,
-        task.mood,
-        task.emotion,
-        allow_express_as=use_express,
-    )
-    result = synthesizer.speak_ssml_async(ssml).get()
 
-    if result.reason == speechsdk.ResultReason.SynthesizingAudioCompleted:
-        return bytes(result.audio_data)
-
-    # Graceful fallback if the configured voice rejects explicit <mstts:express-as> style
-    if use_express:
-        logger.warning(
-            "Voice %s rejected express-as style '%s' for %s; retrying with temperature/prosody.",
-            config.azure_speech_voice,
-            task.emotion,
-            task.key,
+    if task.is_roast:
+        setup = task.roast_setup
+        punchline = task.roast_punchline
+        if not (setup and punchline):
+            setup, punchline = _split_roast_beats(task.text)
+        delivery = task.vocal_delivery or (
+            "EXHAUSTED_SIGH" if task.is_timeout else "COLD_DEADPAN"
         )
-        fallback_ssml = _build_ssml(
+        ssml = build_roast_ssml(
+            setup,
+            punchline,
+            delivery,
+            config.azure_speech_voice,
+            allow_express_as=use_express,
+        )
+    else:
+        ssml = _build_ssml(
             task.text,
             config.azure_speech_voice,
             task.mood,
             task.emotion,
-            allow_express_as=False,
+            allow_express_as=use_express,
+            is_roast=False,
+            is_timeout=False,
         )
+
+    result = synthesizer.speak_ssml_async(ssml).get()
+    if result.reason == speechsdk.ResultReason.SynthesizingAudioCompleted:
+        return bytes(result.audio_data)
+
+    # Graceful retry 1: strip <mstts:express-as> if rejected by voice
+    if use_express:
+        logger.warning(
+            "Voice %s rejected express-as style for %s; retrying SSML without express-as.",
+            config.azure_speech_voice,
+            task.key,
+        )
+        if task.is_roast:
+            setup = task.roast_setup
+            punchline = task.roast_punchline
+            if not (setup and punchline):
+                setup, punchline = _split_roast_beats(task.text)
+            fallback_ssml = build_roast_ssml(
+                setup,
+                punchline,
+                task.vocal_delivery or ("EXHAUSTED_SIGH" if task.is_timeout else "COLD_DEADPAN"),
+                config.azure_speech_voice,
+                allow_express_as=False,
+            )
+        else:
+            fallback_ssml = _build_ssml(
+                task.text,
+                config.azure_speech_voice,
+                task.mood,
+                task.emotion,
+                allow_express_as=False,
+                is_roast=False,
+                is_timeout=False,
+            )
         retry_result = synthesizer.speak_ssml_async(fallback_ssml).get()
         if retry_result.reason == speechsdk.ResultReason.SynthesizingAudioCompleted:
             return bytes(retry_result.audio_data)
         result = retry_result
 
+    # Graceful retry 2: plain text fallback so SSML issues never break the pipeline
     details = speechsdk.SpeechSynthesisCancellationDetails(result)
+    plain_text = (
+        f"{task.roast_setup} {task.roast_punchline}".strip()
+        if (task.is_roast and (task.roast_setup or task.roast_punchline))
+        else task.text
+    )
+    logger.warning(
+        "SSML synthesis failed for %s (reason=%s error=%s); falling back to speak_text_async.",
+        task.key,
+        details.reason,
+        details.error_details,
+    )
+    plain_result = synthesizer.speak_text_async(plain_text).get()
+    if plain_result.reason == speechsdk.ResultReason.SynthesizingAudioCompleted:
+        return bytes(plain_result.audio_data)
+
+    plain_details = speechsdk.SpeechSynthesisCancellationDetails(plain_result)
     raise RuntimeError(
-        f"Azure Speech TTS failed for {task.key}: reason={details.reason} error={details.error_details}"
+        f"Azure Speech TTS failed for {task.key}: reason={plain_details.reason} error={plain_details.error_details}"
     )
 
 
@@ -486,7 +741,7 @@ async def _generate_single_audio(
     task: AudioTask,
     config: FactoryConfig,
     dry_run: bool,
-    max_retries: int = 3,
+    max_retries: int = 4,
 ) -> Tuple[str, bytes, str]:
     async with sem:
         if dry_run or not (config.azure_speech_key and config.azure_speech_endpoint):
@@ -501,7 +756,11 @@ async def _generate_single_audio(
             except Exception as exc:
                 last_err = exc
                 if attempt < max_retries:
-                    backoff = 2**attempt
+                    err_lower = str(exc).lower()
+                    is_throttled = any(
+                        tok in err_lower for tok in ("429", "throttl", "toomanyrequests", "quota")
+                    )
+                    backoff = (4 * attempt) if is_throttled else (2**attempt)
                     logger.warning(
                         "Audio %s attempt %d/%d failed: %s (retrying in %ds)",
                         task.key,
@@ -521,7 +780,7 @@ async def generate_all_media(
     *,
     dry_run: bool = False,
     image_concurrency: int = 1,
-    audio_concurrency: int = 6,
+    audio_concurrency: int = 3,
 ) -> GeneratedMedia:
     """Generate 10 WebP images (1280x768) and 34 MP3 clips (64kbps mono) in parallel."""
     image_tasks = build_image_tasks(bundle)

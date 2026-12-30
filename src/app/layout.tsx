@@ -24,10 +24,42 @@ const jetbrainsMono = JetBrains_Mono({
   variable: "--font-jetbrains-mono",
 });
 
+const siteUrl = (
+  process.env.NEXT_PUBLIC_SITE_URL ||
+  process.env.NEXT_PUBLIC_APP_URL ||
+  "http://localhost:3000"
+).replace(/\/+$/, "");
+
+const ogImage = "/assets/voice-note-cooked-in-the-group-chat/scene-1.webp";
+const shareTitle = "AUTOPSY — Eight seconds to decide. Zero mercy afterward.";
+const shareDescription =
+  "A brutal daily dark-comedy roast game. Eight seconds to panic, sabotaged choices, voiced narrator roasts, and a shareable Psychological Autopsy card.";
+
 export const metadata: Metadata = {
-  title: "AUTOPSY — Daily Roast Story Game",
-  description:
-    "One cynical story a day. Eight seconds to panic. Sabotaged choices, brutal narrator roasts, and a shareable Psychological Autopsy.",
+  metadataBase: new URL(siteUrl),
+  title: shareTitle,
+  description: shareDescription,
+  openGraph: {
+    type: "website",
+    url: siteUrl,
+    siteName: "AUTOPSY",
+    title: shareTitle,
+    description: shareDescription,
+    images: [
+      {
+        url: ogImage,
+        width: 1280,
+        height: 768,
+        alt: "AUTOPSY — Daily Roast Story Game",
+      },
+    ],
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: shareTitle,
+    description: shareDescription,
+    images: [ogImage],
+  },
 };
 
 export default function RootLayout({

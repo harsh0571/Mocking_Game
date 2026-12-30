@@ -174,7 +174,7 @@
       "prompt": "Who do you message first?",
       "timerSeconds": 8,
       "timer_seconds": 8,
-      "ui_sabotage": "none",
+      "ui_sabotage": "fake_confirm",
       "heckle_toast": "Pick fast. Your social life is bleeding out.",
       "choices": [
         {
@@ -575,7 +575,7 @@
       "prompt": "What do you say when they answer?",
       "timerSeconds": 8,
       "timer_seconds": 8,
-      "ui_sabotage": "dodge_button",
+      "ui_sabotage": "button_swap",
       "heckle_toast": "This is your one chance not to be a clown.",
       "choices": [
         {
@@ -931,5 +931,7 @@
     "chaotic": "/assets/voice-note-cooked-in-the-group-chat/ending-chaotic.webp",
     "paralyzed": "/assets/voice-note-cooked-in-the-group-chat/ending-paralyzed.webp"
   },
-  "source": "mock"
+  "source": "mock",
+  "intro_context": "Bro, stop everything and let me set the scene, because tonight is officially over for you. You recorded a four-minute voice note talking absolute trash about your whole friend group, your crush, and your broke roommate — meant for your best friend's DMs. Except your sleepy ass sent it straight to the main group chat, and eleven people already tapped play like it is the freaking Super Bowl. Now? Six rounds of pure damage control while everybody watches you sweat. Eight seconds per move. Let's see how fast you fold.",
+  "intro_audio_url": "/assets/voice-note-cooked-in-the-group-chat/intro.mp3"
 }

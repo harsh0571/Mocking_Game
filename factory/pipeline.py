@@ -21,10 +21,11 @@ FACTORY_DIR = Path(__file__).resolve().parent
 if str(FACTORY_DIR) not in sys.path:
     sys.path.insert(0, str(FACTORY_DIR))
 
-from compiler import compile_story
+from compiler import PERSONA_DISPLAY, compile_story
 from config import FactoryConfig, load_config
 from media_gen import generate_all_media
 from schemas import (
+    BrutalityTier,
     CompiledStoryBundle,
     FoldbackStoryManifest,
     HydratedAutopsyProfile,
@@ -32,6 +33,7 @@ from schemas import (
     HydratedFlawDiagnosis,
     HydratedScene,
     HydratedTimeoutOutcome,
+    NarratorPersona,
     SabotageConfig,
     SceneVisualTheme,
 )
@@ -74,6 +76,7 @@ def hydrate_manifest(
     audio_urls: dict[str, str],
     voice_name: str,
     source: str = "supabase",
+    episode_number: int = 1,
 ) -> FoldbackStoryManifest:
     """Inject all 10 image URLs + 34 audio URLs into the GameStage-compatible manifest."""
     hydrated_scenes: list[HydratedScene] = []
@@ -101,6 +104,9 @@ def hydrate_manifest(
                     traits=FLAW_TO_TRAITS.get(choice.flaw_tag, {}),
                     roastTitle=choice.roast_title,
                     roastResponse=choice.roast_text,
+                    roast_setup=choice.roast_setup or None,
+                    roast_punchline=choice.roast_punchline or None,
+                    vocal_delivery=choice.vocal_delivery,
                     consequenceSnippet=choice.consequence_snippet,
                     roastAudioUrl=audio_urls.get(f"{scene.id}-{choice.id}"),
                     voiceEmotion=choice.voice_emotion,
@@ -120,6 +126,9 @@ def hydrate_manifest(
             crowdSeedCount=timeout.crowd_seed_count,
             roastTitle=timeout.roast_title,
             roastResponse=timeout.roast_text,
+            roast_setup=timeout.roast_setup or None,
+            roast_punchline=timeout.roast_punchline or None,
+            vocal_delivery=timeout.vocal_delivery,
             consequenceSnippet=timeout.consequence_snippet,
             traits=FLAW_TO_TRAITS["paralyzed"],
             roastAudioUrl=audio_urls.get(f"{scene.id}-HIDDEN_TIMEOUT"),
@@ -209,10 +218,19 @@ def hydrate_manifest(
     return FoldbackStoryManifest(
         id=story_id,
         slug=bundle.slug,
-        episodeNumber=1,
+        episodeNumber=episode_number,
         title=bundle.title,
         tagline=bundle.tagline,
         synopsis=bundle.premise,
+        intro_context=bundle.intro_context or bundle.premise,
+        intro_audio_url=audio_urls.get("intro"),
+        brutality_tier=bundle.brutality_tier or "18_RAW",
+        voiceLabel="16+ SHARP" if bundle.brutality_tier == "16_SHARP" else "18+ RAW",
+        narrator_persona_id=bundle.narrator_persona_id or "GTA_UNHINGED",
+        personaLabel=PERSONA_DISPLAY.get(
+            bundle.narrator_persona_id or "GTA_UNHINGED",
+            ("GTA Unhinged", "GTA UNHINGED"),
+        )[1],
         publishDate=dt.date.today().isoformat(),
         status="DRAFT",
         difficulty=bundle.difficulty,
@@ -233,12 +251,15 @@ def hydrate_manifest(
 async def run_pipeline(
     premise: str,
     *,
+    brutality_tier: BrutalityTier = "18_RAW",
+    narrator_persona: NarratorPersona = "GTA_UNHINGED",
     config: Optional[FactoryConfig] = None,
     job_id: Optional[str] = None,
     dry_run: bool = False,
     skip_upload: bool = False,
     image_concurrency: int = 1,
-    audio_concurrency: int = 6,
+    audio_concurrency: int = 3,
+    create_job_row: bool = True,
     on_progress: Optional[ProgressCallback] = None,
 ) -> dict[str, object]:
     cfg = config or load_config()
@@ -251,17 +272,26 @@ async def run_pipeline(
         if on_progress:
             on_progress(stage)
 
-    if not skip_upload and cfg.has_supabase:
-        uploader.create_job(premise, job_id=active_job_id)
+    if create_job_row and not skip_upload and cfg.has_supabase:
+        await asyncio.to_thread(uploader.create_job, premise, active_job_id)
 
     try:
-        notify("[1/4] Compiling 6 scenes + 4 endings via AzureOpenAI (gpt-5.4-mini)...")
+        notify(
+            f"[1/4] Compiling 6 scenes + 4 endings via gpt-5.4-mini [tier={brutality_tier} persona={narrator_persona}]..."
+        )
         bundle, compile_cost = await asyncio.to_thread(
-            compile_story, premise, cfg, dry_run=dry_run
+            compile_story,
+            premise,
+            cfg,
+            brutality_tier=brutality_tier,
+            narrator_persona=narrator_persona,
+            dry_run=dry_run,
         )
         total_cost += compile_cost
 
-        notify("[2/4] Synthesizing 10 WebP images (1280x768) & 40 Dragon HD MP3 clips (64kbps)...")
+        notify(
+            f"[2/4] Synthesizing 10 WebP images (1280x768) & 41 Dragon HD MP3 clips (64kbps) [effective_tier={bundle.brutality_tier or brutality_tier}]..."
+        )
         media = await generate_all_media(
             bundle,
             cfg,
@@ -299,7 +329,10 @@ async def run_pipeline(
                 "story_id": story_id,
                 "slug": bundle.slug,
                 "title": bundle.title,
+                "brutality_tier": bundle.brutality_tier or brutality_tier,
+                "persona": bundle.narrator_persona_id or narrator_persona,
                 "status": "COMPLETED",
+                "saved_to": "local",
                 "image_count": len(media.images),
                 "audio_count": len(media.audio),
                 "cost_usd": total_cost,
@@ -310,6 +343,7 @@ async def run_pipeline(
         image_urls, audio_urls = await asyncio.to_thread(
             uploader.upload_media, bundle.slug, media
         )
+        next_ep = await asyncio.to_thread(uploader.get_next_episode_number)
 
         manifest = hydrate_manifest(
             story_id,
@@ -318,11 +352,13 @@ async def run_pipeline(
             audio_urls,
             cfg.azure_speech_voice,
             source="supabase",
+            episode_number=next_ep,
         )
 
         notify("[4/4] Inserting DRAFT story into public.stories & marking job COMPLETED...")
         persisted_story_id = await asyncio.to_thread(uploader.insert_draft_story, manifest)
-        uploader.update_job(
+        await asyncio.to_thread(
+            uploader.update_job,
             active_job_id,
             status="COMPLETED",
             story_id=persisted_story_id,
@@ -334,7 +370,10 @@ async def run_pipeline(
             "story_id": persisted_story_id,
             "slug": bundle.slug,
             "title": bundle.title,
+            "brutality_tier": bundle.brutality_tier or brutality_tier,
+            "persona": bundle.narrator_persona_id or narrator_persona,
             "status": "COMPLETED",
+            "saved_to": "supabase",
             "image_count": len(image_urls),
             "audio_count": len(audio_urls),
             "cost_usd": total_cost,
@@ -356,6 +395,20 @@ def parse_args() -> argparse.Namespace:
         description="AUTOPSY Offline Story Factory — 6 scenes + 4 endings + 10 WebP + 34 MP3."
     )
     parser.add_argument("--premise", required=True, help='1-line story premise')
+    parser.add_argument(
+        "--brutality-tier",
+        "--brutality",
+        dest="brutality_tier",
+        choices=["16_SHARP", "18_RAW"],
+        default="18_RAW",
+        help="Roast brutality preset: 16_SHARP (PG-13 sharp) or 18_RAW (R-rated ruthless).",
+    )
+    parser.add_argument(
+        "--persona",
+        choices=["GTA_UNHINGED", "LAMAR_PILEON", "VEEP_CYNICAL", "GLADOS_DEADPAN"],
+        default="GTA_UNHINGED",
+        help="Narrator comedy persona (GTA_UNHINGED, LAMAR_PILEON, VEEP_CYNICAL, GLADOS_DEADPAN).",
+    )
     parser.add_argument("--job-id", default=None, help="Optional generation_jobs UUID")
     parser.add_argument(
         "--dry-run",
@@ -368,7 +421,7 @@ def parse_args() -> argparse.Namespace:
         help="Save assets + manifest.json under factory/output/<slug>/ instead of Supabase.",
     )
     parser.add_argument("--image-concurrency", type=int, default=1)
-    parser.add_argument("--audio-concurrency", type=int, default=6)
+    parser.add_argument("--audio-concurrency", type=int, default=3)
     return parser.parse_args()
 
 
@@ -377,6 +430,8 @@ def main() -> None:
     result = asyncio.run(
         run_pipeline(
             args.premise,
+            brutality_tier=args.brutality_tier,
+            narrator_persona=args.persona,
             job_id=args.job_id,
             dry_run=args.dry_run,
             skip_upload=args.skip_upload,

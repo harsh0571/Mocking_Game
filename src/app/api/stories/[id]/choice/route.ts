@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { getLocalFactoryStoryById } from "@/lib/localFactoryStories";
 import {
   computeCrowdBreakdown,
   getSceneById,
@@ -72,7 +73,7 @@ export async function POST(
   }
 
   const adminClient = getSupabaseAdminClient();
-  const localStory = getStoryById(storyId);
+  const localStory = getStoryById(storyId) ?? getLocalFactoryStoryById(storyId);
 
   // Attempt live Supabase persistence when configured with a non-local story UUID
   if (adminClient && isUuid(storyId) && !localStory) {

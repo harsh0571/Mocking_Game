@@ -75,7 +75,7 @@ export const FLAW_DIAGNOSES: Record<FlawKey, FlawDiagnosis> = {
     diagnosisTitle: "Human Loading Spinner",
     subtitle: "Buffer wheel of a human being. Even the timer got bored waiting.",
     clinicalSummary:
-      "Subject consistently stalled out under modest time pressure, surrendering agency to the HIDDEN_TIMEOUT trapdoor and draining the narrator's last shred of patience.",
+      "Subject consistently stalled out under modest time pressure, surrendering to the timer and draining the narrator's last shred of patience.",
     fatalFlaw: "Requires a 45-minute committee meeting to pick a lunch burrito.",
     prescription: "Practice flipping a coin without appealing the result twice.",
     roastQuote: "Your survival instincts are stuck on 'Checking for updates...'",
@@ -96,6 +96,9 @@ export const MOCK_STORY: FoldbackStory = {
   tagline: "Three minutes of oxygen. Two massive egos. One live camera.",
   synopsis:
     "As an underpaid Chief Vibes Officer, you get accidentally sealed inside a tech founder's titanium bunker with him, his tax-deductible panic espresso machine, and a ticking air gauge. Every choice bends the room—and exposes your moral bankruptcy.",
+  intro_context:
+    "Okay, pause everything — let me catch you up before this goes completely off the rails. You stayed late at work trying to look important, and somehow got locked inside a fourteen-billion-dollar panic room with your unhinged boss, Marcus. The retinal scanner died because he cried over a bad blog post, the oxygen is already dropping, and there is a live camera pointed right at your face. Here is what we are doing now: three brutal rounds, eight seconds per call, and if you choke — I am roasting you mercilessly. Ready? Let's get into it.",
+  intro_audio_url: "/assets/the-billionaires-panic-room/intro.mp3",
   publishDate: "2026-12-22",
   status: "published",
   difficulty: "brutal",
@@ -116,6 +119,7 @@ export const MOCK_STORY: FoldbackStory = {
       imageUrl: "/assets/the-billionaires-panic-room/scene-1.webp",
       audioUrl: "/assets/the-billionaires-panic-room/scene-1-narration.mp3",
       narration_audio_url: "/assets/the-billionaires-panic-room/scene-1-narration.mp3",
+      options_audio_url: "/assets/the-billionaires-panic-room/scene-1-options.mp3",
       visualTheme: {
         gradientFrom: "#18181b",
         gradientVia: "#271419",
@@ -225,7 +229,7 @@ export const MOCK_STORY: FoldbackStory = {
         flaw: "paralyzed",
         flaw_delta: { paralyzed: 35 },
         crowdSeedCount: 112,
-        roastTitle: "HIDDEN_TIMEOUT // Executive Paralysis",
+        roastTitle: "TIMED OUT // Executive Paralysis",
         roastResponse:
           "You stared at three glowing buttons until your amygdala filed for PTO. The room auto-triggered its default billionaire protocol: blaming an intern via automated Slack ping and dumping you down the shaft.",
         consequenceSnippet:
@@ -250,6 +254,7 @@ export const MOCK_STORY: FoldbackStory = {
       imageUrl: "/assets/the-billionaires-panic-room/scene-2.webp",
       audioUrl: "/assets/the-billionaires-panic-room/scene-2-narration.mp3",
       narration_audio_url: "/assets/the-billionaires-panic-room/scene-2-narration.mp3",
+      options_audio_url: "/assets/the-billionaires-panic-room/scene-2-options.mp3",
       visualTheme: {
         gradientFrom: "#0c1524",
         gradientVia: "#1d142c",
@@ -359,7 +364,7 @@ export const MOCK_STORY: FoldbackStory = {
         flaw: "paralyzed",
         flaw_delta: { paralyzed: 35 },
         crowdSeedCount: 184,
-        roastTitle: "HIDDEN_TIMEOUT // Too Slow for Gravity",
+        roastTitle: "TIMED OUT // Too Slow for Gravity",
         roastResponse:
           "You froze mid-panic while your thumb accidentally mashed 'GO LIVE' on your pocket screen. Half a million strangers watched you wheeze at a ceiling vent while Marcus pitched a meditation app.",
         consequenceSnippet:
@@ -384,6 +389,7 @@ export const MOCK_STORY: FoldbackStory = {
       imageUrl: "/assets/the-billionaires-panic-room/scene-3.webp",
       audioUrl: "/assets/the-billionaires-panic-room/scene-3-narration.mp3",
       narration_audio_url: "/assets/the-billionaires-panic-room/scene-3-narration.mp3",
+      options_audio_url: "/assets/the-billionaires-panic-room/scene-3-options.mp3",
       visualTheme: {
         gradientFrom: "#1c1218",
         gradientVia: "#111827",
@@ -495,7 +501,7 @@ export const MOCK_STORY: FoldbackStory = {
         flaw: "paralyzed",
         flaw_delta: { paralyzed: 35 },
         crowdSeedCount: 146,
-        roastTitle: "HIDDEN_TIMEOUT // Dead Air Champion",
+        roastTitle: "TIMED OUT // Dead Air Champion",
         roastResponse:
           "Four million viewers watched you open your mouth, blink twice, and emit a single dry cough. Marcus smoothly jumped in front of the lens, thanked you for 'your quiet sacrifice,' and handed you a gift card instead of cash.",
         consequenceSnippet:
@@ -613,6 +619,7 @@ export interface StoryLibraryCard {
   sceneCount: number;
   coverImageUrl?: string | null;
   voiceLabel?: string;
+  personaLabel?: string;
 }
 
 export const STORY_LIBRARY_CARDS: StoryLibraryCard[] = [
@@ -675,24 +682,11 @@ export const STORY_LIBRARY_CARDS: StoryLibraryCard[] = [
     coverImageUrl: VOICE_NOTE_STORY.coverImageUrl,
     voiceLabel: "18+ Raw",
   },
-  {
-    id: "upcoming-3",
-    slug: "budget-mars-colony-mutiny",
-    episodeNumber: 5,
-    title: "Budget Mars Colony Mutiny",
-    tagline: "The coffee pods ran out on Sol 4 and the influencer declared himself Pope.",
-    difficulty: "brutal",
-    estimatedSeconds: 140,
-    status: "upcoming",
-    publishDate: "2026-12-24",
-    accentHex: "#38bdf8",
-    sceneCount: 3,
-  },
 ];
 
 export function getStoryBySlug(slug: string): FoldbackStory | null {
   if (slug === "today") {
-    return MOCK_STORY;
+    return VOICE_NOTE_STORY;
   }
   return LOCAL_STORIES.find((story) => story.slug === slug) ?? null;
 }
@@ -728,7 +722,7 @@ export function computeCrowdBreakdown(
   if (isTimeout || (overrides && HIDDEN_TIMEOUT_CHOICE_ID in overrides)) {
     entries.push({
       choiceId: HIDDEN_TIMEOUT_CHOICE_ID,
-      label: "Froze Solid (HIDDEN_TIMEOUT)",
+      label: "Froze Solid",
       seed: scene.timeoutOutcome.crowdSeedCount ?? 120,
     });
   }
@@ -794,7 +788,7 @@ export function formatCrowdStatBadge(
 ): string {
   if (timedOut) {
     return percentage <= 18
-      ? `Only ${percentage}% of players froze hard enough to hit HIDDEN_TIMEOUT`
+      ? `Only ${percentage}% of players froze solid here`
       : `${percentage}% of players also stared blankly until 0.0s`;
   }
   if (percentage <= 22) {

@@ -105,12 +105,14 @@ export function CountdownBar({
 
   return (
     <div
-      className={`nb-card-sm rounded-2xl px-4 py-3 transition-colors duration-200 ${
+      className={`nb-card-sm rounded-2xl px-4 py-2.5 transition-colors duration-200 sm:py-3 ${
         isPanic
           ? "panic-border-pulse bg-[#FF5C77]"
           : wasShrunk
             ? "bg-[#FFE5B4]"
-            : "bg-[#FFF6E9]"
+            : isWaitingForAudio
+              ? "bg-[#E0F2FE]"
+              : "bg-[#FFF6E9]"
       }`}
       role="timer"
       aria-live={isPanic ? "assertive" : "polite"}
@@ -118,12 +120,18 @@ export function CountdownBar({
       <div className="mb-2 flex items-center justify-between gap-2">
         <div className="flex items-center gap-2">
           <span
-            className={`flex h-6 w-6 items-center justify-center rounded-full border-[2px] border-[#111111] ${
-              isPanic ? "bg-white" : wasShrunk ? "bg-[#FFA62B]" : "bg-[#FFD93D]"
+            className={`flex h-6 w-6 items-center justify-center rounded-full border-[2px] border-[#111111] transition-transform ${
+              isPanic
+                ? "scale-110 bg-white animate-bounce"
+                : wasShrunk
+                  ? "bg-[#FFA62B]"
+                  : isWaitingForAudio
+                    ? "bg-[#7CC4FF]"
+                    : "bg-[#FFD93D]"
             }`}
           >
             {isPanic ? (
-              <AlertTriangle className="h-3.5 w-3.5 text-[#111111] animate-pulse" strokeWidth={2.5} />
+              <AlertTriangle className="h-3.5 w-3.5 text-[#111111]" strokeWidth={2.5} />
             ) : wasShrunk ? (
               <Scissors className="h-3.5 w-3.5 text-[#111111]" strokeWidth={2.5} />
             ) : (
@@ -132,7 +140,7 @@ export function CountdownBar({
           </span>
           <span className="font-mono text-[11px] font-bold uppercase tracking-wider text-[#111111]">
             {isWaitingForAudio
-              ? "LISTENING TO OPTIONS..."
+              ? "READING OPTIONS · CLICK TO INTERRUPT"
               : isPanic
                 ? "PANIC OVERRIDE IMMINENT"
                 : wasShrunk
@@ -144,7 +152,7 @@ export function CountdownBar({
         <div className="nb-pill flex items-baseline gap-0.5 rounded-full bg-white px-3 py-0.5 font-mono tabular-nums text-[#111111]">
           <span
             className={`text-base font-extrabold leading-none sm:text-lg ${
-              isPanic ? "animate-pulse" : ""
+              isPanic ? "text-[#BE123C] animate-pulse" : ""
             }`}
           >
             {remainingSeconds.toFixed(1)}

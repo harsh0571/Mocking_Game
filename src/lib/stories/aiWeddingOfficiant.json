@@ -41,7 +41,7 @@
       "prompt": "Do you let the AI continue the vows?",
       "timerSeconds": 8,
       "timer_seconds": 8,
-      "ui_sabotage": "none",
+      "ui_sabotage": "button_swap",
       "heckle_toast": "Pick now—this is either romance or a public incident!",
       "choices": [
         {
@@ -930,5 +930,7 @@
     "chaotic": "/assets/ai-wedding-officiant-group-chat-disaster/ending-chaotic.webp",
     "paralyzed": "/assets/ai-wedding-officiant-group-chat-disaster/ending-paralyzed.webp"
   },
-  "source": "mock"
+  "source": "mock",
+  "intro_context": "Alright, stop and listen closely, because this wedding is already a certified trainwreck. You thought it would be genius to let a cheap AI officiant run your ceremony — except it synced to your ex's messy group chat instead of the vows. Two hundred guests are holding their breath, both families are staring straight at you, and the microphone is live. Now it is all on you: six rapid-fire decisions to try to save what is left of your dignity. Eight seconds on the clock each time. Try not to embarrass your entire bloodline.",
+  "intro_audio_url": "/assets/ai-wedding-officiant-group-chat-disaster/intro.mp3"
 }

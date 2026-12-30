@@ -441,7 +441,7 @@
       "prompt": "Do you call it a bad joke, a venting session, or an honest assessment?",
       "timerSeconds": 8,
       "timer_seconds": 8,
-      "ui_sabotage": "none",
+      "ui_sabotage": "fake_confirm",
       "heckle_toast": "Your performance review now has an audience and a transcript.",
       "choices": [
         {
@@ -930,5 +930,7 @@
     "chaotic": "/assets/screen-share-self-own-promotion-review/ending-chaotic.webp",
     "paralyzed": "/assets/screen-share-self-own-promotion-review/ending-paralyzed.webp"
   },
-  "source": "mock"
+  "source": "mock",
+  "intro_context": "Okay, take a deep breath, because you just nuked your own career in real time. You walked into your big promotion review feeling confident, clicked share screen... and accidentally popped up your private Notes app ranking your coworkers and roasting the CEO. Your boss went dead silent, HR is quietly leaning forward, and twelve people on the call just started taking screenshots. Here is the deal: six impossible choices to claw your way out of this hole, eight seconds each, and I am judging every single panic click. Good luck — you need it.",
+  "intro_audio_url": "/assets/screen-share-self-own-promotion-review/intro.mp3"
 }

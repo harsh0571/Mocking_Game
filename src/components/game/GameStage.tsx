@@ -7,7 +7,6 @@ import {
   ArrowRight,
   FastForward,
   Flame,
-  Gauge,
   MessageSquareWarning,
   Play,
   RotateCcw,
@@ -20,6 +19,14 @@ import {
 import { AutopsyCard } from "@/components/game/AutopsyCard";
 import { ChoiceButtons } from "@/components/game/ChoiceButtons";
 import { CountdownBar } from "@/components/game/CountdownBar";
+import { NarratorHUD } from "@/components/game/NarratorHUD";
+import { NarratorRobot } from "@/components/game/NarratorRobot";
+import { useAssetPreloader } from "@/hooks/useAssetPreloader";
+import { audioEngine } from "@/lib/audioEngine";
+import {
+  isEpisodeOfficiallyCompleted,
+  recordOfficialCompletion,
+} from "@/lib/playerStorage";
 import {
   calculateFlawDiagnosis,
   computeCrowdBreakdown,
@@ -58,7 +65,11 @@ interface RoastSnapshot {
   patienceDelta: number;
   roastTitle: string;
   roastResponse: string;
+  roastSetup?: string | null;
+  roastPunchline?: string | null;
+  vocalDelivery?: string | null;
   roastAudioUrl?: string | null;
+  voiceEmotion?: string | null;
   consequenceSnippet: string;
   crowdStatBadge: string;
   crowd: CrowdBreakdownItem[];
@@ -67,21 +78,33 @@ interface RoastSnapshot {
   nextSceneId: string | null;
 }
 
-const PHASES: GamePhase[] = [
-  "NARRATING",
-  "DECIDING",
-  "ROASTING",
-  "TRANSITIONING",
-  "AUTOPSY_CARD",
-];
-
 const DEFAULT_HECKLES = [
   "Tick-tock, Einstein...",
-  "Bold strategy: letting the clock embarrass you.",
-  "Your frontal lobe just filed a support ticket.",
+  "Hands shaking already? Just click something.",
+  "Your brain really buffered right in front of everybody.",
 ];
 
-const MOCK_AUTO_ADVANCE_DELAY_MS = 2200;
+const INTERRUPT_TOASTS = [
+  "Oh, cutting me off? Bold.",
+  "Didn't even let me finish, huh?",
+  "Impatient AND wrong.",
+  "Fine, speedrun straight to your L.",
+  "Rude. Hope you like this roast.",
+];
+
+function splitPunchline(text: string): { setup: string; punchline: string } {
+  const trimmed = text.trim();
+  if (!trimmed) return { setup: "", punchline: "" };
+  const matches = trimmed.match(/[^.!?]+[.!?]+(?:\s+|$)|[^.!?]+$/g);
+  if (!matches || matches.length <= 1) {
+    return { setup: "", punchline: trimmed };
+  }
+  const last = matches[matches.length - 1].trim();
+  const rest = matches.slice(0, -1).join("").trim();
+  return { setup: rest, punchline: last };
+}
+
+const MOCK_AUTO_ADVANCE_DELAY_MS = 1400;
 const TYPEWRITER_CHAR_INTERVAL_MS = 18;
 const TRANSITION_DURATION_MS = 850;
 
@@ -102,34 +125,6 @@ function getOrCreateSessionId(): string {
       : `sess-${Date.now()}-${Math.random().toString(36).slice(2, 9)}`;
   window.sessionStorage.setItem(key, generated);
   return generated;
-}
-
-function playSynthTone(
-  ctx: AudioContext | null,
-  frequency: number,
-  durationSec: number,
-  type: OscillatorType = "sine",
-  gainPeak = 0.045
-) {
-  if (!ctx) return;
-  try {
-    if (ctx.state === "suspended") {
-      void ctx.resume();
-    }
-    const osc = ctx.createOscillator();
-    const gain = ctx.createGain();
-    osc.type = type;
-    osc.frequency.setValueAtTime(frequency, ctx.currentTime);
-    gain.gain.setValueAtTime(0.0001, ctx.currentTime);
-    gain.gain.exponentialRampToValueAtTime(gainPeak, ctx.currentTime + 0.01);
-    gain.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + durationSec);
-    osc.connect(gain);
-    gain.connect(ctx.destination);
-    osc.start();
-    osc.stop(ctx.currentTime + durationSec + 0.02);
-  } catch {
-    // Audio playback is strictly progressive enhancement
-  }
 }
 
 function SceneCinemaFrame({
@@ -377,10 +372,25 @@ export function GameStage({ story }: GameStageProps) {
   );
   const [isReadingOptions, setIsReadingOptions] = useState(false);
   const [isSpeakingRoast, setIsSpeakingRoast] = useState(false);
+  const [playerName, setPlayerName] = useState("");
+  const [isReplayMode, setIsReplayMode] = useState(false);
+  const [officialRunLocked, setOfficialRunLocked] = useState(false);
+  const [buttonSwapActive, setButtonSwapActive] = useState(false);
+  const [muteTrapped, setMuteTrapped] = useState(false);
+  const [narratorToast, setNarratorToast] = useState<{
+    text: string;
+    tone: "interrupt" | "mute_trap" | "swap";
+  } | null>(null);
   const audioElementRef = useRef<HTMLAudioElement | null>(null);
   const audioOwnerRef = useRef<
     "NARRATING" | "OPTIONS" | "ROASTING" | "VERDICT" | null
   >(null);
+  const soundEnabledRef = useRef(true);
+  soundEnabledRef.current = soundEnabled;
+  const toastTimerRef = useRef<number | null>(null);
+  const muteTrapTimerRef = useRef<number | null>(null);
+  const muteTrapTriggeredRef = useRef(false);
+  const hasRecordedCompletionRef = useRef(false);
 
   // DECIDING sabotage states
   const [fakeEditActive, setFakeEditActive] = useState(false);
@@ -388,31 +398,46 @@ export function GameStage({ story }: GameStageProps) {
 
   const decisionStartRef = useRef<number>(0);
   const transitionTimerRef = useRef<number | null>(null);
-  const audioCtxRef = useRef<AudioContext | null>(null);
   const sessionIdRef = useRef<string>("init");
 
   useEffect(() => {
     sessionIdRef.current = getOrCreateSessionId();
+    const alreadyDone = isEpisodeOfficiallyCompleted(story.slug);
+    setIsReplayMode(alreadyDone);
+    setOfficialRunLocked(alreadyDone);
+    try {
+      const savedName = window.sessionStorage.getItem("roast_game_player_name");
+      if (savedName) setPlayerName(savedName);
+    } catch {
+      // sessionStorage optional
+    }
     return () => {
       if (transitionTimerRef.current !== null) {
         window.clearTimeout(transitionTimerRef.current);
       }
-    };
-  }, []);
-
-  const ensureAudioContext = useCallback(() => {
-    if (!soundEnabled || typeof window === "undefined") return null;
-    if (!audioCtxRef.current) {
-      const AudioCtx =
-        window.AudioContext ||
-        (window as unknown as { webkitAudioContext?: typeof AudioContext })
-          .webkitAudioContext;
-      if (AudioCtx) {
-        audioCtxRef.current = new AudioCtx();
+      if (toastTimerRef.current !== null) {
+        window.clearTimeout(toastTimerRef.current);
       }
-    }
-    return audioCtxRef.current;
-  }, [soundEnabled]);
+      if (muteTrapTimerRef.current !== null) {
+        window.clearTimeout(muteTrapTimerRef.current);
+      }
+      audioEngine.stopAmbientBed();
+    };
+  }, [story.slug]);
+
+  const showNarratorToast = useCallback(
+    (text: string, tone: "interrupt" | "mute_trap" | "swap", durationMs = 2400) => {
+      if (toastTimerRef.current !== null) {
+        window.clearTimeout(toastTimerRef.current);
+      }
+      setNarratorToast({ text, tone });
+      toastTimerRef.current = window.setTimeout(() => {
+        setNarratorToast(null);
+        toastTimerRef.current = null;
+      }, durationMs);
+    },
+    []
+  );
 
   const stopNarrationAudio = useCallback(
     (onlyIfOwner?: "NARRATING" | "OPTIONS" | "ROASTING" | "VERDICT") => {
@@ -432,6 +457,18 @@ export function GameStage({ story }: GameStageProps) {
     []
   );
 
+  const currentScene = useMemo(
+    () => getSceneById(story, currentSceneId) ?? story.scenes[0],
+    [story, currentSceneId]
+  );
+
+  const { getCachedAudio } = useAssetPreloader({
+    story,
+    currentScene,
+    phase,
+    enabled: hasStarted,
+  });
+
   const playAudioClip = useCallback(
     (
       url: string | null | undefined,
@@ -443,13 +480,23 @@ export function GameStage({ story }: GameStageProps) {
       }
     ) => {
       stopNarrationAudio();
-      if (!url || !soundEnabled) {
+      if (!url || !soundEnabledRef.current) {
         options?.onFallback?.();
         return null;
       }
-      const audio = new Audio(url);
+      const cached = getCachedAudio(url);
+      const audio =
+        cached && cached.paused
+          ? cached
+          : new Audio(url);
+      try {
+        audio.currentTime = 0;
+      } catch {
+        // Seek optional before metadata loads
+      }
       audioElementRef.current = audio;
       audioOwnerRef.current = options?.owner ?? null;
+      audioEngine.attachAudioAnalyser(audio, url);
       audio.onended = () => {
         if (audioElementRef.current === audio) {
           audioElementRef.current = null;
@@ -474,12 +521,7 @@ export function GameStage({ story }: GameStageProps) {
       });
       return audio;
     },
-    [soundEnabled, stopNarrationAudio]
-  );
-
-  const currentScene = useMemo(
-    () => getSceneById(story, currentSceneId) ?? story.scenes[0],
-    [story, currentSceneId]
+    [getCachedAudio, stopNarrationAudio]
   );
 
   const nextTransitionScene = useMemo(
@@ -528,36 +570,104 @@ export function GameStage({ story }: GameStageProps) {
     window.setTimeout(() => setShakeActive(false), 380);
   }, []);
 
+  const cleanPlayerName = playerName.trim();
+
+  // Short merged setup line shown inside Scene 1 (no separate bloated INTRO screen)
+  const sceneOneSetup = useMemo(() => {
+    const base = (story.tagline || story.synopsis || "").trim();
+    if (!base) return "";
+    return cleanPlayerName ? `${cleanPlayerName} — ${base}` : base;
+  }, [cleanPlayerName, story.synopsis, story.tagline]);
+
   const handleStartEpisode = useCallback(() => {
-    const ctx = ensureAudioContext();
-    playSynthTone(ctx, 220, 0.14, "triangle", 0.045);
-    setHasStarted(true);
-    setPhase("NARRATING");
-  }, [ensureAudioContext]);
-
-  const resetGame = useCallback(() => {
-    stopNarrationAudio();
-    if (transitionTimerRef.current !== null) {
-      window.clearTimeout(transitionTimerRef.current);
-      transitionTimerRef.current = null;
+    try {
+      if (cleanPlayerName) {
+        window.sessionStorage.setItem("roast_game_player_name", cleanPlayerName);
+      } else {
+        window.sessionStorage.removeItem("roast_game_player_name");
+      }
+    } catch {
+      // sessionStorage optional
     }
-    setFlawProfile(INITIAL_FLAW_PROFILE);
-    setNarratorPatience(INITIAL_NARRATOR_PATIENCE);
-    setDecisions([]);
-    setRoastSnapshot(null);
+    audioEngine.setMuted(!soundEnabledRef.current);
+    audioEngine.unlock();
+    audioEngine.startAmbientBed();
+    audioEngine.playStartChime();
+    hasRecordedCompletionRef.current = false;
+    muteTrapTriggeredRef.current = false;
+    setMuteTrapped(false);
     setCurrentSceneId(story.entrySceneId);
-    setPendingNextSceneId(null);
-    setIsPanic(false);
-    setIsReadingOptions(false);
-    setFakeEditActive(false);
-    setHeckleToast(null);
-    setIsSubmitting(false);
     setHasStarted(true);
     setPhase("NARRATING");
-  }, [stopNarrationAudio, story.entrySceneId]);
+  }, [cleanPlayerName, story.entrySceneId]);
 
-  // Immediately stop any active audio when player clicks mute
+  const resetGame = useCallback(
+    (forceReplay?: boolean) => {
+      stopNarrationAudio();
+      if (transitionTimerRef.current !== null) {
+        window.clearTimeout(transitionTimerRef.current);
+        transitionTimerRef.current = null;
+      }
+      if (muteTrapTimerRef.current !== null) {
+        window.clearTimeout(muteTrapTimerRef.current);
+        muteTrapTimerRef.current = null;
+      }
+      const alreadyDone = isEpisodeOfficiallyCompleted(story.slug);
+      setIsReplayMode(forceReplay ?? alreadyDone);
+      setOfficialRunLocked(alreadyDone);
+      hasRecordedCompletionRef.current = false;
+      muteTrapTriggeredRef.current = false;
+      setMuteTrapped(false);
+      setFlawProfile(INITIAL_FLAW_PROFILE);
+      setNarratorPatience(INITIAL_NARRATOR_PATIENCE);
+      setDecisions([]);
+      setRoastSnapshot(null);
+      setCurrentSceneId(story.entrySceneId);
+      setPendingNextSceneId(null);
+      setIsPanic(false);
+      setIsReadingOptions(false);
+      setFakeEditActive(false);
+      setButtonSwapActive(false);
+      setHeckleToast(null);
+      setNarratorToast(null);
+      setIsSubmitting(false);
+      setHasStarted(true);
+      audioEngine.startAmbientBed();
+      setPhase("NARRATING");
+    },
+    [stopNarrationAudio, story.entrySceneId, story.slug]
+  );
+
+  const handleToggleMute = useCallback(() => {
+    if (
+      soundEnabled &&
+      phase === "ROASTING" &&
+      !muteTrapTriggeredRef.current
+    ) {
+      muteTrapTriggeredRef.current = true;
+      setMuteTrapped(true);
+      audioEngine.playMuteTrapBuzz();
+      showNarratorToast(
+        "Nice try. You're going to sit here and listen to what you did.",
+        "mute_trap",
+        2800
+      );
+      if (muteTrapTimerRef.current !== null) {
+        window.clearTimeout(muteTrapTimerRef.current);
+      }
+      muteTrapTimerRef.current = window.setTimeout(() => {
+        setMuteTrapped(false);
+        muteTrapTimerRef.current = null;
+      }, 1500);
+      return;
+    }
+    setMuteTrapped(false);
+    setSoundEnabled((prev) => !prev);
+  }, [phase, showNarratorToast, soundEnabled]);
+
+  // Sync mute state cleanly with Web Audio ambient bed & stop active clips
   useEffect(() => {
+    audioEngine.setMuted(!soundEnabled);
     if (!soundEnabled) {
       stopNarrationAudio();
       if (isReadingOptions) {
@@ -567,6 +677,17 @@ export function GameStage({ story }: GameStageProps) {
     }
   }, [soundEnabled, stopNarrationAudio, isReadingOptions]);
 
+  // Duck ambient bed slightly whenever narrator voice is speaking
+  const isAnyVoicePlaying =
+    soundEnabled &&
+    ((phase === "NARRATING" && audioStatus === "playing") ||
+      (phase === "DECIDING" && isReadingOptions) ||
+      (phase === "ROASTING" && isSpeakingRoast));
+
+  useEffect(() => {
+    audioEngine.setAmbientDuck(isAnyVoicePlaying);
+  }, [isAnyVoicePlaying]);
+
   const startDecisionCountdown = useCallback(() => {
     stopNarrationAudio();
     decisionStartRef.current = performance.now();
@@ -575,16 +696,16 @@ export function GameStage({ story }: GameStageProps) {
 
   const beginDecisionWindow = useCallback(() => {
     stopNarrationAudio();
-    const ctx = ensureAudioContext();
-    playSynthTone(ctx, 330, 0.12, "square", 0.025);
+    audioEngine.playDecisionBell();
     setIsPanic(false);
     setIsReadingOptions(false);
     setFakeEditActive(false);
+    setButtonSwapActive(false);
     setHeckleToast(null);
 
     const optionsAudioUrl = currentScene.options_audio_url ?? null;
-    if (optionsAudioUrl && soundEnabled) {
-      // Beat 2: Narrate the prompt & options BEFORE starting the panic countdown
+    if (optionsAudioUrl && soundEnabledRef.current) {
+      // Beat 2: Narrate the prompt & options aloud — buttons STAY clickable to interrupt!
       setIsReadingOptions(true);
       decisionStartRef.current = performance.now();
       setPhase("DECIDING");
@@ -604,13 +725,7 @@ export function GameStage({ story }: GameStageProps) {
       setIsReadingOptions(false);
       setPhase("DECIDING");
     }
-  }, [
-    currentScene.options_audio_url,
-    ensureAudioContext,
-    playAudioClip,
-    soundEnabled,
-    stopNarrationAudio,
-  ]);
+  }, [currentScene.options_audio_url, playAudioClip, stopNarrationAudio]);
 
   // NARRATING effect: waits for Start Episode click so browser autoplay is always safe
   useEffect(() => {
@@ -655,7 +770,7 @@ export function GameStage({ story }: GameStageProps) {
       });
     }, TYPEWRITER_CHAR_INTERVAL_MS);
 
-    if (narrationUrl && soundEnabled) {
+    if (narrationUrl && soundEnabledRef.current) {
       playAudioClip(narrationUrl, {
         owner: "NARRATING",
         onStart: () => setAudioStatus("playing"),
@@ -687,7 +802,6 @@ export function GameStage({ story }: GameStageProps) {
     currentScene.narration_audio_url,
     currentScene.audioUrl,
     fullNarrationText,
-    soundEnabled,
     beginDecisionWindow,
     playAudioClip,
     stopNarrationAudio,
@@ -697,26 +811,29 @@ export function GameStage({ story }: GameStageProps) {
     (nowPanic: boolean) => {
       setIsPanic(nowPanic);
       if (nowPanic) {
-        const message =
+        const base =
           currentScene.heckle_toast ??
           DEFAULT_HECKLES[
             (currentScene.sceneNumber - 1) % DEFAULT_HECKLES.length
           ];
-        setHeckleToast(message);
+        setHeckleToast(cleanPlayerName ? `${cleanPlayerName} — ${base}` : base);
       } else {
         setHeckleToast(null);
       }
     },
-    [currentScene.heckle_toast, currentScene.sceneNumber]
+    [cleanPlayerName, currentScene.heckle_toast, currentScene.sceneNumber]
   );
 
   const handleFourSecondsLeft = useCallback(() => {
     if (sceneSabotage === "fake_edit") {
       setFakeEditActive(true);
-      const ctx = ensureAudioContext();
-      playSynthTone(ctx, 290, 0.12, "sawtooth", 0.035);
+      audioEngine.playFakeEditZap();
+    } else if (sceneSabotage === "button_swap") {
+      setButtonSwapActive(true);
+      audioEngine.playButtonSwapWhoosh();
+      showNarratorToast("Oops — moved the buttons. Good luck.", "swap", 1900);
     }
-  }, [ensureAudioContext, sceneSabotage]);
+  }, [sceneSabotage, showNarratorToast]);
 
   const commitOutcome = useCallback(
     async (params: {
@@ -726,9 +843,14 @@ export function GameStage({ story }: GameStageProps) {
       flaw: FlawKey;
       flawDelta: Partial<FlawProfile>;
       timedOut: boolean;
+      interruptedRead?: boolean;
       roastTitle: string;
       roastResponse: string;
+      roastSetup?: string | null;
+      roastPunchline?: string | null;
+      vocalDelivery?: string | null;
       roastAudioUrl?: string | null;
+      voiceEmotion?: string | null;
       consequenceSnippet: string;
       nextSceneId: string | null;
       sabotageType: RecordedDecision["sabotageType"];
@@ -740,54 +862,67 @@ export function GameStage({ story }: GameStageProps) {
       setIsPanic(false);
       setHeckleToast(null);
 
+      // Play interrupt SFX or standard choice/timeout audio immediately inside gesture
+      if (params.timedOut) {
+        audioEngine.playTimeoutBuzzer();
+        triggerShake();
+      } else if (params.interruptedRead) {
+        audioEngine.playInterruptSfx();
+      } else {
+        audioEngine.playChoiceConfirm();
+      }
+
+      // Start roast voice immediately inside the click/timeout gesture (0ms lag via preloader cache)
+      if (params.roastAudioUrl && soundEnabledRef.current) {
+        playAudioClip(params.roastAudioUrl, {
+          owner: "ROASTING",
+          onStart: () => setIsSpeakingRoast(true),
+          onEnd: () => setIsSpeakingRoast(false),
+          onFallback: () => setIsSpeakingRoast(false),
+        });
+      }
+
       const timeTakenMs = params.timedOut
         ? effectiveTimerSeconds * 1000
-        : Math.max(0, Math.round(performance.now() - decisionStartRef.current));
+        : params.interruptedRead
+          ? Math.max(250, Math.round(performance.now() - decisionStartRef.current))
+          : Math.max(0, Math.round(performance.now() - decisionStartRef.current));
 
       const patienceDrop = params.timedOut
         ? PATIENCE_DROP_TIMEOUT
         : PATIENCE_DROP_NORMAL;
 
-      const ctx = ensureAudioContext();
-      if (params.timedOut) {
-        playSynthTone(ctx, 130, 0.35, "sawtooth", 0.06);
-        triggerShake();
-      } else {
-        playSynthTone(ctx, 440, 0.09, "triangle", 0.04);
-        window.setTimeout(
-          () => playSynthTone(ctx, 560, 0.12, "triangle", 0.03),
-          70
-        );
-      }
-
       let stats = computeCrowdBreakdown(currentScene, params.choiceId);
       let dataSource: "supabase" | "mock" = story.source ?? "mock";
 
-      try {
-        const res = await fetch(`/api/stories/${story.id}/choice`, {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({
-            sceneId: currentScene.id,
-            choiceId: params.choiceId,
-            sessionId: sessionIdRef.current,
-            timedOut: params.timedOut,
-            elapsedMs: timeTakenMs,
-            time_taken_ms: timeTakenMs,
-            storySlug: story.slug,
-          }),
-        });
+      // Only Official Runs write to Supabase choice_stats; Chaos Replay keeps live data clean
+      if (!isReplayMode) {
+        try {
+          const res = await fetch(`/api/stories/${story.id}/choice`, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              sceneId: currentScene.id,
+              choiceId: params.choiceId,
+              sessionId: sessionIdRef.current,
+              timedOut: params.timedOut,
+              elapsedMs: timeTakenMs,
+              time_taken_ms: timeTakenMs,
+              storySlug: story.slug,
+            }),
+          });
 
-        if (res.ok) {
-          const data = (await res.json()) as ChoiceApiResponse;
-          stats = {
-            totalVotes: data.totalVotes,
-            crowd: data.crowd,
-          };
-          dataSource = data.source;
+          if (res.ok) {
+            const data = (await res.json()) as ChoiceApiResponse;
+            stats = {
+              totalVotes: data.totalVotes,
+              crowd: data.crowd,
+            };
+            dataSource = data.source;
+          }
+        } catch {
+          // Fallback stats computed above
         }
-      } catch {
-        // Fallback stats computed above
       }
 
       const selectedStat = stats.crowd.find(
@@ -830,7 +965,11 @@ export function GameStage({ story }: GameStageProps) {
         patienceDelta: -patienceDrop,
         roastTitle: params.roastTitle,
         roastResponse: params.roastResponse,
+        roastSetup: params.roastSetup ?? null,
+        roastPunchline: params.roastPunchline ?? null,
+        vocalDelivery: params.vocalDelivery ?? null,
         roastAudioUrl: params.roastAudioUrl ?? null,
+        voiceEmotion: params.voiceEmotion ?? null,
         consequenceSnippet: params.consequenceSnippet,
         crowdStatBadge,
         crowd: stats.crowd,
@@ -840,24 +979,13 @@ export function GameStage({ story }: GameStageProps) {
       });
       setPhase("ROASTING");
       setIsSubmitting(false);
-
-      // Beat 3: Narrate the roast after the player picks an option (or times out)
-      if (params.roastAudioUrl && soundEnabled) {
-        playAudioClip(params.roastAudioUrl, {
-          owner: "ROASTING",
-          onStart: () => setIsSpeakingRoast(true),
-          onEnd: () => setIsSpeakingRoast(false),
-          onFallback: () => setIsSpeakingRoast(false),
-        });
-      }
     },
     [
       currentScene,
       effectiveTimerSeconds,
-      ensureAudioContext,
+      isReplayMode,
       isSubmitting,
       playAudioClip,
-      soundEnabled,
       stopNarrationAudio,
       story.id,
       story.slug,
@@ -868,6 +996,15 @@ export function GameStage({ story }: GameStageProps) {
 
   const handleSelectChoice = useCallback(
     (choice: StoryChoice) => {
+      const interruptedRead = isReadingOptions;
+      if (interruptedRead) {
+        const line =
+          INTERRUPT_TOASTS[
+            Math.floor(Math.random() * INTERRUPT_TOASTS.length)
+          ];
+        showNarratorToast(line, "interrupt", 2500);
+      }
+
       const wasFakeEdited =
         fakeEditActive &&
         sceneSabotage === "fake_edit" &&
@@ -883,15 +1020,27 @@ export function GameStage({ story }: GameStageProps) {
         flaw: choice.flaw,
         flawDelta: choice.flaw_delta ?? { [choice.flaw]: 25 },
         timedOut: false,
+        interruptedRead,
         roastTitle: choice.roastTitle,
         roastResponse: choice.roastResponse,
+        roastSetup: choice.roast_setup ?? null,
+        roastPunchline: choice.roast_punchline ?? null,
+        vocalDelivery: choice.vocal_delivery ?? null,
         roastAudioUrl: choice.roastAudioUrl ?? null,
+        voiceEmotion: choice.voiceEmotion ?? null,
         consequenceSnippet: choice.consequenceSnippet,
         nextSceneId: choice.nextSceneId,
         sabotageType: choice.sabotage.type,
       });
     },
-    [commitOutcome, currentScene, fakeEditActive, sceneSabotage]
+    [
+      commitOutcome,
+      currentScene,
+      fakeEditActive,
+      isReadingOptions,
+      sceneSabotage,
+      showNarratorToast,
+    ]
   );
 
   // Trigger 4th Hidden Option: HIDDEN_TIMEOUT at 0.0s
@@ -903,31 +1052,27 @@ export function GameStage({ story }: GameStageProps) {
 
     void commitOutcome({
       choiceId: HIDDEN_TIMEOUT_CHOICE_ID,
-      selectedLabel: "Froze Solid (HIDDEN_TIMEOUT)",
+      selectedLabel: "Froze Solid",
       archetype: "coward",
       flaw: currentScene.timeoutOutcome.flaw ?? "paralyzed",
       flawDelta: currentScene.timeoutOutcome.flaw_delta ?? { paralyzed: 35 },
       timedOut: true,
       roastTitle: currentScene.timeoutOutcome.roastTitle,
       roastResponse: currentScene.timeoutOutcome.roastResponse,
+      roastSetup: currentScene.timeoutOutcome.roast_setup ?? null,
+      roastPunchline: currentScene.timeoutOutcome.roast_punchline ?? null,
+      vocalDelivery: currentScene.timeoutOutcome.vocal_delivery ?? "EXHAUSTED_SIGH",
       roastAudioUrl: currentScene.timeoutOutcome.roastAudioUrl ?? null,
+      voiceEmotion: currentScene.timeoutOutcome.voiceEmotion ?? "disappointed",
       consequenceSnippet: currentScene.timeoutOutcome.consequenceSnippet,
       nextSceneId: fallback.nextSceneId,
       sabotageType: "none",
     });
   }, [commitOutcome, currentScene]);
 
-  const handleTickAudio = useCallback(
-    (secondsLeft: number) => {
-      const ctx = ensureAudioContext();
-      if (secondsLeft <= 3) {
-        playSynthTone(ctx, 760, 0.08, "square", 0.032);
-      } else {
-        playSynthTone(ctx, 500, 0.04, "sine", 0.015);
-      }
-    },
-    [ensureAudioContext]
-  );
+  const handleTickAudio = useCallback((secondsLeft: number) => {
+    audioEngine.playCountdownTick(secondsLeft);
+  }, []);
 
   // Smooth TRANSITIONING crossfade between scenes or into AUTOPSY_CARD
   const beginTransition = useCallback(() => {
@@ -939,6 +1084,7 @@ export function GameStage({ story }: GameStageProps) {
 
     setPendingNextSceneId(validNext);
     setFakeEditActive(false);
+    setButtonSwapActive(false);
     setHeckleToast(null);
     setPhase("TRANSITIONING");
 
@@ -954,13 +1100,50 @@ export function GameStage({ story }: GameStageProps) {
         setPendingNextSceneId(null);
         setPhase("NARRATING");
       } else {
-        const ctx = ensureAudioContext();
-        playSynthTone(ctx, 196, 0.25, "triangle", 0.045);
+        audioEngine.playVerdictChord();
+        audioEngine.stopAmbientBed();
         setPendingNextSceneId(null);
         setPhase("AUTOPSY_CARD");
       }
     }, TRANSITION_DURATION_MS);
-  }, [ensureAudioContext, roastSnapshot, stopNarrationAudio, story]);
+  }, [roastSnapshot, stopNarrationAudio, story]);
+
+  // Lock Official Run + daily streak + diagnosis stamp on FIRST completion
+  useEffect(() => {
+    if (!hasStarted || phase !== "AUTOPSY_CARD") return;
+    if (hasRecordedCompletionRef.current) return;
+    hasRecordedCompletionRef.current = true;
+
+    if (!isReplayMode) {
+      const { lockedNow } = recordOfficialCompletion({
+        storyId: story.id,
+        slug: story.slug,
+        title: story.title,
+        diagnosisFlaw: hydratedDiagnosis.flaw,
+        diagnosisTitle: hydratedDiagnosis.diagnosisTitle,
+        diagnosisCode: hydratedDiagnosis.diagnosisCode,
+        avgDecisionTimeMs: autopsyResult.averageDecisionTimeMs,
+        timeoutsCount: autopsyResult.totalTimeouts,
+        narratorPatience,
+      });
+      if (lockedNow) {
+        setOfficialRunLocked(true);
+      }
+    }
+  }, [
+    autopsyResult.averageDecisionTimeMs,
+    autopsyResult.totalTimeouts,
+    hasStarted,
+    hydratedDiagnosis.diagnosisCode,
+    hydratedDiagnosis.diagnosisTitle,
+    hydratedDiagnosis.flaw,
+    isReplayMode,
+    narratorPatience,
+    phase,
+    story.id,
+    story.slug,
+    story.title,
+  ]);
 
   // Play the current story's ending verdict voice once AUTOPSY_CARD renders
   useEffect(() => {
@@ -1002,24 +1185,65 @@ export function GameStage({ story }: GameStageProps) {
     };
     window.addEventListener("keydown", onKeyDown);
     return () => window.removeEventListener("keydown", onKeyDown);
-  }, [hasStarted, phase, handleStartEpisode, beginDecisionWindow, beginTransition]);
-
-  const patienceColorClass =
-    narratorPatience <= 35
-      ? "bg-[#FF5C77]"
-      : narratorPatience <= 65
-        ? "bg-[#FFD93D]"
-        : "bg-[#4ADE80]";
+  }, [
+    hasStarted,
+    phase,
+    handleStartEpisode,
+    beginDecisionWindow,
+    beginTransition,
+  ]);
 
   const visibleNarration = fullNarrationText.slice(0, typedLength);
+  const roastParts = roastSnapshot
+    ? roastSnapshot.roastSetup && roastSnapshot.roastPunchline
+      ? {
+          setup: roastSnapshot.roastSetup,
+          punchline: roastSnapshot.roastPunchline,
+        }
+      : splitPunchline(roastSnapshot.roastResponse)
+    : { setup: "", punchline: "" };
 
   return (
     <div
       className={`relative min-h-[100dvh] overflow-x-clip pb-8 transition-colors duration-300 sm:pb-16 ${
         isPanic ? "nb-canvas-panic" : "nb-canvas"
-      } ${shakeActive ? "stage-shake" : ""}`}
+      } ${shakeActive ? "animate-shake" : ""}`}
     >
-      {/* Top Broadcast Bar */}
+      {/* Crimson viewport vignette pulse during last 3 seconds */}
+      {isPanic && phase === "DECIDING" && (
+        <div
+          className="panic-vignette pointer-events-none fixed inset-0 z-20"
+          aria-hidden="true"
+        />
+      )}
+
+      {/* Floating Narrator Toast (Click-to-Interrupt / Mute Trap / Button Swap) */}
+      {narratorToast && (
+        <div
+          className="toast-pop fixed bottom-5 left-1/2 z-40 w-[calc(100%-2rem)] max-w-md -translate-x-1/2"
+          role="alert"
+        >
+          <div
+            className={`nb-card-sm flex items-center gap-2.5 rounded-2xl px-4 py-2.5 text-[#111111] ${
+              narratorToast.tone === "mute_trap"
+                ? "bg-[#FF5C77]"
+                : narratorToast.tone === "swap"
+                  ? "bg-[#C4B5FD]"
+                  : "bg-[#FFD93D]"
+            }`}
+          >
+            <MessageSquareWarning
+              className="h-4 w-4 shrink-0 text-[#111111]"
+              strokeWidth={2.5}
+            />
+            <span className="font-mono text-xs font-extrabold leading-snug">
+              {narratorToast.text}
+            </span>
+          </div>
+        </div>
+      )}
+
+      {/* Top Broadcast Bar — distraction-free consumer gameplay HUD */}
       <header className="sticky top-0 z-30 border-b-[3px] border-[#111111] bg-[#FFFDF7]">
         <div className="mx-auto flex max-w-4xl items-center justify-between gap-2 px-3 py-2.5 sm:gap-3 sm:px-6 sm:py-3">
           <Link
@@ -1030,53 +1254,63 @@ export function GameStage({ story }: GameStageProps) {
             <span className="hidden sm:inline">Library</span>
           </Link>
 
-          {/* Strict 5-State Machine Pill Indicator */}
+          {/* Clean Scene Progress Indicator with Neo-Brutalist Dots */}
           <div
-            className="hidden items-center gap-1 rounded-full border-[2.5px] border-[#111111] bg-[#FFF6E9] p-1 md:flex"
-            aria-label={`Game state: ${phase}`}
+            className="flex items-center gap-2.5 rounded-full border-[2.5px] border-[#111111] bg-[#FFF6E9] px-3.5 py-1.5"
+            aria-label={
+              phase === "AUTOPSY_CARD"
+                ? "Run complete"
+                : `Scene ${currentScene.sceneNumber} of ${story.scenes.length}`
+            }
           >
-            {PHASES.map((step) => {
-              const isCurrent = step === phase;
-              return (
-                <span
-                  key={step}
-                  className={`rounded-full px-2.5 py-0.5 font-mono text-[10px] font-bold tracking-wider transition-all ${
-                    isCurrent
-                      ? step === "DECIDING" && isPanic
-                        ? "border-[2px] border-[#111111] bg-[#FF5C77] text-[#111111] animate-pulse"
-                        : "border-[2px] border-[#111111] bg-[#FFD93D] text-[#111111]"
-                      : "text-[#666666]"
-                  }`}
-                >
-                  {step}
-                </span>
-              );
-            })}
+            <span className="font-mono text-[10px] font-extrabold uppercase tracking-wider text-[#111111] sm:text-[11px]">
+              {phase === "AUTOPSY_CARD"
+                ? "Autopsy"
+                : `Scene ${currentScene.sceneNumber} / ${story.scenes.length}`}
+            </span>
+            <div className="flex items-center gap-1.5" aria-hidden="true">
+              {story.scenes.map((scene) => {
+                const isDone =
+                  phase === "AUTOPSY_CARD" ||
+                  scene.sceneNumber < currentScene.sceneNumber;
+                const isCurrent =
+                  hasStarted &&
+                  phase !== "AUTOPSY_CARD" &&
+                  scene.sceneNumber === currentScene.sceneNumber;
+                return (
+                  <span
+                    key={scene.id}
+                    className={`h-2.5 w-2.5 rounded-full border-[2px] border-[#111111] transition-all duration-300 ${
+                      isDone
+                        ? "bg-[#4ADE80]"
+                        : isCurrent
+                          ? isPanic
+                            ? "scale-125 bg-[#FF5C77] animate-pulse"
+                            : "scale-125 bg-[#FFD93D]"
+                          : "bg-white"
+                    }`}
+                  />
+                );
+              })}
+            </div>
           </div>
 
           <div className="flex items-center gap-2">
-            {/* Live Narrator Patience Meter */}
-            <div
-              className="nb-pill flex items-center gap-2 rounded-full bg-white px-3 py-1.5"
-              title="Narrator Patience"
-            >
-              <Gauge className="h-3.5 w-3.5 text-[#111111]" strokeWidth={2.5} />
-              <div className="h-2.5 w-12 overflow-hidden rounded-full border-[2px] border-[#111111] bg-[#F4F4F5] sm:w-16">
-                <div
-                  className={`h-full rounded-full transition-all duration-500 ${patienceColorClass}`}
-                  style={{ width: `${narratorPatience}%` }}
-                />
-              </div>
-              <span className="font-mono text-[11px] font-bold tabular-nums text-[#111111]">
-                {narratorPatience}
-              </span>
-            </div>
-
             <button
               type="button"
-              onClick={() => setSoundEnabled((prev) => !prev)}
-              className="nb-btn-sm inline-flex h-8 w-8 items-center justify-center rounded-full bg-white text-[#111111] hover:bg-[#7CC4FF]"
-              title={soundEnabled ? "Mute audio & SFX" : "Enable audio & SFX"}
+              onClick={handleToggleMute}
+              className={`nb-btn-sm inline-flex h-8 w-8 items-center justify-center rounded-full text-[#111111] ${
+                muteTrapped
+                  ? "bg-[#FF5C77] animate-shake"
+                  : "bg-white hover:bg-[#7CC4FF]"
+              }`}
+              title={
+                muteTrapped
+                  ? "Wait a second — face the roast!"
+                  : soundEnabled
+                    ? "Mute audio & SFX"
+                    : "Enable audio & SFX"
+              }
               aria-label={soundEnabled ? "Mute audio & SFX" : "Enable audio & SFX"}
             >
               {soundEnabled ? (
@@ -1088,7 +1322,7 @@ export function GameStage({ story }: GameStageProps) {
 
             <button
               type="button"
-              onClick={resetGame}
+              onClick={() => resetGame()}
               className="nb-btn-sm inline-flex h-8 w-8 items-center justify-center rounded-full bg-white text-[#111111] hover:bg-[#FFD93D]"
               title="Restart story"
               aria-label="Restart story"
@@ -1100,14 +1334,27 @@ export function GameStage({ story }: GameStageProps) {
       </header>
 
       <main className="mx-auto max-w-4xl px-3 pt-3 sm:px-6 sm:pt-5">
-        {/* Compact story title + mobile state indicator */}
+        {/* Compact story title + replay/mobile state indicator */}
         <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
-          <span className="nb-pill rounded-full bg-white px-3 py-1 font-mono text-[10px] font-bold uppercase tracking-wider text-[#111111] sm:text-[11px]">
-            EP.{story.episodeNumber.toString().padStart(2, "0")} · {story.title}
-          </span>
-          <span className="nb-pill rounded-full bg-[#FFD93D] px-3 py-1 font-mono text-[10px] font-bold uppercase tracking-wider text-[#111111] md:hidden">
-            {!hasStarted ? "READY" : phase}
-          </span>
+          <div className="flex flex-wrap items-center gap-2">
+            <span className="nb-pill rounded-full bg-white px-3 py-1 font-mono text-[10px] font-bold uppercase tracking-wider text-[#111111] sm:text-[11px]">
+              EP.{story.episodeNumber.toString().padStart(2, "0")} · {story.title}
+            </span>
+            {(story.personaLabel || story.narrator_persona_id) && (
+              <span className="nb-pill rounded-full bg-[#FFD93D] px-2.5 py-0.5 font-mono text-[10px] font-extrabold uppercase tracking-wider text-[#111111]">
+                {story.personaLabel ??
+                  story.narrator_persona_id?.replace("_", " ")}
+              </span>
+            )}
+            {isReplayMode && (
+              <span
+                className="nb-pill rounded-full bg-[#C4B5FD] px-2.5 py-0.5 font-mono text-[10px] font-extrabold uppercase tracking-wider text-[#111111]"
+                title="Chaos Replay active — crowd stats won't be polluted"
+              >
+                Replay Mode
+              </span>
+            )}
+          </div>
         </div>
 
         {/* ================================================================
@@ -1136,10 +1383,24 @@ export function GameStage({ story }: GameStageProps) {
                   <p className="mt-2 text-sm font-medium leading-relaxed text-[#3F3F46] lg:text-base">
                     {story.tagline}
                   </p>
+                  <div className="mt-4 w-full max-w-xs">
+                    <label htmlFor="player-name-desktop" className="sr-only">
+                      Your first name (optional)
+                    </label>
+                    <input
+                      id="player-name-desktop"
+                      type="text"
+                      maxLength={24}
+                      value={playerName}
+                      onChange={(e) => setPlayerName(e.target.value)}
+                      placeholder="Your name (optional, for personal roasts)"
+                      className="nb-input w-full rounded-xl px-3.5 py-2 text-center text-xs font-bold placeholder-[#71717A]"
+                    />
+                  </div>
                   <button
                     type="button"
                     onClick={handleStartEpisode}
-                    className="nb-btn mt-5 inline-flex items-center gap-2.5 rounded-2xl bg-[#FF5C77] px-7 py-3.5 text-base font-extrabold text-[#111111] hover:bg-[#FF758F]"
+                    className="nb-btn mt-4 inline-flex items-center gap-2.5 rounded-2xl bg-[#FF5C77] px-7 py-3.5 text-base font-extrabold text-[#111111] hover:bg-[#FF758F]"
                   >
                     <Play className="h-4 w-4 fill-[#111111]" strokeWidth={2} />
                     Start Episode
@@ -1160,10 +1421,24 @@ export function GameStage({ story }: GameStageProps) {
               <p className="mt-2 max-w-md text-sm font-medium leading-relaxed text-[#3F3F46]">
                 {story.tagline}
               </p>
+              <div className="mt-4 w-full max-w-xs">
+                <label htmlFor="player-name-mobile" className="sr-only">
+                  Your first name (optional)
+                </label>
+                <input
+                  id="player-name-mobile"
+                  type="text"
+                  maxLength={24}
+                  value={playerName}
+                  onChange={(e) => setPlayerName(e.target.value)}
+                  placeholder="Your name (optional, for personal roasts)"
+                  className="nb-input w-full rounded-xl px-3.5 py-2 text-center text-xs font-bold placeholder-[#71717A]"
+                />
+              </div>
               <button
                 type="button"
                 onClick={handleStartEpisode}
-                className="nb-btn mt-5 inline-flex items-center gap-2.5 rounded-2xl bg-[#FF5C77] px-7 py-3.5 text-base font-extrabold text-[#111111] hover:bg-[#FF758F]"
+                className="nb-btn mt-4 inline-flex items-center gap-2.5 rounded-2xl bg-[#FF5C77] px-7 py-3.5 text-base font-extrabold text-[#111111] hover:bg-[#FF758F]"
               >
                 <Play className="h-4 w-4 fill-[#111111]" strokeWidth={2} />
                 Start Episode
@@ -1171,7 +1446,7 @@ export function GameStage({ story }: GameStageProps) {
             </div>
 
             <div className="flex flex-wrap items-center justify-between gap-2 border-t-[3px] border-[#111111] bg-[#FFF6E9] px-5 py-3.5 font-mono text-[11px] font-bold uppercase tracking-wider text-[#111111] sm:px-6">
-              <span>{story.scenes.length} Foldback Scenes · 8s Panic Timer</span>
+              <span>{story.scenes.length} Scenes · 8s Panic Timer</span>
               <span className="nb-pill rounded-full bg-[#FFD93D] px-3 py-0.5 text-[10px]">
                 Narrator: {story.narratorPersona}
               </span>
@@ -1180,7 +1455,7 @@ export function GameStage({ story }: GameStageProps) {
         )}
 
         {/* ================================================================
-            STATE 1: NARRATING (16:9 Ken Burns + Typewriter Subtitles)
+            STATE 1: NARRATING (Merged short setup on Scene 1 + art + transcript)
         ================================================================ */}
         {hasStarted && phase === "NARRATING" && (
           <section className="phase-fade-in nb-card-lg overflow-hidden rounded-3xl bg-white">
@@ -1215,8 +1490,34 @@ export function GameStage({ story }: GameStageProps) {
             />
 
             {/* Clean full-width transcript box below frame — zero clipping on any viewport */}
-            <div className="border-b-[3px] border-[#111111] bg-[#FFF6E9] px-5 py-3.5 sm:px-6 sm:py-4">
-              <p className="min-h-[3.5rem] text-sm font-semibold leading-relaxed text-[#111111] sm:text-base">
+            <div className="space-y-3 border-b-[3px] border-[#111111] bg-[#FFF6E9] px-5 py-3.5 sm:px-6 sm:py-4">
+              <NarratorHUD
+                patience={narratorPatience}
+                isSpeaking={audioStatus === "playing"}
+                muted={!soundEnabled}
+                emotion={currentScene.voiceEmotion ?? currentScene.narratorMood}
+                audioElementRef={audioElementRef}
+                statusLabel={
+                  audioStatus === "playing"
+                    ? "Narrating Scene"
+                    : narrationComplete
+                      ? "Ready to Panic"
+                      : "Live Transcript"
+                }
+              />
+
+              {currentScene.sceneNumber === 1 && sceneOneSetup && (
+                <div className="flex flex-wrap items-center gap-2 rounded-xl border-[2px] border-[#111111] bg-[#EDE9FE] px-3 py-1.5">
+                  <span className="rounded-full border-[1.5px] border-[#111111] bg-[#C4B5FD] px-2 py-0.5 font-mono text-[9px] font-extrabold uppercase tracking-wider text-[#111111]">
+                    Setup
+                  </span>
+                  <p className="text-xs font-extrabold leading-snug text-[#111111] sm:text-sm">
+                    {sceneOneSetup}
+                  </p>
+                </div>
+              )}
+
+              <p className="min-h-[3rem] text-sm font-semibold leading-relaxed text-[#111111] sm:text-base">
                 {visibleNarration}
                 <span
                   className="typewriter-caret ml-1 inline-block h-4 w-2 rounded-sm bg-[#FF5C77] align-middle"
@@ -1281,6 +1582,7 @@ export function GameStage({ story }: GameStageProps) {
               scene={currentScene}
               kenBurnsActive={false}
               compactOnMobile
+              hideTopBadges
             />
 
             <div className="space-y-3 p-4 sm:space-y-4 sm:p-6">
@@ -1318,26 +1620,33 @@ export function GameStage({ story }: GameStageProps) {
               <div className="space-y-1.5">
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <div className="flex flex-wrap items-center gap-2">
-                    <p className="font-mono text-[10px] font-bold uppercase tracking-wider text-[#525252] sm:text-[11px]">
-                      {isReadingOptions
-                        ? "Narrating options..."
-                        : "Make your call · Keys A / B / C"}
-                    </p>
-                    {isReadingOptions && (
-                      <button
-                        type="button"
-                        onClick={startDecisionCountdown}
-                        className="nb-pill inline-flex items-center gap-1 rounded-full bg-[#7CC4FF] px-2.5 py-0.5 font-mono text-[10px] font-bold uppercase text-[#111111] hover:bg-[#93D0FF]"
-                      >
-                        <FastForward className="h-2.5 w-2.5" strokeWidth={2.5} />
-                        Skip Read
-                      </button>
+                    <NarratorRobot
+                      size="sm"
+                      patience={narratorPatience}
+                      isSpeaking={isReadingOptions}
+                      muted={!soundEnabled}
+                      emotion={
+                        isPanic
+                          ? "unhinged"
+                          : currentScene.voiceEmotion ?? currentScene.narratorMood
+                      }
+                      audioElementRef={audioElementRef}
+                    />
+                    {!isReadingOptions && (
+                      <p className="font-mono text-[10px] font-bold uppercase tracking-wider text-[#525252] sm:text-[11px]">
+                        Make your call · Keys A / B / C
+                      </p>
                     )}
                   </div>
-                  {sceneSabotage !== "none" && (
-                    <span className="nb-pill rounded-full bg-[#C4B5FD] px-2.5 py-0.5 font-mono text-[10px] font-bold uppercase tracking-wider text-[#111111]">
-                      Twist: {sceneSabotage.replace("_", " ")}
-                    </span>
+                  {isReadingOptions && (
+                    <button
+                      type="button"
+                      onClick={startDecisionCountdown}
+                      className="nb-pill inline-flex items-center gap-1 rounded-full bg-[#7CC4FF] px-2.5 py-0.5 font-mono text-[10px] font-bold uppercase text-[#111111] hover:bg-[#93D0FF]"
+                    >
+                      <FastForward className="h-2.5 w-2.5" strokeWidth={2.5} />
+                      Skip Read
+                    </button>
                   )}
                 </div>
                 <h3 className="font-display text-lg font-extrabold leading-snug text-[#111111] sm:text-2xl">
@@ -1353,7 +1662,9 @@ export function GameStage({ story }: GameStageProps) {
                 uiSabotage={sceneSabotage}
                 fakeEditActive={fakeEditActive}
                 fakeEditLabel={currentScene.fake_edit_label}
+                buttonSwapActive={buttonSwapActive}
                 onSelect={handleSelectChoice}
+                onFakeConfirmShown={() => audioEngine.playMuteTrapBuzz()}
               />
             </div>
           </section>
@@ -1374,7 +1685,7 @@ export function GameStage({ story }: GameStageProps) {
                   {roastSnapshot.timedOut ? (
                     <>
                       <TimerOff className="h-3.5 w-3.5" strokeWidth={2.5} />
-                      4th Hidden Option · {HIDDEN_TIMEOUT_CHOICE_ID}
+                      Froze Solid · Timed Out
                     </>
                   ) : (
                     <>
@@ -1416,86 +1727,89 @@ export function GameStage({ story }: GameStageProps) {
               </div>
             </div>
 
-            <div className="space-y-3.5 p-4 sm:p-5">
-              <div className="space-y-1.5">
-                <h2 className="font-display text-2xl font-extrabold leading-tight tracking-tight text-[#111111] sm:text-3xl">
+            <div className="space-y-2.5 p-3.5 sm:p-4">
+              <NarratorHUD
+                patience={narratorPatience}
+                isSpeaking={isSpeakingRoast}
+                muted={!soundEnabled}
+                emotion={roastSnapshot.voiceEmotion ?? currentScene.narratorMood}
+                delivery={roastSnapshot.vocalDelivery}
+                timedOut={roastSnapshot.timedOut}
+                audioElementRef={audioElementRef}
+                statusLabel={
+                  isSpeakingRoast
+                    ? "Delivering Roast"
+                    : roastSnapshot.timedOut
+                      ? "Disappointed Silence"
+                      : "Judging You"
+                }
+              />
+
+              <div className="space-y-1">
+                {cleanPlayerName && (
+                  <p className="font-mono text-[11px] font-bold uppercase tracking-wider text-[#B91C1C]">
+                    Direct hit on {cleanPlayerName} · Own that click
+                  </p>
+                )}
+                <h2 className="font-display text-xl font-extrabold leading-tight tracking-tight text-[#111111] sm:text-2xl">
                   {roastSnapshot.roastTitle}
                 </h2>
-                <p className="text-sm font-medium leading-relaxed text-[#27272A] sm:text-base">
-                  {roastSnapshot.roastResponse}
+                {/* Silent-mode subtitles: bold final punchline with crisp fade-in */}
+                <p
+                  key={`${currentScene.id}-${roastSnapshot.choiceId}`}
+                  className="text-sm leading-snug text-[#27272A] sm:text-[15px]"
+                >
+                  {roastParts.setup && (
+                    <span className="font-medium">{roastParts.setup} </span>
+                  )}
+                  <span className="punchline-fade-in inline font-extrabold text-[#111111]">
+                    {roastParts.punchline}
+                  </span>
                 </p>
               </div>
 
               {/* Witty Crowd Stat Badge */}
-              <div className="flex flex-wrap items-center gap-2.5">
-                <span className="nb-pill inline-flex items-center gap-2 rounded-full bg-[#7CC4FF] px-4 py-1.5 text-xs font-bold text-[#111111] sm:text-sm">
-                  <Users className="h-4 w-4" strokeWidth={2.5} />
+              <div className="flex flex-wrap items-center gap-2">
+                <span className="nb-pill inline-flex items-center gap-1.5 rounded-full bg-[#7CC4FF] px-3.5 py-1 text-xs font-bold text-[#111111]">
+                  <Users className="h-3.5 w-3.5" strokeWidth={2.5} />
                   {roastSnapshot.crowdStatBadge}
                 </span>
 
-                <span className="nb-pill rounded-full bg-[#C4B5FD] px-3.5 py-1.5 font-mono text-xs font-bold uppercase text-[#111111]">
+                <span className="nb-pill rounded-full bg-[#C4B5FD] px-3 py-1 font-mono text-[11px] font-bold uppercase text-[#111111]">
                   Flaw + {roastSnapshot.flaw}
                 </span>
               </div>
 
-              {/* Crowd Comparison Panel */}
-              <div className="nb-panel space-y-2.5 rounded-2xl bg-[#FFF6E9] p-3.5 sm:p-4">
-                <div className="flex flex-wrap items-center justify-between gap-2">
-                  <h3 className="font-mono text-xs font-bold uppercase tracking-wider text-[#111111]">
-                    Crowd Verdict ({roastSnapshot.totalVotes.toLocaleString()} runs)
-                  </h3>
-                  <span className="rounded-full border-[1.5px] border-[#111111] bg-white px-2.5 py-0.5 font-mono text-[10px] font-bold uppercase text-[#111111]">
-                    {roastSnapshot.dataSource === "supabase"
-                      ? "Live Crowd"
-                      : "Simulated Crowd"}
-                  </span>
-                </div>
-
-                <div className="space-y-2">
-                  {roastSnapshot.crowd.map((item) => (
-                    <div key={item.choiceId} className="space-y-1.5">
-                      <div className="flex items-center justify-between gap-3 text-xs sm:text-sm">
-                        <span
-                          className={`truncate ${
-                            item.isSelected
-                              ? "font-extrabold text-[#111111]"
-                              : "font-semibold text-[#525252]"
-                          }`}
-                        >
-                          {item.isSelected ? "★ " : ""}
-                          {item.label}
-                        </span>
-                        <span className="shrink-0 font-mono font-bold tabular-nums text-[#111111]">
-                          {item.percentage}%
-                        </span>
-                      </div>
-                      <div className="h-3.5 w-full overflow-hidden rounded-full border-[2px] border-[#111111] bg-white">
-                        <div
-                          className={`h-full rounded-full transition-all duration-700 ease-out ${
-                            item.isSelected
-                              ? item.choiceId === HIDDEN_TIMEOUT_CHOICE_ID
-                                ? "bg-[#FF5C77]"
-                                : "bg-[#4ADE80]"
-                              : "bg-[#D4D4D8]"
-                          }`}
-                          style={{ width: `${Math.max(item.percentage, 3)}%` }}
-                        />
-                      </div>
-                    </div>
-                  ))}
-                </div>
+              {/* Inline Crowd % Reveal overlaid on the 3 locked choice buttons */}
+              <div className="nb-panel rounded-2xl bg-[#FFF6E9] p-2.5 sm:p-3">
+                <ChoiceButtons
+                  sceneId={currentScene.id}
+                  choices={currentScene.choices}
+                  disabled
+                  isPanic={false}
+                  uiSabotage="none"
+                  fakeEditActive={false}
+                  mode="roasting"
+                  crowdReveal={{
+                    items: roastSnapshot.crowd,
+                    selectedChoiceId: roastSnapshot.choiceId,
+                    timedOut: roastSnapshot.timedOut,
+                    totalVotes: roastSnapshot.totalVotes,
+                    dataSource: roastSnapshot.dataSource,
+                  }}
+                  onSelect={() => {}}
+                />
               </div>
 
-              {/* Foldback Consequence Bridge */}
-              <div className="nb-panel rounded-2xl bg-[#FFF3B8] px-4 py-2.5 text-sm font-semibold italic text-[#111111]">
-                “{roastSnapshot.consequenceSnippet}”
-              </div>
-
-              <div className="flex justify-end border-t-[2.5px] border-[#111111]/15 pt-3">
+              {/* Consequence bridge & Next CTA aligned compactly above the 800px fold */}
+              <div className="flex flex-wrap items-center justify-between gap-2.5 pt-0.5">
+                <div className="nb-panel min-w-0 flex-1 rounded-2xl bg-[#FFF3B8] px-3.5 py-2 text-xs font-semibold italic text-[#111111] sm:text-sm">
+                  “{roastSnapshot.consequenceSnippet}”
+                </div>
                 <button
                   type="button"
                   onClick={beginTransition}
-                  className="nb-btn inline-flex items-center gap-2 rounded-2xl bg-[#FF5C77] px-6 py-2.5 text-sm font-extrabold text-[#111111] hover:bg-[#FF758F]"
+                  className="nb-btn inline-flex shrink-0 items-center gap-2 rounded-2xl bg-[#FF5C77] px-5 py-2.5 text-sm font-extrabold text-[#111111] hover:bg-[#FF758F]"
                 >
                   {roastSnapshot.nextSceneId
                     ? "Next Scene"
@@ -1545,7 +1859,11 @@ export function GameStage({ story }: GameStageProps) {
               averageDecisionTimeMs={autopsyResult.averageDecisionTimeMs}
               totalTimeouts={autopsyResult.totalTimeouts}
               decisions={decisions}
-              onReplay={resetGame}
+              playerName={cleanPlayerName}
+              isReplayMode={isReplayMode}
+              officialRunLocked={officialRunLocked}
+              onReplay={() => resetGame(false)}
+              onChaosReplay={() => resetGame(true)}
             />
           </div>
         )}

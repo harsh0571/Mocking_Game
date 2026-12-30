@@ -6,6 +6,7 @@ Usage:
 
 from __future__ import annotations
 
+import asyncio
 import logging
 import sys
 from pathlib import Path
@@ -57,20 +58,36 @@ async def _execute_job(job_id: str, req: GenerateJobRequest) -> None:
     try:
         result = await run_pipeline(
             req.premise,
+            brutality_tier=req.brutality_tier,
+            narrator_persona=req.persona,
             config=config,
             job_id=job_id,
             dry_run=req.dry_run,
             skip_upload=req.skip_upload,
             image_concurrency=req.image_concurrency,
             audio_concurrency=req.audio_concurrency,
+            create_job_row=False,
             on_progress=on_progress,
+        )
+        saved_to = str(result.get("saved_to") or "local")
+        effective_tier = str(result.get("brutality_tier") or req.brutality_tier)
+        effective_persona = str(result.get("persona") or req.persona)
+        local_dir = str(result.get("local_dir") or "") or None
+        stage_msg = (
+            f"Completed [{effective_tier} · {effective_persona}] and saved as DRAFT in Supabase"
+            if saved_to == "supabase"
+            else f"Completed [{effective_tier} · {effective_persona}] and saved locally ({local_dir or 'factory/output/'})"
         )
         _JOB_STATE[job_id] = JobStatusResponse(
             job_id=job_id,
             status="COMPLETED",
-            stage="Completed and saved as DRAFT",
+            stage=stage_msg,
             story_id=str(result.get("story_id") or ""),
             slug=str(result.get("slug") or ""),
+            brutality_tier="16_SHARP" if effective_tier == "16_SHARP" else "18_RAW",
+            persona=req.persona,
+            saved_to="supabase" if saved_to == "supabase" else "local",
+            local_dir=local_dir,
             cost_usd=float(result.get("cost_usd") or 0.0),
         )
     except Exception as exc:
@@ -104,7 +121,7 @@ async def trigger_generation(
 
     if not req.skip_upload and config.has_supabase:
         uploader = SupabaseUploader(config)
-        uploader.create_job(req.premise, job_id=job_id)
+        await asyncio.to_thread(uploader.create_job, req.premise, job_id)
 
     _JOB_STATE[job_id] = JobStatusResponse(
         job_id=job_id,
